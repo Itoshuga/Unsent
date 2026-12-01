@@ -1,0 +1,43 @@
+"use client";
+import Link from "next/link";
+import type { Locale } from "@/i18n/locales";
+import type { StudioScene } from "../model/schema";
+import { useStudioEditor } from "./use-studio-editor";
+import { StudioToolbar } from "./studio-toolbar";
+import { StudioAlerts } from "./studio-alerts";
+import { StudioWorkspace } from "./studio-workspace";
+import { StudioFooter } from "./studio-footer";
+export function Studio(props: {
+  source: StudioScene;
+  ownerId: string;
+  locale: Locale;
+}) {
+  const { rootRef, ...editor } = useStudioEditor(props);
+  if (editor.closed)
+    return (
+      <main id="content" className="studio-loading">
+        <Link
+          className="button button-primary"
+          href={`/${props.locale}/sign-in`}
+        >
+          {props.locale === "fr"
+            ? "Session fermée · Se connecter"
+            : "Session closed · Sign in"}
+        </Link>
+      </main>
+    );
+  return (
+    <main
+      ref={rootRef}
+      id="content"
+      className={`studio-app ${editor.leftPanel ? "has-left" : ""} ${editor.showRight ? "has-right" : ""}`}
+      tabIndex={-1}
+      onKeyDown={editor.keyDown}
+    >
+      <StudioToolbar editor={editor} />
+      <StudioAlerts editor={editor} />
+      <StudioWorkspace editor={editor} />
+      <StudioFooter editor={editor} />
+    </main>
+  );
+}

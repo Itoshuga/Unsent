@@ -1,3 +1,4 @@
+import { assertStudio } from "./studio-checks";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { test, expect } from "@playwright/test";
@@ -12,7 +13,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
   context,
 }) =>
   withHostedProject(async (stack) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     stack.trackContext(context);
     const email = `author-${randomUUID()}@example.test`,
       password = `Author-${randomUUID()}`;
@@ -70,6 +71,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await other
       .getByLabel("Synopsis", { exact: true })
       .fill("Saisie à conserver");
+    await expect(other.getByLabel("Synopsis", { exact: true })).toHaveValue(
+      "Saisie à conserver",
+    );
     await page
       .getByLabel("Titre", { exact: true })
       .fill("Après minuit, encore");
@@ -152,7 +156,8 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await expect(
       page.getByRole("heading", { name: "Confiance", exact: true }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Images", exact: true }).click();
+    const studioURL = await assertStudio(page, context, storyURL);
+    await page.goto(storyURL + "?view=assets");
     await page.getByText("Importer une image", { exact: true }).first().click();
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Image", { exact: true }).setInputFiles({
@@ -240,5 +245,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await guest.goto(storyURL);
     await expect(guest).toHaveURL(/\/fr\/sign-in$/);
     expect((await guest.request.get(imageURL!)).status()).toBe(401);
+    await guest.goto(studioURL);
+    await expect(guest).toHaveURL(/\/fr\/sign-in$/);
     await anonymous.close();
   }));

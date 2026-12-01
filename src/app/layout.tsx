@@ -5,6 +5,7 @@ import { isLocale, defaultLocale } from "@/i18n/locales";
 import { SiteHeader } from "@/ui/site-header";
 import { homeCopy } from "@/domains/home/copy";
 import "./globals.css";
+import "@/domains/studio/ui/studio.css";
 
 export const metadata: Metadata = {
   title: { default: "Unsent", template: "%s · Unsent" },
@@ -16,6 +17,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const requestHeaders = await headers();
+  const studio = requestHeaders.get("x-unsent-studio") === "1";
   const candidate = requestHeaders.get("x-unsent-locale");
   const locale = isLocale(candidate) ? candidate : defaultLocale;
   const t = getDictionary(locale);
@@ -30,16 +32,18 @@ export default async function RootLayout({
         cookieStore.get("unsent-motion")?.value === "reduced" ? "true" : "false"
       }
     >
-      <body>
+      <body className={studio ? "studio-body" : undefined}>
         <a className="skip-link" href="#content">
           {t.common.skip}
         </a>
-        <SiteHeader locale={locale} />
+        {!studio && <SiteHeader locale={locale} />}
         {children}
-        <footer className="page-footer shell">
-          <span>Unsent · {t.common.workingTitle}</span>
-          <span>{homeCopy(locale).footer}</span>
-        </footer>
+        {!studio && (
+          <footer className="page-footer shell">
+            <span>Unsent · {t.common.workingTitle}</span>
+            <span>{homeCopy(locale).footer}</span>
+          </footer>
+        )}
       </body>
     </html>
   );

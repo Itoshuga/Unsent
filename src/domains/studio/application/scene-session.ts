@@ -24,6 +24,7 @@ export interface SessionView {
   version: number;
 }
 export class SceneSession {
+  private closed = false;
   private history: SceneHistory;
   private queue: SceneSaveQueue;
   private listeners = new Set<() => void>();
@@ -67,7 +68,11 @@ export class SceneSession {
     };
   };
   getSnapshot = () => this.view;
+  close() {
+    this.closed = true;
+  }
   private checkpoint() {
+    if (this.closed) return Promise.resolve();
     const raw = {
       version: 1,
       ownerId: this.ownerId,
@@ -84,9 +89,11 @@ export class SceneSession {
     const dirty = this.queue.dirty;
     this.localWrites = this.localWrites
       .then(() =>
-        dirty
-          ? this.ports.saveLocal(data)
-          : this.ports.removeLocal(this.sessionId),
+        this.closed
+          ? undefined
+          : dirty
+            ? this.ports.saveLocal(data)
+            : this.ports.removeLocal(this.sessionId),
       )
       .catch(() => {
         if (!this.localError) {
@@ -97,6 +104,7 @@ export class SceneSession {
     return this.localWrites;
   }
   private accept(document: SceneDocument) {
+    if (this.status === "invalid") this.status = "ready";
     this.history.push(document);
     this.queue.edit(this.history.present);
     void this.checkpoint();
@@ -166,6 +174,7 @@ export class SceneSession {
     );
   }
   flush = (): Promise<void> => {
+    if (this.closed) return Promise.resolve();
     if (this.inFlight) return this.inFlight;
     if (this.status === "conflict" || this.status === "invalid")
       return Promise.resolve();
@@ -195,6 +204,7 @@ export class SceneSession {
               ? "invalid"
               : "offline";
       }
+      if (this.status === "invalid") this.queue.pending = null;
       await this.checkpoint();
       this.inFlight = null;
       this.publish();

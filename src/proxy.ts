@@ -24,6 +24,14 @@ export async function proxy(request: NextRequest) {
   const locale = localeFromPath(request.nextUrl.pathname);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-unsent-locale", locale);
+  requestHeaders.set(
+    "x-unsent-studio",
+    /^\/(fr|en)\/stories\/[^/]+\/studio\/[^/]+\/?$/.test(
+      request.nextUrl.pathname,
+    )
+      ? "1"
+      : "0",
+  );
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const config = getPublicSupabaseConfig();
   // The callback must exchange its one-time code before refreshing any previous

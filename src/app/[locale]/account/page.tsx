@@ -3,9 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
 import { getDictionary } from "@/i18n/dictionaries";
 import { createServerSupabase } from "@/infrastructure/supabase/server";
-import { signOut } from "@/domains/identity/actions";
+import { SignOutForm } from "@/domains/identity/sign-out-form";
 import { ProfileForm } from "@/domains/profiles/profile-form";
-import { Button } from "@/ui/button";
 
 export default async function AccountPage({
   params,
@@ -64,11 +63,7 @@ export default async function AccountPage({
           </Link>
         </section>
       </div>
-      <form action={signOut.bind(null, locale)} className="mt-8">
-        <Button variant="quiet" type="submit">
-          {t.common.signOut}
-        </Button>
-      </form>
+      <SignOutForm locale={locale} ownerId={user.id} label={t.common.signOut} />
     </main>
   );
 }

@@ -1,0 +1,112 @@
+import {
+  cloneElement,
+  useId,
+  type ComponentType,
+  type ReactElement,
+} from "react";
+import type { LucideIcon } from "lucide-react";
+import type { JsonValue } from "@/core/shared/json";
+import type { Locale } from "@/i18n/locales";
+import type { StudioScene } from "../../model/schema";
+import { studioCopy } from "../copy";
+export interface BlockEditorProps {
+  config: JsonValue;
+  onChange: (config: JsonValue) => void;
+  source: StudioScene;
+  locale: Locale;
+}
+export interface BlockContribution {
+  type: string;
+  icon: LucideIcon;
+  tone: string;
+  title: (locale: Locale) => string;
+  description: (locale: Locale) => string;
+  defaults: (source: StudioScene) => JsonValue;
+  Editor: ComponentType<BlockEditorProps>;
+  summary: (config: unknown, source: StudioScene, locale: Locale) => string;
+}
+export const record = (value: unknown): Record<string, JsonValue> =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, JsonValue>)
+    : {};
+export const text = (value: JsonValue | undefined) =>
+  typeof value === "string" ? value : "";
+export const list = (value: JsonValue | undefined): JsonValue[] =>
+  Array.isArray(value) ? value : [];
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactElement<{ id?: string; "aria-labelledby"?: string }>;
+}) {
+  const id = useId();
+  return (
+    <div className="studio-field">
+      <label id={`${id}-label`} htmlFor={id}>
+        {label}
+      </label>
+      {cloneElement(children, { id, "aria-labelledby": `${id}-label` })}
+    </div>
+  );
+}
+export function ConversationFields({
+  config,
+  onChange,
+  source,
+  locale,
+  withSender = false,
+}: BlockEditorProps & { withSender?: boolean }) {
+  const t = studioCopy(locale),
+    c = record(config),
+    conversation = source.context.conversations.find(
+      (x) => x.id === c.conversationId,
+    );
+  return (
+    <>
+      <Field label={t.conversation}>
+        <select
+          required
+          value={text(c.conversationId)}
+          onChange={(e) => {
+            const next = source.context.conversations.find(
+              (x) => x.id === e.target.value,
+            );
+            onChange({
+              ...c,
+              conversationId: e.target.value,
+              ...(withSender
+                ? { senderId: next?.participantIds[0] ?? "" }
+                : {}),
+            });
+          }}
+        >
+          <option value="">{t.choose}</option>
+          {source.context.conversations.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.title}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {withSender && (
+        <Field label={t.sender}>
+          <select
+            required
+            value={text(c.senderId)}
+            onChange={(e) => onChange({ ...c, senderId: e.target.value })}
+          >
+            <option value="">{t.choose}</option>
+            {source.context.characters
+              .filter((x) => conversation?.participantIds.includes(x.id))
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.displayName}
+                </option>
+              ))}
+          </select>
+        </Field>
+      )}
+    </>
+  );
+}

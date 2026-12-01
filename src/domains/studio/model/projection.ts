@@ -54,12 +54,14 @@ export function arrangeGraph(graph: StudioGraph): SceneLayout["nodes"] {
       const [key, level] = queue[head++]!;
       if (visited.has(key) || !nodes.has(key)) continue;
       visited.add(key);
-      columns.set(level, [...(columns.get(level) ?? []), key]);
+      const column = columns.get(level) ?? [];
+      column.push(key);
+      columns.set(level, column);
       for (const next of outgoing.get(key) ?? [])
         if (!visited.has(next)) queue.push([next, level + 1]);
     }
   }
-  return [...columns].flatMap(([level, ids]) => {
+  const positions = [...columns].flatMap(([level, ids]) => {
     let y = 48;
     return ids.map((id) => {
       const p = { id, x: level * 360 + 48, y };
@@ -67,6 +69,18 @@ export function arrangeGraph(graph: StudioGraph): SceneLayout["nodes"] {
       return p;
     });
   });
+  if (positions.some((p) => p.x > 990_000 || p.y > 990_000)) {
+    const rowHeight = Math.max(
+      180,
+      ...graph.blocks.map((b) => 120 + ports(b).length * 30),
+    );
+    return graph.blocks.map((b, i) => ({
+      id: b.id,
+      x: 48 + (i % 100) * 360,
+      y: 48 + Math.floor(i / 100) * rowHeight,
+    }));
+  }
+  return positions;
 }
 export function sceneProblems(graph: StudioGraph): Diagnostic[] {
   const problems: Diagnostic[] = [],
@@ -100,6 +114,41 @@ export function sceneProblems(graph: StudioGraph): Diagnostic[] {
           ...diagnostic("studio.output_required", [port.id]),
           address: { chapterId: "", sceneId: graph.sceneId, blockId: node.id },
         });
+  }
+  const done = new Set<string>(),
+    active = new Set<string>(),
+    reported = new Set<string>();
+  for (const start of graph.blocks) {
+    if (done.has(start.id)) continue;
+    const stack: { id: string; exit: boolean }[] = [
+      { id: start.id, exit: false },
+    ];
+    while (stack.length) {
+      const item = stack.pop()!;
+      if (item.exit) {
+        active.delete(item.id);
+        done.add(item.id);
+        continue;
+      }
+      if (active.has(item.id)) {
+        if (!reported.has(item.id)) {
+          problems.push(
+            diagnostic(
+              "studio.cycle",
+              [],
+              { chapterId: "", sceneId: graph.sceneId, blockId: item.id },
+              "warning",
+            ),
+          );
+          reported.add(item.id);
+        }
+        continue;
+      }
+      if (done.has(item.id)) continue;
+      active.add(item.id);
+      stack.push({ id: item.id, exit: true });
+      for (const id of out.get(item.id) ?? []) stack.push({ id, exit: false });
+    }
   }
   return problems;
 }

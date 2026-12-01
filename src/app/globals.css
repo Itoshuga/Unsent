@@ -1,4 +1,6 @@
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 
 :root {
   color-scheme: light;
@@ -990,4 +992,13 @@ details[open] > summary {
     grid-row: 1;
     justify-self: end;
   }
+}
+
+/* Inputs become usable after their controlled state is hydrated. */
+.mutation-form .mutation-fields {
+  display: contents;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
 }

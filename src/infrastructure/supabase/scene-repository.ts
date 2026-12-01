@@ -46,7 +46,9 @@ export function createSceneRepository(
         .maybeSingle();
       if (error) throw storyDatabaseError(error);
       if (!data) return null;
-      const parsed = receipt(data.result);
+      const checked = parseData(receiptSchema, data.result);
+      if (!checked.ok) throw new StoryFault("command_reused");
+      const parsed = checked.value;
       if (
         parsed.storyId !== storyId ||
         parsed.sceneId !== sceneId ||

@@ -1,5 +1,11 @@
 "use client";
-import { useActionState, useId, useState, startTransition } from "react";
+import {
+  useActionState,
+  useId,
+  useState,
+  startTransition,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { storyCopy } from "./copy";
 import type { Locale } from "@/i18n/locales";
@@ -31,6 +37,9 @@ export type MutationAction = (
   previous: MutationState,
   form: FormData,
 ) => Promise<MutationState>;
+const subscribeHydration = () => () => {};
+const clientHydration = () => true;
+const serverHydration = () => false;
 export function MutationForm({
   locale,
   fields,
@@ -48,6 +57,11 @@ export function MutationForm({
 }) {
   const t = storyCopy(locale),
     prefix = useId();
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    clientHydration,
+    serverHydration,
+  );
   const [values, setValues] = useState<
     Record<string, string | readonly string[]>
   >(() =>
@@ -80,128 +94,130 @@ export function MutationForm({
       }}
       className="form-stack mutation-form"
     >
-      {fields.map((field) => {
-        const id = `${prefix}-${field.name}`;
-        const value = values[field.name] ?? "";
-        const set = (v: string | readonly string[]) =>
-          setValues((prev) => ({ ...prev, [field.name]: v }));
-        if (field.type === "hidden")
-          return (
-            <input
-              key={id}
-              type="hidden"
-              name={field.name}
-              value={String(value)}
-            />
-          );
-        if (field.type === "checklist")
-          return (
-            <fieldset key={id} className="checklist">
-              <legend>{field.label}</legend>
-              {field.options?.map((option) => (
-                <label className="option" key={option.value}>
-                  <input
-                    type="checkbox"
-                    name={field.name}
-                    value={option.value}
-                    checked={
-                      Array.isArray(value) && value.includes(option.value)
-                    }
-                    onChange={(event) =>
-                      set(
-                        event.target.checked
-                          ? [
-                              ...(Array.isArray(value) ? value : []),
-                              option.value,
-                            ]
-                          : (Array.isArray(value) ? value : []).filter(
-                              (v) => v !== option.value,
-                            ),
-                      )
-                    }
-                  />
-                  {option.label}
-                </label>
-              ))}
-              {field.hint && <p className="field-hint">{field.hint}</p>}
-            </fieldset>
-          );
-        if (field.type === "checkbox")
-          return (
-            <label className="option" key={id}>
+      <fieldset className="mutation-fields" disabled={!hydrated || pending}>
+        {fields.map((field) => {
+          const id = `${prefix}-${field.name}`;
+          const value = values[field.name] ?? "";
+          const set = (v: string | readonly string[]) =>
+            setValues((prev) => ({ ...prev, [field.name]: v }));
+          if (field.type === "hidden")
+            return (
               <input
-                type="checkbox"
-                name={field.name}
-                value="yes"
-                checked={value === "yes"}
-                required={field.required}
-                onChange={(event) => set(event.target.checked ? "yes" : "")}
-              />
-              {field.label}
-            </label>
-          );
-        return (
-          <div key={id} className="field">
-            <label htmlFor={id}>{field.label}</label>
-            {field.type === "textarea" ? (
-              <textarea
-                id={id}
+                key={id}
+                type="hidden"
                 name={field.name}
                 value={String(value)}
-                required={field.required}
-                maxLength={field.maxLength}
-                rows={4}
-                onChange={(e) => set(e.target.value)}
               />
-            ) : field.type === "select" ? (
-              <select
-                id={id}
-                name={field.name}
-                value={String(value)}
-                required={field.required}
-                onChange={(e) => set(e.target.value)}
-              >
-                {field.options?.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
+            );
+          if (field.type === "checklist")
+            return (
+              <fieldset key={id} className="checklist">
+                <legend>{field.label}</legend>
+                {field.options?.map((option) => (
+                  <label className="option" key={option.value}>
+                    <input
+                      type="checkbox"
+                      name={field.name}
+                      value={option.value}
+                      checked={
+                        Array.isArray(value) && value.includes(option.value)
+                      }
+                      onChange={(event) =>
+                        set(
+                          event.target.checked
+                            ? [
+                                ...(Array.isArray(value) ? value : []),
+                                option.value,
+                              ]
+                            : (Array.isArray(value) ? value : []).filter(
+                                (v) => v !== option.value,
+                              ),
+                        )
+                      }
+                    />
+                    {option.label}
+                  </label>
                 ))}
-              </select>
-            ) : field.type === "file" ? (
-              <input
-                id={id}
-                type="file"
-                name={field.name}
-                required={field.required && !files[field.name]}
-                accept={field.accept}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  setFiles((previous) => {
-                    const next = { ...previous };
-                    if (file) next[field.name] = file;
-                    else delete next[field.name];
-                    return next;
-                  });
-                }}
-              />
-            ) : (
-              <input
-                id={id}
-                type={field.type || "text"}
-                name={field.name}
-                value={String(value)}
-                required={field.required}
-                maxLength={field.maxLength}
-                onChange={(e) => set(e.target.value)}
-              />
-            )}
-            {field.hint && <p className="field-hint">{field.hint}</p>}
-            {field.type === "file" && files[field.name] && (
-              <p className="field-hint">{files[field.name]?.name}</p>
-            )}
-          </div>
-        );
-      })}
+                {field.hint && <p className="field-hint">{field.hint}</p>}
+              </fieldset>
+            );
+          if (field.type === "checkbox")
+            return (
+              <label className="option" key={id}>
+                <input
+                  type="checkbox"
+                  name={field.name}
+                  value="yes"
+                  checked={value === "yes"}
+                  required={field.required}
+                  onChange={(event) => set(event.target.checked ? "yes" : "")}
+                />
+                {field.label}
+              </label>
+            );
+          return (
+            <div key={id} className="field">
+              <label htmlFor={id}>{field.label}</label>
+              {field.type === "textarea" ? (
+                <textarea
+                  id={id}
+                  name={field.name}
+                  value={String(value)}
+                  required={field.required}
+                  maxLength={field.maxLength}
+                  rows={4}
+                  onChange={(e) => set(e.target.value)}
+                />
+              ) : field.type === "select" ? (
+                <select
+                  id={id}
+                  name={field.name}
+                  value={String(value)}
+                  required={field.required}
+                  onChange={(e) => set(e.target.value)}
+                >
+                  {field.options?.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              ) : field.type === "file" ? (
+                <input
+                  id={id}
+                  type="file"
+                  name={field.name}
+                  required={field.required && !files[field.name]}
+                  accept={field.accept}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    setFiles((previous) => {
+                      const next = { ...previous };
+                      if (file) next[field.name] = file;
+                      else delete next[field.name];
+                      return next;
+                    });
+                  }}
+                />
+              ) : (
+                <input
+                  id={id}
+                  type={field.type || "text"}
+                  name={field.name}
+                  value={String(value)}
+                  required={field.required}
+                  maxLength={field.maxLength}
+                  onChange={(e) => set(e.target.value)}
+                />
+              )}
+              {field.hint && <p className="field-hint">{field.hint}</p>}
+              {field.type === "file" && files[field.name] && (
+                <p className="field-hint">{files[field.name]?.name}</p>
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
       {state.error && (
         <div className="notice notice-error" role="alert">
           <p>{t.errors[state.error]}</p>
@@ -210,7 +226,7 @@ export function MutationForm({
       )}
       <button
         className={`button ${danger ? "button-danger" : "button-primary"}`}
-        disabled={pending}
+        disabled={pending || !hydrated}
         type="submit"
       >
         {pending ? pendingLabel || t.saving : label}

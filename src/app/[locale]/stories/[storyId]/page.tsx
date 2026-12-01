@@ -58,6 +58,14 @@ export default async function StoryPage({
           <h1>{draft.metadata.title}</h1>
         </div>
         <p className="field-hint">
+          {draft.chapters.flatMap((c) => c.scenes)[0] && (
+            <Link
+              className="button button-primary"
+              href={`/${locale}/stories/${storyId}/studio/${draft.chapters.flatMap((c) => c.scenes)[0]!.id}`}
+            >
+              {locale === "fr" ? "Ouvrir le Studio" : "Open Studio"}
+            </Link>
+          )}
           {t.revision} {draft.revision}
         </p>
       </div>

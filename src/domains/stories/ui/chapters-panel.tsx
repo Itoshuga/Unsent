@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { storyCopy } from "./copy";
 import {
   DeleteEntity,
@@ -14,7 +15,6 @@ export function ChaptersPanel({ context }: { context: EditorContext }) {
     }));
   return (
     <>
-      <p className="notice">{t.graphNote}</p>
       {!draft.chapters.length && <p>{t.noChapters}</p>}
       {draft.chapters.map((chapter, index) => (
         <section className="author-section" key={chapter.id}>
@@ -82,6 +82,12 @@ export function ChaptersPanel({ context }: { context: EditorContext }) {
             {chapter.scenes.map((scene, sceneIndex) => (
               <li key={scene.id}>
                 <h3>{scene.title}</h3>
+                <Link
+                  className="button button-primary"
+                  href={`/${locale}/stories/${draft.storyId}/studio/${scene.id}`}
+                >
+                  {locale === "fr" ? "Ouvrir dans le Studio" : "Open in Studio"}
+                </Link>
                 <div className="entity-tools">
                   <details>
                     <summary>{t.edit}</summary>

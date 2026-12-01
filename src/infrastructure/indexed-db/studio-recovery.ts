@@ -26,6 +26,12 @@ export const studioRecovery = {
   async list(ownerId: string, storyId: string, sceneId: string) {
     const db = await open();
     try {
+      const tx = db.transaction("sessions", "readwrite");
+      const owned = await tx.store.index("owner").getAll(ownerId);
+      for (const row of owned)
+        if (Date.now() - row.updatedAt >= 7 * 86400_000)
+          await tx.store.delete(row.sessionId);
+      await tx.done;
       const rows = await db.getAllFromIndex("sessions", "scene", [
         ownerId,
         storyId,

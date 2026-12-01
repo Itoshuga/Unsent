@@ -3,7 +3,8 @@ import { createDraft } from "@/domains/stories/model/create";
 import { studioSceneFromDraft } from "./from-draft";
 import { applyStudioCommand, ports } from "./commands";
 import { copyBlocks, pasteBlocks } from "./clipboard";
-import { sequencePath, arrangeGraph } from "./projection";
+import { sequencePath, arrangeGraph, sceneProblems } from "./projection";
+import { writeMessages } from "./writing";
 import { SceneHistory } from "./history";
 import { validateSceneDocument } from "./validation";
 import type { SceneDocument, StudioScene } from "./schema";
@@ -181,6 +182,11 @@ describe("shared Studio graph commands", () => {
     );
     if (!loop.ok) throw new Error("invalid");
     expect(sequencePath(loop.value.graph, "a").stop).toBe("cycle");
+    expect(
+      sceneProblems(loop.value.graph).some(
+        (p) => p.code === "studio.cycle" && p.severity === "warning",
+      ),
+    ).toBe(true);
     const graph = {
       sceneId: source.scene.id,
       entryBlockId: "n-0",
@@ -198,4 +204,59 @@ describe("shared Studio graph commands", () => {
     current = { graph, layout: { version: 1, nodes: [], viewport: null } };
     expect(validateSceneDocument(current, source).ok).toBe(true);
   });
+});
+
+it("writes fifty messages atomically with the same graph as the canvas and rejects a partial oversized batch", () => {
+  const { source, doc, id } = fixture();
+  const player = source.context.characters[0]!;
+  const context = {
+    ...source,
+    context: {
+      ...source.context,
+      characters: [player, { ...player, id: "emma", displayName: "Emma" }],
+      conversations: [
+        {
+          id: "chat",
+          title: "Chat",
+          kind: "private" as const,
+          participantIds: [player.id, "emma"],
+        },
+      ],
+    },
+  };
+  const result = writeMessages(
+    doc,
+    context,
+    {
+      text: Array.from({ length: 50 }, (_, i) => `Message ${i}`).join("\n"),
+      batch: true,
+      conversationId: "chat",
+      senderId: "emma",
+    },
+    id,
+  );
+  if (!result.ok) throw Error("writing invalid");
+  expect(result.value.graph.blocks).toHaveLength(50);
+  expect(result.value.graph.edges).toHaveLength(49);
+  expect(
+    sequencePath(result.value.graph, result.value.graph.entryBlockId).ids,
+  ).toHaveLength(50);
+  const history = new SceneHistory(doc);
+  history.push(result.value);
+  history.undo();
+  expect(history.present.graph.blocks).toHaveLength(0);
+  expect(
+    writeMessages(
+      doc,
+      context,
+      {
+        text: Array(51).fill("Message").join("\n"),
+        batch: true,
+        conversationId: "chat",
+        senderId: "emma",
+      },
+      id,
+    ).ok,
+  ).toBe(false);
+  expect(doc.graph.blocks).toHaveLength(0);
 });
