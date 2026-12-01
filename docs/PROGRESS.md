@@ -45,6 +45,6 @@ Contrôle visuel : accueil desktop et formulaire d’inscription à 375 px, typo
 
 ## Jalon en cours — phase 2
 
-Format narratif JSON strict, validation des références et des ports, variables typées et expressions structurées ; registre extensible et huit modules de blocs sans interface graphique. Sept tests de contrats passent sous Node. Compilation séparée sans types DOM/Node. L’exécution, les événements et les tests de reprise sont en cours : le moteur n’est pas encore présenté comme terminé. Aucune dépendance supplémentaire installée, aucun écran ni stockage applicatif ajouté.
+Format narratif JSON strict, validation des références et des ports, variables typées et expressions structurées ; registre extensible et huit modules de blocs sans interface graphique. Exécution déterministe, événements ordonnés, choix idempotents, transitions et portées, délais explicites, checkpoints JSON et budget anti-boucle sont implémentés. Les 37 tests unitaires/composants (dont 32 pour le cœur narratif) passent, ainsi que lint et double compilation stricte, dont une sans types DOM/Node. La recette complète et la mise à jour des contrats documentaires sont en cours. Aucune dépendance supplémentaire installée, aucun écran ni stockage applicatif ajouté.
 
 La phase 3, gestion applicative des histoires, nécessitera une validation distincte. Les exigences fondamentales d’AGENTS.md restent inchangées.

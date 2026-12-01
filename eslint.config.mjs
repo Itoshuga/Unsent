@@ -39,6 +39,7 @@ export default defineConfig([
                 "zustand",
                 "@supabase/**",
                 "idb",
+                "node:*",
                 "@/app/**",
                 "@/ui/**",
                 "@/infrastructure/**",

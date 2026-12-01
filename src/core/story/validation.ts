@@ -52,7 +52,11 @@ export function validateGraph(
     issues.push(diagnostic("graph.entry_missing", ["entryBlockId"]));
   const edgeIds = new Set<string>();
   const connections = new Set<string>();
+  const outgoing = new Map<string, SceneGraph["edges"][number][]>();
   for (const edge of graph.edges) {
+    const outputs = outgoing.get(edge.fromBlockId) ?? [];
+    outputs.push(edge);
+    outgoing.set(edge.fromBlockId, outputs);
     if (edgeIds.has(edge.id))
       issues.push(diagnostic("graph.duplicate_edge", ["edges", edge.id]));
     edgeIds.add(edge.id);
@@ -95,8 +99,8 @@ export function validateGraph(
             address,
           ),
         );
-    for (const edge of graph.edges)
-      if (edge.fromBlockId === block.id && !ports.has(edge.fromPortId))
+    for (const edge of outgoing.get(block.id) ?? [])
+      if (!ports.has(edge.fromPortId))
         issues.push(
           diagnostic("graph.unknown_port", ["edges", edge.id], address),
         );

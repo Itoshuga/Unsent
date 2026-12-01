@@ -48,7 +48,12 @@ export function checkJson(input: unknown): Result<JsonValue> {
     ancestors.add(value);
     pending.push({ value, depth: item.depth, exit: true });
     const descriptors = Object.getOwnPropertyDescriptors(value);
-    if (Array.isArray(value) && Object.keys(value).length !== value.length)
+    if (
+      Array.isArray(value) &&
+      (value.length > 1_000_000 ||
+        Object.keys(value).length !== value.length ||
+        Object.keys(value).some((key, index) => key !== String(index)))
+    )
       return { ok: false, diagnostics: [diagnostic("data.sparse_array")] };
     for (const [key, descriptor] of Object.entries(descriptors)) {
       if (Array.isArray(value) && key === "length") continue;

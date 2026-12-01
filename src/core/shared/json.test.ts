@@ -21,6 +21,8 @@ describe("untrusted data boundary", () => {
       new Date(),
       cycle,
       accessor,
+      new Array(2),
+      Object.assign(new Array(1), { misleading: 1 }),
       { callback: () => 1 },
     ])
       expect(checkJson(value).ok).toBe(false);

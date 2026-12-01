@@ -65,7 +65,7 @@ export const storySchema = z.strictObject({
   metadata: metadataSchema,
   settings: settingsSchema,
   characters: z.array(characterSchema).min(1).max(1000),
-  conversations: z.array(conversationSchema).min(1).max(1000),
+  conversations: z.array(conversationSchema).max(1000),
   variables: z.array(variableSchema).max(10_000),
   assets: z.array(assetSchema).max(10_000),
   entryPoint: addressSchema,
