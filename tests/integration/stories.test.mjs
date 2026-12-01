@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { withHostedProject } from "../helpers/hosted-project.mjs";
 
+import { assertStudioEditing } from "../helpers/studio-assertions.mjs";
+
 import { initialPatch } from "../helpers/draft-fixture.mjs";
 
 test("owner drafts are private, transactional, revision checked and idempotent through the real API", async () =>
@@ -212,4 +214,5 @@ test("owner drafts are private, transactional, revision checked and idempotent t
       ).error?.code,
       "42501",
     );
+    await assertStudioEditing(a, b, id);
   }));

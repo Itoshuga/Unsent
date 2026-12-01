@@ -138,6 +138,33 @@ export type Database = {
           },
         ];
       };
+      draft_scene_layouts: {
+        Row: {
+          layout: NonNullable<Json>;
+          scene_id: string;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          layout: NonNullable<Json>;
+          scene_id: string;
+          story_id: string;
+        };
+        Update: {
+          layout?: NonNullable<Json>;
+          scene_id?: string;
+          story_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_scene_layouts_story_id_scene_id_fkey";
+            columns: ["story_id", "scene_id"];
+            isOneToOne: true;
+            referencedRelation: "draft_scenes";
+            referencedColumns: ["story_id", "scene_id"];
+          },
+        ];
+      };
       draft_scenes: {
         Row: {
           chapter_id: string;
@@ -484,6 +511,10 @@ export type Database = {
         }[];
       };
       load_story_draft: { Args: { p_story_id: string }; Returns: Json };
+      load_studio_scene: {
+        Args: { p_scene_id: string; p_story_id: string };
+        Returns: Json;
+      };
       prepare_story_asset_removal: {
         Args: {
           p_asset_id: string;
@@ -507,6 +538,18 @@ export type Database = {
           p_create?: boolean;
           p_expected_revision: number;
           p_patch: Json;
+          p_story_id: string;
+        };
+        Returns: Json;
+      };
+      save_studio_scene: {
+        Args: {
+          p_command_id: string;
+          p_expected_revision: number;
+          p_graph: Json;
+          p_intent_hash: string;
+          p_layout: Json;
+          p_scene_id: string;
           p_story_id: string;
         };
         Returns: Json;
