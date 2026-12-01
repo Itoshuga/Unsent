@@ -1,6 +1,6 @@
 # Architecture générale
 
-Statut : proposition de phase 0. Objectif : un monolithe modulaire, une application web déployable, un moteur TypeScript exécutable sans navigateur. Aucun dossier ci-dessous n’est créé à ce stade.
+Statut : architecture de préproduction retenue. Les fondations web de phase 1 et le cœur narratif de phase 2 sont implémentés. La structure ci-dessous reste une cible progressive pour les domaines futurs ; elle ne décrit pas des dossiers vides à créer. Le bilan et les limites actuelles sont dans [PROGRESS.md](PROGRESS.md).
 
 ## Frontières et dépendances
 
@@ -45,9 +45,9 @@ src/
   app/                       routes, layouts, handlers ; composition légère
   core/
     story/                   contrats et validation du contenu
-    narrative/               état, commandes, scheduler, reducer
+    engine/                  état, commandes, échéances, reducer et checkpoints
     blocks/
-      message/{definition,schema,executor,migrations}.ts
+      message/{definition,schema,executor}.ts
       choice/ ...             chaque type autonome
     ports/                   dépôts et horloge, uniquement si partagés
   domains/
@@ -105,4 +105,4 @@ Pas de worker obligatoire au départ : traiter un budget de blocs par tranche, m
 
 Interface FR/EN avec clés centralisées, formats `Intl`, messages d’erreur traduisibles et longueurs variables. Les textes narratifs portent la langue du contenu ; ne jamais les traduire automatiquement comme des libellés UI. Identifiants de textes stables et packs de traduction futurs sont possibles sans changer les IDs des blocs.
 
-Les frontières de code seront protégées par ESLint et tests d’import en phase 1. Une extraction ultérieure du moteur en package ou du traitement de médias en worker reste possible ; elle n’est pas réalisée préventivement.
+En phase 2, ESLint et une compilation ES2022 sans types DOM/Node protègent le cœur ; le registre et les exécuteurs sont testés sous Node. Le point d’entrée public est `src/core/index.ts`. Le chargement actuel prend un document complet validé, puis compile les scènes à la demande ; le transport par manifeste et scène, les transactions de progression et les projections paginées restent à intégrer en phase 6. Une extraction ultérieure du moteur en package ou du traitement de médias en worker reste possible, sans création préventive de package ni dépendance supplémentaire.

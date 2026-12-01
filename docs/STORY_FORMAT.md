@@ -1,6 +1,6 @@
 # Format narratif versionné
 
-Statut : contrat proposé `1.0.0`, pas encore implémenté ni déclaré stable. Les exemples sont des spécifications documentaires, sans fichier de jeu exécutable. Voir [moteur](NARRATIVE_ENGINE.md) et [blocs](BLOCK_SYSTEM.md).
+Statut : premier contrat exécuté `1.0.0`, implémenté en phase 2 dans `src/core/story` et testé avec des fixtures originales. Ce format interne n’est pas encore une release publiée ni un système d’import/export produit. Toute évolution incompatible devra recevoir sa version et une migration explicite dès que des données réelles seront conservées. Voir [moteur](NARRATIVE_ENGINE.md) et [blocs](BLOCK_SYSTEM.md).
 
 ## Séparations et identifiants
 
@@ -23,11 +23,13 @@ Les objets persistés principaux (`storyId`, `releaseId`, `runId`, identités) o
 | `characters` | Définitions initiales, champs narratifs facultatifs ; avatar par `assetId` |
 | `conversations` | ID, libellé, type privé/groupe, participants par référence |
 | `variables` | ID, nom, type, portée et valeur initiale validée |
-| `assets` | ID, rôle, type MIME attendu, variante/hash et métadonnées ; aucune URL arbitraire intégrée au script |
+| `assets` | Phase 2 : `id`, `mimeType`, `label?` ; rôle, variantes, hashes et métadonnées seront ajoutés avec la chaîne média versionnée |
 | `chapters` | IDs, ordre éditorial, titres et index des scènes |
 | `entryPoint` | `chapterId`, `sceneId`, `blockId`, tous existants |
 
 Le document logique peut être chargé par morceaux ; cet objet ne prescrit pas de charger tous les graphes en mémoire ni de tout stocker dans un unique JSONB. Les champs privés d’auteur et les permissions relèvent des tables relationnelles.
+
+Le lecteur actuel valide un document complet en mémoire, avec compilation des scènes à la demande. Les représentations layout et manifeste de release ci-dessous décrivent les contrats cibles des phases 4/6, pas des adaptateurs déjà opérationnels. Les schémas sont stricts : un champ inconnu est refusé. Les définitions initiales de personnage sont limitées à `id`, `displayName`, `avatarAssetId?` ; conversation à `id`, `title`, `kind`, `participantIds`. La gestion enrichie appartient à la phase 3. La langue est une chaîne bornée ; normalisation BCP 47 et référentiels éditoriaux restent à valider avec les formulaires d’histoire.
 
 ## Graphe de scène et layout
 
@@ -119,7 +121,7 @@ Grammaire de condition : littéral typé, référence, comparaison `eq/ne/gt/gte
 }
 ```
 
-Le validateur rejette les variables absentes, types incompatibles et structures au-delà des limites. Profondeur initiale maximale proposée : 16 ; 100 termes par expression ; 8 000 caractères par message. Ces limites anti-abus seront mesurées et ajustées avant stabilisation, sans limiter artificiellement la longueur d’une histoire.
+Le validateur rejette les variables absentes, types incompatibles et structures au-delà des limites. Limites exécutées : 16 niveaux et 100 termes par expression ; 8 000 caractères par message ; 20 000 blocs et 100 000 connexions par scène. Une garde JSON transversale refuse cycles, accesseurs, prototypes non ordinaires, clés réservées, valeurs non finies, tableaux creux, profondeur supérieure à 64 et plus d’un million de valeurs. Ces limites de sécurité doivent être mesurées sur les futurs imports et ne tronquent jamais le contenu silencieusement.
 
 ## Release et compatibilité
 
@@ -129,4 +131,4 @@ Le compilateur produit une sérialisation canonique documentée avant implément
 
 Versions indépendantes : format de contenu, version de configuration de chaque bloc, release éditoriale, version d’état moteur et schéma de base. Une évolution de présentation ne migre pas une partie. Une majeure inconnue, un bloc absent ou une compatibilité moteur non satisfaite bloque le chargement avec diagnostic lisible ; aucune suppression silencieuse de champ ou de bloc.
 
-Les migrations sont explicites, pures et testées sur copie. Un changement de format d’auteur ne modifie pas une release existante. Les anciennes lectures demeurent supportées ou une migration contrôlée est proposée. La décision de stabiliser `1.0.0` interviendra après les tests de phase 2, pas en phase 0.
+Les migrations doivent être explicites, pures et testées sur copie. Un changement de format d’auteur ne doit pas modifier une release existante. Les anciennes lectures demeureront supportées ou une migration contrôlée sera proposée. La baseline `1.0.0` est maintenant testée pour le premier moteur ; les compléments du document d’auteur et le manifeste devront rester explicitement versionnés. Aucun ancien lecteur n’est retiré silencieusement.

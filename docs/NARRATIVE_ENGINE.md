@@ -1,74 +1,85 @@
-# Architecture du moteur narratif
+# Moteur narratif — contrat de phase 2
 
-Statut : spécification de préproduction. Aucun moteur n’est implémenté. Le cœur calcule une transition déterministe ; le coordinateur s’occupe de la durabilité et des effets externes.
+Statut : implémenté et testé sans navigateur. L’entrée publique est `src/core/index.ts`. La sauvegarde transactionnelle, la synchronisation, les releases publiées et le Player restent à intégrer dans leurs phases respectives. Voir [bilan de recette](PHASE_2_REVIEW.md).
 
-## État et commandes
+## Frontières et API
 
-L’état sérialisable porte `stateVersion`, `runId`, `releaseId`, compatibilité moteur, révision, dernière séquence, statut, curseur/token, compteurs de visites, variables par portée, choix, état du hasard, attentes et files d’échéances, fins et continuation éventuelle. Les projections de conversations, notifications, contacts, médias débloqués et smartphone font partie de la sauvegarde cohérente ; elles peuvent être paginées séparément du petit état de contrôle.
-
-Statuts : `ready`, `running`, `waiting`, `paused`, `awaiting-content`, `completed`, `error`. `paused` conserve le statut précédent et la raison ; une erreur conserve l’adresse fautive et la dernière révision durable. Aucun message « fin » n’est substitué à une erreur.
-
-Entrées : démarrer, avancer un budget borné, répondre à un choix, reprendre une échéance, soumettre une action autorisée, mettre en pause/reprendre. Chaque commande porte `commandId`, `runId`, révision attendue et observation d’horloge. Les commandes de test (variables temporaires, départ scène/bloc) sont disponibles uniquement dans une session marquée `simulation`.
-
-Le cœur expose conceptuellement :
+Le moteur importe uniquement ses contrats TypeScript et Zod. Ni React, Next, React Flow, DOM, API Node, IndexedDB, réseau, timer, `Date` ni `Math.random`. `tsconfig.core.json` compile le code de production avec la seule bibliothèque ES2022 et sans types ambiants ; ESLint protège les imports et les sources de temps/aléatoire.
 
 ```text
-initialize(content, runIdentity, seed, initialClock) -> Transition
-decide(state, command, contentIndex, registry) -> Transition | Rejection
-reduce(state, orderedEvents) -> nextState
-validate(content, registry) -> Diagnostics
-restore(snapshot, committedEvents, content) -> State | CompatibilityError
+prepareContent(document, releaseId, registry) -> Result<NarrativeContent>
+initialize(content, options) -> Result<NarrativeState>
+decide(state, command, content) -> accepted | duplicate | rejected
+restoreState(checkpointJSON, content) -> Result<NarrativeState>
 ```
 
-Une transition contient événements, nouvel état, nouveaux travaux en attente et demande de contenu si nécessaire. L’état rendu est une proposition tant que la transaction locale n’est pas terminée. Une commande rejetée ne change pas la progression.
+`prepareContent` valide et copie le document d’auteur complet, fige les données et indexe les références. Les configurations/connexions exécutables sont compilées à la première demande de chaque scène et mises en cache. Le cache ne modifie aucun résultat narratif. Cette source est **en mémoire** : elle ne télécharge pas encore un manifeste et ses scènes séparées. L’adaptateur de transport et la vérification des hashes de publication restent à développer en phase 6. Le Studio devra toujours n’afficher que la scène utile.
 
-## Un pas d’exécution
+`initialize` reçoit `runId`, `mode` (`play` ou `simulation`), seed entière non nulle et observation d’horloge. Le premier état est `running`, avant toute exécution. `startAt` est permis uniquement en simulation et initialise les valeurs par défaut ; il ne prétend pas avoir joué les scènes précédentes. Aucun second moteur pour l’aperçu.
 
-1. Vérifier version, statut, révision attendue, autorisation de la commande et éventuel doublon déjà traité.
-2. Résoudre le bloc à partir de la release fixée. Si une scène manque localement, demander son chargement et conserver le curseur avant exécution ; pas d’appel réseau depuis le moteur.
-3. Valider configuration et références, puis appeler l’exécuteur du registre ou son point de reprise.
-4. Valider les événements proposés ; attribuer IDs/séquences ; appliquer le reducer en mémoire à une copie cohérente.
-5. Résoudre le port, la cible de transition, l’attente ou la fin ; gérer les portées de variables.
-6. Rendre une transition au coordinateur, qui persiste événements, contrôle, projections modifiées et outbox dans une seule transaction. Il publie ensuite l’état confirmé à l’UI.
+`decide` reçoit exclusivement un état issu d’`initialize`, de `restoreState` ou d’une décision acceptée. Une entrée JSON externe doit passer par `restoreState`. Les états, contextes de blocs, configurations et résultats exposés sont figés ; un bloc ne peut pas les modifier.
 
-Les étapes s’arrêtent entre deux événements narratifs significatifs ou sur une attente. Une chaîne de conditions sans effet peut être calculée dans un lot borné. Aucun affichage confirmé d’un message avant son écriture locale. Les sons et animations sont des effets de présentation après commit ; leur panne ne réexécute pas le bloc.
+## Commandes et résultats
 
-## Ordre et idempotence
+Chaque commande porte `commandId`, `runId`, `expectedRevision` et `clock: {wallTimeMs, activeTimeMs}`. Types actuellement acceptés :
 
-Une partie possède une séquence d’événements strictement croissante ; l’ordre d’un message est cette séquence, jamais la seule heure du téléphone. Une exécution de bloc reçoit un ID dérivé de la partie, du token, de l’adresse et du compteur de visite. Un événement ajoute son ordinal local à cet ID. Le rejeu d’une commande identique retrouve la même transition ; une nouvelle visite légitime reçoit un nouvel ID.
+| Type | Champs propres | Effet |
+| --- | --- | --- |
+| `advance` | `maxSteps` de 1 à 100, défaut 100 | Exécuter un lot borné |
+| `choose` | `waitId`, `optionId` | Consommer le choix attendu et ajouter la réponse du joueur |
+| `wake` | `waitId` | Consommer un délai arrivé à échéance |
+| `pause` | Aucun | Conserver le statut actif précédent |
+| `resume` | Aucun | Reprendre ce statut et ajuster une attente active |
 
-`commandId`, `executionId` et `eventId` ne sont pas interchangeables : ils permettent de reconnaître respectivement une action redemandée, une visite et un effet. La contrainte de séquence et les index uniques sont détaillés dans [DATABASE.md](DATABASE.md). Une réponse de choix répétée est ignorée comme doublon ou renvoie le résultat initial ; une autre réponse sur un choix consommé est rejetée.
+Une décision `accepted` contient `state` et `events` ordonnés. C’est une **proposition**, à confirmer par le futur coordinateur dans une transaction locale avant affichage durable, son ou notification système. Un rejet contient des codes de diagnostic et ne modifie rien. Un doublon exact retourne l’état courant et aucun événement.
 
-Les projections sont réduites depuis les événements validés, sans déclencher à nouveau des effets externes. À la restauration, aucun son ni notification système ancien n’est rejoué. Les notifications internes non lues restent présentes. Le fonctionnement « exactement une fois » est obtenu par transactions et déduplication sur chaque frontière, sans le présumer du réseau.
+La représentation canonique de la commande validée est conservée dans un reçu. Le même ID avec le même contenu est reconnu même après restauration, avant le contrôle de révision ; le même ID avec un contenu différent est rejeté. Une autre commande sur un choix consommé ou une ancienne révision est également rejetée. Cette représentation est une clé de comparaison, pas une preuve cryptographique.
 
-## Temps, suspension et reprise
+## État et événements
 
-Le moteur reçoit le temps en entrée ; les commandes retenues conservent les observations utilisées. Une attente `elapsed` porte une échéance absolue UTC en millisecondes et se rattrape après fermeture. Une attente `active` porte le temps actif restant ; elle ne s’écoule que lorsque la session est active, pas en onglet caché. Pause et changement de vitesse sont enregistrés pour permettre le rejeu.
+L’état JSON v1 est lié à `engineVersion: 1.0.0`, `storyId`, `releaseId`, `draftRevision` et `runId`. Il contient statut, révision, dernière séquence, curseur qualifié chapitre/scène/bloc, visites, budget automatique, variables actives, conversations/messages, choix consommés, attente, pause, fins, continuation, erreur, état de hasard et reçus des commandes.
 
-L’adaptateur arme un timer uniquement pour réveiller la plus proche échéance ; le timer n’est pas l’autorité. À l’ouverture, reprise d’onglet ou changement d’horloge : relire l’état durable, calculer les échéances dues, les ordonner par `(dueAt, creationSequence, waitId)` et les consommer une fois par commande persistée. Si l’horloge recule, ne pas réexécuter le passé ; si elle avance fortement, avertir ou plafonner le rattrapage par lots, sans perdre les attentes.
+Statuts : `running`, `waiting`, `paused`, `awaiting-content`, `completed`, `error`. Une continuation n’est pas une fin. Une erreur conserve son code et l’adresse concernée ; elle ne termine pas fictivement l’histoire.
 
-Le premier périmètre emploie des délais courts et aucun avantage monétaire fondé sur l’heure du client. L’état sauvé comprend le temps virtuel et les paramètres de rythme ; aucune partie ne dépend du maintien d’un `setTimeout` après fermeture. La simulation injecte une horloge contrôlée et peut consommer immédiatement les délais ; elle utilise le même scheduler.
+Une enveloppe d’événement contient `eventVersion: 1`, ID, partie, release, séquence, commande, exécution éventuelle et `payload`. Catalogue actuel :
 
-## Conversations et téléphone
+- Contrôle : `clock.updated`, `block.visited`, `position.changed`, `wait.opened`, `wait.closed`, `run.paused`, `run.resumed`, `story.ended`, `chapter.awaiting`, `execution.failed`, `command.completed`.
+- Effets de blocs : `message.added`, `variable.changed`, `choice.selected`, `random.drawn`.
 
-Le contrôle initial a un token principal. Celui-ci peut émettre dans n’importe quelle conversation autorisée, indépendamment de l’écran ouvert, puis suspendre sur une attente. Le modèle garde `tokenId` dans les visites et attentes pour une extension ultérieure, sans créer de concurrence narrative inutile au premier moteur.
+L’ID de visite est `runId:main:chapterId/sceneId/blockId:visit`. L’ID d’événement est `runId:commandId:ordinal`. L’ID d’attente ajoute à l’exécution la séquence de création. La séquence globale ordonne les messages, indépendamment de l’heure de présentation. Une nouvelle visite d’un bloc peut donc produire un nouveau message légitime.
 
-L’état de chaque conversation garde participants et variations narratives, messages ordonnés, curseur de lecture et archivage. Les messages sont persistés par ID, pas concaténés à chaque restauration. Des projections indexées donnent dernier message et non-lus ; afficher une conversation ne rejoue pas le scénario.
+Un reducer interne applique les événements proposés. Il n’est pas exposé pour accepter aveuglément un journal externe. Le lot utilise une copie privée des compteurs de visites, figée au retour : pas de copie de toute cette table à chaque bloc. Le contexte présenté aux exécuteurs reste immuable. Les projections de messages sont matérialisées en mémoire ; cela ne prescrit pas de réécrire leur historique en base à chaque message.
 
-Navigation du téléphone, contact consulté, média vu et notification lue sont des actions sémantiques validées. Elles persistent avec la même frontière transactionnelle ; elles ne débloquent un bloc que si celui-ci attend explicitement cette action. Le choix du thème UI et la réduction des animations appartiennent aux préférences, sauf effet scénaristique configuré par l’auteur.
+## Exécution et protections
 
-## Conditions, hasard et protections
+Le registre résout `(type, version)` ; aucun branchement central sur tous les types de blocs. L’exécuteur retourne des effets et une directive de contrôle : port, saut, attente, fin ou continuation. Le moteur valide forme des résultats, port/cible, participants, valeur/portée de variable et tirage avant de rendre le lot.
 
-Les conditions évaluent l’arbre typé décrit dans [STORY_FORMAT.md](STORY_FORMAT.md), avec profondeur et longueur bornées. Pas d’`eval`, expressions JavaScript ou coercition de type. Les mutations passent par des événements ; une transition interchapitre conserve toutes les données globales et de personnage.
+Une chaîne sans effet s’exécute jusqu’au budget du lot. Un effet significatif, une attente, une transition de scène ou une fin rend la main. Le token principal peut ajouter un message dans toute conversation définie, indépendamment de celle affichée ; aucun parallélisme implicite n’est introduit.
 
-Le hasard futur utilise un PRNG à algorithme/version fixés, seed et état stockés ; chaque tirage est un événement. Ni `Math.random()` ni une fonction non sérialisable dans l’état. Le choix de l’algorithme sera validé lors du premier bloc aléatoire ; il ne prétend pas être cryptographique.
+Défaut : au plus 100 blocs par commande et 10 000 visites sans action/attente significative. L’hôte peut abaisser `automaticStepLimit`, jamais dépasser 10 000. Ce plafond traverse les commandes, scènes et chapitres. Seul un choix consommé ou un délai positif consommé le réinitialise ; un délai nul ne contourne pas la protection. Une boucle mène à `execution.loop_budget_exceeded`.
 
-Budgets proposés : 100 blocs automatiques par lot et plafond de 10 000 transitions sans attente/action significative. Dépasser le premier rend la main au coordinateur ; dépasser le second produit `execution.loop_budget_exceeded`, sans déclarer la scène terminée. Réinitialiser ce plafond sur une véritable action/attente consommée, pas sur le simple passage à une autre scène. Tester aussi les cycles entre scènes.
+Une exception ou un résultat de bloc invalide annule **tout le lot proposé**, y compris les effets déjà calculés. Le moteur propose seulement horloge, diagnostic d’échec et reçu de commande à partir de la révision précédente. Les détails d’une exception interne ne sont pas publiés. Cette atomicité en mémoire ne remplace pas une transaction IndexedDB.
 
-## Sauvegarde, restauration et erreurs
+## Variables, conditions et hasard
 
-Une sauvegarde est liée à une release immuable et à une version d’état. Reprise : vérifier les hashes/versions, prendre le snapshot vérifié le plus récent, rejouer seulement le journal commité postérieur, contrôler continuité de séquence et empreinte attendue, restaurer curseur/attentes avant de continuer. Une transaction interrompue n’est jamais partiellement rejouée.
+Booléens, entiers sûrs, décimaux finis, textes et énumérations ; références globales, personnage et scène. Comparaisons structurées, `all/any/not`, pas de coercition, `eval` ou callback fourni par un auteur. Limites : 16 niveaux et 100 termes. Une référence à une variable d’une autre scène est refusée.
 
-Un snapshot incohérent peut être reconstruit à partir du précédent et du journal ; un événement manquant ou une release incompatible produit une erreur récupérable et préserve les données originales. Pas de remise à zéro automatique. La politique de changement de release est décrite dans [PUBLICATION.md](PUBLICATION.md).
+Une sortie de scène libère ses variables ; une réentrée les réinitialise. Variables globales/personnages, messages et choix persistent entre chapitres. Les définitions initiales restent séparées de l’état de partie.
 
-La simulation utilise le même pipeline avec un espace local `simulation:<sessionId>` et aucun droit de synchronisation vers les parties réelles. Un départ au milieu d’un chapitre exige les valeurs de test et préconditions déclarées ; ne pas prétendre avoir exécuté les scènes antérieures. L’inspecteur lit la trace moteur et peut surligner le bloc courant.
+`drawRandom` fournit `xorshift32-v1` ; l’état non nul et le résultat sont vérifiés par `random.drawn`, liés à la version moteur. Un test de module mainteneur prouve la reproductibilité après restauration. Aucun bloc aléatoire n’est proposé aux auteurs à ce stade. Ce PRNG n’a aucun usage de sécurité ou financier.
+
+## Temps, fermeture et pause
+
+Le moteur reçoit l’horloge et n’arme aucun timer. `elapsed` utilise une échéance absolue en `wallTimeMs`, conservée après fermeture ; `active` utilise l’échéance dans le compteur cumulé `activeTimeMs`. Ce compteur fourni par l’hôte doit repartir de sa valeur sauvegardée et n’avancer que pendant l’activité de jeu. Un compteur actif qui recule est rejeté ; une horloge murale qui recule est plafonnée à la dernière observation.
+
+Pendant une pause explicite, un délai `elapsed` continue à s’écouler. Au `resume`, l’échéance active est décalée de l’accroissement du compteur pendant la pause, s’il y en a eu. Un `wake` prématuré, du mauvais type, sur une autre attente ou pendant une pause est rejeté. Un réveil consommé ne réexécute pas le bloc initial : le registre appelle `resume`.
+
+Le futur coordinateur observera visibilité/fermeture, conservera ce compteur et réveillera la prochaine attente à partir de l’état durable. Aucun gain monétaire ne doit dépendre de l’heure déclarée par le client. Vitesse de présentation, audio et navigation du téléphone seront intégrés au Player.
+
+## Checkpoints et suite de la persistance
+
+`restoreState` valide les données JSON, la version, l’identité du contenu, les références, les portées/valeurs, les statuts, l’attente, les visites, l’ordre/unicité des messages et la chaîne des reçus. Une incompatibilité produit un résultat d’erreur sans modifier l’entrée. Aucun effacement ni migration silencieuse. Les scénarios restaurent chaque checkpoint puis continuent avec exactement la même trace.
+
+Il s’agit de la restauration **pure d’un checkpoint complet v1**. Le moteur ne lit ni disque ni réseau. Il ne garantit pas l’authenticité d’un JSON malveillant qui conserverait des références cohérentes. Hashes de releases, stockage atomique, snapshots périodiques, journal commité avec contrôle de continuité, rejeu d’un suffixe, outbox, conflits et migrations entre versions sont le travail du coordinateur en phase 6. Aucune ancienne version réelle n’existe encore à migrer ; les versions inconnues sont refusées.
+
+Les reçus et projections restent complets en mémoire. Leur pagination/rétention et les limites d’import devront être mesurées avant de longues parties publiques ; aucun reçu n’est supprimé silencieusement pour gagner de la mémoire. L’état `simulation` devra utiliser un espace de stockage distinct du jeu réel lors de son intégration.

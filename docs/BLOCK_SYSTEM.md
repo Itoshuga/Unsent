@@ -1,102 +1,59 @@
 # Contrat d’extension des blocs
 
-Statut : proposition d’interface, sans implémentation. Les modules sont écrits et revus par les mainteneurs ; les auteurs configurent des données et ne fournissent aucun exécutable.
+Statut : registre métier et huit modules v1 implémentés en phase 2. Les modules sont écrits et revus par les mainteneurs ; les auteurs ne fournissent que des données JSON. Aucun exécutable fourni par une histoire.
 
-## Deux registres séparés
+## Frontières
 
-Le registre **métier** expose définition, schéma, ports, vérifications de références, exécuteur et migrations. Le registre **UI** expose libellés traduits, icône, nœud canvas, inspecteur et éventuel renderer Player. Le lien est `(type, version)` ; un import du registre métier ne doit jamais tirer du TSX.
+`src/core/blocks/contracts.ts` est le contrat de référence. Un module dispose de `schema.ts`, `executor.ts`, `definition.ts`. `defineBlock` adapte une configuration typée à un `BlockModule` ; `createBlockRegistry` vérifie l’unicité de `(type, version)`. Le catalogue explicite est dans `builtins.ts`. Aucune découverte de code dynamique.
 
-Un manifeste d’enregistrement explicite vérifie l’unicité des types/versions au démarrage. Pas de découverte dynamique de code provenant d’une histoire. Une nouvelle version de configuration doit conserver son lecteur ou fournir une migration ; une release précise la version exécutée.
+Le futur registre UI restera séparé : libellés, icône, nœud canvas, inspecteur et éventuel renderer Player. Aucun de ces éléments n’est requis pour exécuter un bloc logique et aucun import TSX n’existe dans le registre métier.
 
-## Interface proposée
-
-L’extrait suivant exprime le contrat TypeScript envisagé, sans constituer un fichier source ni tous les types du projet.
+## Interface effective
 
 ```typescript
-type JsonValue = null | boolean | number | string | JsonValue[] |
-  { readonly [key: string]: JsonValue };
-
-type BlockAddress = Readonly<{
-  chapterId: string;
-  sceneId: string;
-  blockId: string;
-}>;
-
-type Diagnostic = Readonly<{
-  code: string;
-  severity: "error" | "warning";
-  address?: BlockAddress;
-  path: readonly (string | number)[];
-  messageKey: string;
-}>;
-
-type Port = Readonly<{
-  id: string;
-  required: boolean;
-  cardinality: "one";
-}>;
-
-type Control =
-  | { kind: "continue"; portId: string }
-  | { kind: "jump"; target: BlockAddress }
-  | { kind: "wait"; wait: WaitRequest }
-  | { kind: "finish"; endingId: string }
-  | { kind: "await-content"; continuationId: string };
-
-interface BlockDefinition<Config extends JsonValue> {
+interface BlockDefinition<Config> {
   readonly type: string;
   readonly version: number;
-  readonly category: "communication" | "immersion" | "logic" | "system";
-  defaults(): Config;
-  parse(input: unknown): ParseResult<Config>;
-  ports(config: Config): readonly Port[];
-  validate(config: Config, story: ReadonlyStoryIndex): readonly Diagnostic[];
-  execute(config: Config, context: ReadonlyExecutionContext): ExecutionResult;
-  resume?(config: Config, context: ReadonlyExecutionContext,
-    input: ValidatedResumeInput): ExecutionResult;
-  migrate?(fromVersion: number, input: unknown): ParseResult<Config>;
+  readonly category: "communication" | "logic" | "immersion" | "system";
+  readonly schema: z.ZodType<Config>;
+  ports(config: DeepReadonly<Config>): readonly Port[];
+  validate(config: DeepReadonly<Config>, context: BlockValidationContext): readonly Diagnostic[];
+  execute(config: DeepReadonly<Config>, context: BlockContext): BlockOutcome;
+  resume?(config: DeepReadonly<Config>, context: BlockContext, input: ResumeInput): BlockOutcome;
 }
 ```
 
-`ParseResult<T>` est soit `{ok:true,value:T}`, soit `{ok:false,diagnostics:Diagnostic[]}`. Les résultats ne renvoient jamais des exceptions destinées à l’interface ; une exception inattendue est capturée à la frontière moteur et produit une erreur diagnostiquée.
+Les noms référencent les types du fichier source. Le schéma parse une entrée JSON vérifiée ; sa sortie doit également être du JSON et est figée. Les ports dynamiques sont calculés depuis cette configuration et leurs IDs doivent être uniques. Chaque sortie requise est connectée une seule fois ; plusieurs entrées peuvent converger.
 
-`ReadonlyStoryIndex` donne accès aux définitions et références autorisées. `ReadonlyExecutionContext` contient adresse, compteur de visite, vues immuables des variables/conversations, ID d’exécution et contexte d’horloge déjà injecté ; aucun accès libre au stockage ou à l’environnement.
+La validation métier consulte l’index de l’histoire : personnages, conversations, variables, appartenance des scènes et blocs. Un diagnostic porte code traduisible, gravité, chemin et adresse de bloc. L’interface de traduction sera construite avec le Studio ; pas de texte d’exception interne exposé au joueur.
 
-`ExecutionResult` contient une liste ordonnée de propositions d’événements, une directive `Control` et, si besoin, une demande de tirage déterministe. Le moteur valide et attribue IDs et séquences aux événements puis applique le reducer central. Un bloc ne mute ni l’état ni le journal. Les événements (`message.added`, `variable.changed`, etc.) appartiennent à un catalogue typé versionné ; `JsonValue` définit la sérialisation, pas une permission d’émettre n’importe quel événement.
+Le contexte contient adresse, ID d’exécution, visite, variables immuables, personnage joueur, attente éventuelle et état du PRNG. Aucun stockage, horloge système ou API de présentation. Les délais sont des instructions, calculées par le moteur à partir de l’horloge de commande.
 
-`WaitRequest` décrit une attente de délai, choix ou action : ID déterministe, token, adresse, état de reprise JSON, actions permises, éventuelle échéance absolue et politique d’expiration. Le moteur persiste cette attente avant de suspendre. `ValidatedResumeInput` porte l’ID d’attente et une réponse validée par le schéma du bloc ; une réponse pour une autre attente est rejetée. Le moteur ne rappelle pas `execute` pour reprendre un bloc en attente : il invoque `resume`, ce qui évite de réémettre les effets initiaux.
+`BlockOutcome` contient des effets typés et `control` : `continue(portId)`, `jump(target)`, `wait(instruction)`, `finish(endingId)` ou `await-content(continuationId)`. Les formes du résultat sont validées à nouveau par le moteur, puis ses références et valeurs. Un port/cible/effet invalide ou une exception annule le lot. Voir [moteur](NARRATIVE_ENGINE.md).
 
-## Invariants d’exécution
+Une attente de choix conserve les options réellement disponibles ; `resume` reçoit la réponse validée et ne réexécute pas les effets initiaux. Un délai conserve mode/durée et échéance ; le réveil prématuré est refusé. L’historique des choix et les messages sont attribués une seule fois par commande.
 
-- Exécution synchrone et bornée : aucune Promise réseau, timer, `Date.now()`, `Math.random()`, DOM ou accès à une clé API dans un exécuteur.
-- Le schéma vérifie la forme ; la validation métier vérifie références, types et ports. Ces étapes sont distinctes et réutilisées côté serveur.
-- Le moteur contrôle les compteurs de visite, IDs d’événements, budget d’exécution et files d’attente. Une boucle autorisée produit de nouvelles visites, pas les mêmes IDs de messages.
-- Un port de sortie inconnu, une cible invalide ou un événement interdit produit une erreur localisée et stoppe la transition avant commit.
-- Les sorties dynamiques des choix sont des IDs stables. Un choix doit proposer au moins une option disponible ; l’absence de choix valide est une erreur, pas une attente infinie.
-- Le moteur orchestre le hasard : algorithme et état de générateur versionnés, tirage et nouvel état inclus dans la transition atomique. Un bloc ne génère pas sa propre source d’aléatoire.
+## Catalogue implémenté
 
-## Premier catalogue nécessaire
-
-| Type | Configuration métier | Contrôle / événements |
+| Type v1 | Configuration | Résultat |
 | --- | --- | --- |
-| `message.text` v1 | Conversation, expéditeur, texte | `message.added`, puis `next` |
-| `message.image` v1 | Conversation, expéditeur, `assetId`, alternative textuelle | `message.added` + média débloqué, `next` |
-| `message.voice` v1 | Conversation, expéditeur, `assetId`, transcription | Même journal ; le bloc n’attend pas la fin de la lecture audio |
-| `choice` v1 | Conversation, options stables et textes ; conditions facultatives | Attente ; réponse joueur et port de l’option choisie |
-| `condition` v1 | Expression structurée | Port `true` ou `false`, aucune UI Player obligatoire |
-| `variable.set` v1 | Référence, valeur typée | `variable.changed`, `next` |
-| `delay` v1 | Durée, mode `elapsed` ou `active` | Attente persistée ; reprise unique vers `next` |
-| `notification` v1 | Application fictive, titre, texte, référence autorisée | `notification.created`, `next` |
-| `scene.transition` v1 | Cible qualifiée | Sortie explicite de scène et entrée ciblée |
-| `story.end` v1 | ID stable de fin | Fin durable ; aucun port |
-| `chapter.wait` v1 | ID stable de continuation | État `awaiting-content` ; extension future contrôlée |
+| `message.text` | `conversationId`, `senderId`, `text` | Message, port `next` |
+| `choice` | Conversation, options `{id,text,condition?}` | Attente, réponse joueur, port d’option |
+| `condition` | `expression` structurée | Port `true` ou `false` |
+| `variable.set` | `reference`, `value` littérale ou variable | Mutation typée, `next` |
+| `delay` | `durationMs`, `mode` (`elapsed`/`active`) | Attente, puis `next` au réveil |
+| `scene.transition` | `target` qualifiée | Saut interscène/interchapitre |
+| `story.end` | `endingId` | Fin, aucun port |
+| `chapter.wait` | `continuationId` | État `awaiting-content`, aucun port |
 
-L’entrée est définie par `entryPoint`/`entryBlockId` : un bloc décoratif « début » n’est pas obligatoire. Les contacts initiaux proviennent des personnages/conversations ; les ajouts narratifs de contacts seront un futur module. Les indicateurs de saisie initiaux sont une présentation du délai, restaurable et désactivable, sans second moteur caché.
+Aucun bloc de choix n’est imposé. L’entrée est `entryPoint`/`entryBlockId`, sans bloc décoratif obligatoire. Une histoire peut ne définir aucune conversation si ses blocs n’en utilisent pas. Images, vocaux, notifications, applications et le reste du catalogue ne sont pas implémentés prématurément.
 
-La phase 2 commence par texte, choix, condition, variable, délai, transition et fin ; images/vocaux/notification suivent leur chaîne média et UI dans les phases prévues. Le registre n’implémente pas tout le catalogue de la vision à l’avance.
+## Ajouter un bloc
 
-## Validation et extension
+1. Écrire schéma strict et exécuteur synchrone pur ; créer sa définition et ses ports/règles de références.
+2. Enregistrer le module explicitement. Les tests de module mainteneur démontrent que cela ne demande aucune modification du moteur central.
+3. Vérifier parcours normal, configuration invalide, erreur de résultat et reprise si attente ; la commande de reprise doit rester idempotente.
+4. Ajouter sa contribution UI lorsque le bloc devient disponible aux auteurs, avec rendu accessible si nécessaire.
+5. Lorsqu’une version existante change, conserver son lecteur ou ajouter une migration pure testée sur copie. Pas de migration fictive v0 : seuls des modules v1 existent actuellement.
 
-Ajouter un module exige exemples valides/invalides, tests de reprise/idempotence, validation de références, migrations si version existante et contrat de rendu accessible lorsque visible. Un bloc logique n’a ni renderer ni effet visuel imposé. Le registre UI est complet seulement pour les fonctionnalités réellement accessibles dans le Studio.
-
-La validation de graphe calcule accessibilité et composantes fortement connexes : boucle sans sortie et sans attente bloquante rejetée ; boucle conditionnelle potentiellement légitime signalée et protégée à l’exécution. Les diagnostics incluent scène/bloc/chemin et permettent de sélectionner l’erreur depuis le Studio.
+Les valeurs par défaut d’édition relèveront de la contribution Studio ; le runtime refuse une configuration incomplète. Le moteur protège les cycles par un budget persistant. La validation structurelle actuelle vérifie entrées, références, configurations, types et connexions ; analyse globale d’accessibilité/composantes fortement connexes et diagnostics de publication détaillés restent prévus en phase 6. Le moteur ne prétend pas démontrer statiquement la terminaison d’une histoire ni sa qualité littéraire.

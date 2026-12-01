@@ -1,6 +1,6 @@
 # Développement local
 
-La phase 1 fournit les fondations web et des comptes locaux réels. Lire [AGENTS.md](../AGENTS.md), puis [PROGRESS.md](PROGRESS.md) avant de travailler. Le moteur, le Studio, le Player et la publication restent dans leurs phases futures.
+La phase 1 fournit les fondations web et des comptes locaux réels ; la phase 2 ajoute le moteur narratif pur. Lire [AGENTS.md](../AGENTS.md), puis [PROGRESS.md](PROGRESS.md) avant de travailler. Les écrans de gestion des histoires, le Studio, le Player et la publication restent dans leurs phases futures.
 
 ## Prérequis et démarrage
 
@@ -46,6 +46,16 @@ npm run licenses
 
 `check` = format, lint sans avertissement, typage strict, tests Vitest et build de production. `db:test` utilise deux comptes synthétiques, vérifie les refus d’accès via l’API réelle puis supprime les comptes créés. Les tests refusent de viser une API hors de la stack locale sur 55321.
 
+Pour le moteur seul, sans Docker, navigateur ou variables d’environnement :
+
+```sh
+npm run typecheck:core
+npm test -- src/core
+npm test -- src/core/engine/performance.test.ts --reporter=verbose --silent=false
+```
+
+Le dernier test mesure 30 lots de 100 blocs sur une scène synthétique de 1 000 blocs, après compilation et 800 visites ; il vérifie la borne algorithmique et imprime médiane/p95. Il ne fait pas échouer la CI sur un seuil chronométrique dépendant de la machine. Le [contrat moteur](NARRATIVE_ENGINE.md) précise l’horloge active cumulative et la distinction entre checkpoint pur et stockage durable. Les fixtures de `src/core/testing` sont réservées aux tests, jamais affichées comme contenu produit.
+
 Les E2E démarrent un serveur de production si aucun serveur n’écoute sur 3000 ; lancer le build avec `.env.local` prêt auparavant. Ne pas reconstruire `.next` pendant qu’un serveur de production l’utilise. Les tests couvrent trois moteurs de navigateur et une émulation iPhone ; cela ne remplace pas une recette sur appareils physiques. Les scénarios de stockage vérifient restauration, transaction annulée, conflit entre onglets et indisponibilité d’IndexedDB.
 
 La CI [Quality](../.github/workflows/quality.yml) exécute deux jobs sans secret distant : contrôles/audit/inventaire, puis Supabase local/RLS/build/E2E. Les actions sont fixées à leurs commits officiels. Les traces d’échec conservées trois jours ne doivent contenir que les comptes synthétiques de cette stack.
@@ -66,7 +76,7 @@ Le flag `--local` est déprécié par la CLI 3 verrouillée mais conserve ici un
 
 ## Frontières et Git
 
-Les modèles/ports métier sont purs et protégés par les restrictions d’import ESLint. Les actions d’identité et de profil sont séparées ; les adaptateurs Supabase et IndexedDB résident dans `infrastructure`. Ne pas ajouter de dossiers vides pour les domaines futurs. Aucun code React Flow, moteur narratif ou dépendance d’animation n’est installé.
+Les modèles/ports métier sont purs et protégés par les restrictions d’import ESLint. Les actions d’identité et de profil sont séparées ; les adaptateurs Supabase et IndexedDB résident dans `infrastructure`. Le moteur et son registre métier sont dans `core`, avec vérification TypeScript indépendante de Next. Ne pas ajouter de dossiers vides pour les domaines futurs. React Flow et les dépendances d’animation ne sont pas installés.
 
 Les préférences du navigateur sont des réglages de l’appareil, sans données narratives ni association automatique à un compte. Le cookie de thème sert seulement au rendu initial ; la valeur durable est dans IndexedDB. La progression et sa synchronisation restent à développer en phase 6, selon les contrats prévus.
 

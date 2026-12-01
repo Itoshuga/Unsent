@@ -1,6 +1,6 @@
 # Stratégie de tests, accessibilité et budgets
 
-Statut : plan de vérification, aucun test applicatif exécuté ou infrastructure créée en phase 0. Les contrôles documentaires de cette mission sont consignés dans [PROGRESS.md](PROGRESS.md). Mise à jour phase 1 : les tests réellement implémentés et leurs résultats sont décrits dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md).
+Statut : stratégie de référence issue de la préproduction. Tests web/intégrations implémentés en phase 1 ; tests du moteur pur en phase 2. Les preuves effectives figurent dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md), [PHASE_2_REVIEW.md](PHASE_2_REVIEW.md) et [PROGRESS.md](PROGRESS.md). Les scénarios des phases futures ci-dessous ne sont pas déclarés exécutés.
 
 ## Pyramide fondée sur les risques
 
@@ -20,6 +20,8 @@ Playwright WebKit ne remplace pas un test sur Safari iOS réel. Une émulation t
 Histoires linéaires sans choix, branches et convergence ; choix rejoué/doublonné/invalide ; conditions imbriquées et types incompatibles ; variables globales/personnage/scène et réentrée ; transitions interchapitres ; délai échu pendant fermeture ; pause/vitesse/horloge en arrière ; ordre stable des échéances ; hasard déterministe quand ajouté ; absence de contenu ; fin et continuation ; erreur de bloc ; cycle local et cycle interscène ; budget de sécurité ; migrations de format et état ; version inconnue refusée sans perte.
 
 Invariants vérifiés sur scénarios ciblés puis générations bornées si utile : même contenu/seed/commandes = mêmes événements et état ; snapshot + suffixe de journal = état courant ; un même `eventId` n’apparaît qu’une fois ; une position de nœud ne change pas le résultat ; simulation et Player produisent la même trace. Pas d’objectif arbitraire de nombre de tests ou de couverture globale ; chaque comportement critique et erreur identifiée doit être démontré.
+
+Phase 2 : 32 tests de cœur couvrent les graphes, blocs, branches/convergence, portées, délais, idempotence, erreurs atomiques, cycles et checkpoints. La trace est comparée après sérialisation/restauration de chaque état, et les mêmes événements sont produits en mode simulation. Le suffixe d’un journal durable, les migrations de releases, la file multi-attentes, la chaîne média et la comparaison avec une UI Player restent à vérifier lors de leur implémentation ; aucun test simulant ces intégrations ne les remplace.
 
 ## Matrice d’interruptions et conflits
 
@@ -75,6 +77,8 @@ Mesures sur build de production, cache froid puis chaud, alimentation/thermique 
 Jeux de charge : scène de 500 blocs/750 connexions sur desktop ; 200 blocs sur mobile puis stress à 1 000 blocs ; histoire de 200 scènes/10 000 blocs dont seule la scène utile est chargée ; conversation de 10 000 messages ; rafale de 1 000 événements à synchroniser. Aucun de ces jeux synthétiques n’est montré comme contenu communautaire réel.
 
 Ces valeurs sont des budgets de conception, pas des performances mesurées. En cas d’écart, profiler avant ajout de worker/virtualisation/dépendance. Une limite de taille ou mise en garde éditoriale découle des mesures et ne tronque jamais silencieusement les données.
+
+Mesure de phase 2 : lot chaud de 100 blocs, scène de 1 000 et 800 visites préalables, 30 échantillons, Node 24.23.0/macOS arm64 : médiane 0,57 ms, p95 0,86 ms après optimisation. Ce résultat porte uniquement sur le calcul local de ce scénario, hors chargement/rendu/persistance ; il ne valide pas les budgets mobiles ni les autres lignes du tableau. Le test ne pose pas de seuil de temps instable en CI ; la borne de 100 visites est vérifiée.
 
 ## CI et définition de terminé
 

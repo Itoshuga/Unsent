@@ -4,47 +4,45 @@ Dernière mise à jour : 1 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 2 — moteur narratif en cours, autorisée par la demande « Continue avec l’étape suivante ».** La phase 1 est terminée. L’utilisateur demande de commiter et pousser progressivement sur `main`, branche locale suivie et branche distante par défaut. La phase 3 reste hors périmètre.
+**Phase 2 — moteur narratif terminé et vérifié, en attente de validation utilisateur. Phase 3 non commencée.** La demande « Continue avec l’étape suivante » a autorisé cette phase après les fondations. L’utilisateur demande des commits/pushes progressifs directement sur `main`, branche locale suivie et branche distante par défaut confirmée.
 
-## Fonctionnalités et fondations terminées
+## Réalisations
 
-- Socle Next App Router/React/TypeScript strict, runtime et dépendances exactes verrouillés, Tailwind, ESLint 10 et Prettier.
-- Interface FR/EN, tokens clair/sombre, navigation, formulaires accessibles, états d’erreur et préférences de réduction des animations.
-- Supabase local/PostgreSQL 17 sur ports dédiés ; migration de profil privé, RLS et privilèges de colonnes.
-- Inscription avec confirmation par e-mail local, connexion, récupération et changement de mot de passe, déconnexion, accès privé au compte et modification du nom.
-- Préférences de l’appareil dans IndexedDB, données validées/versionnées, écriture confirmée seulement après commit et conflit de révision explicite entre onglets.
-- Tests unitaires/composants, tests d’intégration sur la vraie API locale et E2E multi-navigateurs ; CI GitHub sans secret de production.
-- Inventaire de 366 dépendances verrouillées, variantes optionnelles incluses, revue des licences particulières documentée.
+- Phases 0/1 : préproduction, socle Next/React/TypeScript strict, design system initial FR/EN, authentification/profil privé Supabase local, préférences transactionnelles IndexedDB et infrastructure de tests/CI. Les preuves et limites restent dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md).
+- Phase 2 : format de graphe JSON strict indépendant du layout, registre métier extensible et huit modules v1 ; variables typées/scopées, expressions structurées, branches et convergence.
+- Runtime pur : état versionné/figé, commandes validées, événements ordonnés, reçus idempotents, messages dans plusieurs conversations, transitions interchapitres, délais actifs/absolus et pauses, fins/continuations, erreurs atomiques et budget anti-boucle.
+- Checkpoints JSON : validation de forme, identité/version, références, portées, attentes, messages et reçus ; reprise déterministe sans navigateur. Source en mémoire, compilation par scène à la demande.
+- Aucun ajout de dépendance, écran de gestion d’histoire/Studio/Player, migration SQL ou service distant en phase 2. `AGENTS.md` inchangé.
 
-Les 17 livrables de préproduction restent indexés dans [PREPRODUCTION.md](PREPRODUCTION.md). Le [guide de développement](DEVELOPMENT.md) permet la reprise locale ; le [bilan de recette](PHASE_1_REVIEW.md) détaille les preuves et limites.
+Les livrables de préproduction restent indexés dans [PREPRODUCTION.md](PREPRODUCTION.md). Lire le [contrat moteur](NARRATIVE_ENGINE.md), le [registre](BLOCK_SYSTEM.md), le [format](STORY_FORMAT.md), le [bilan de recette de phase 2](PHASE_2_REVIEW.md) et le [guide de développement](DEVELOPMENT.md) pour reprendre.
 
-## Vérifications réalisées
+## Vérifications
 
-Format, lint sans avertissement, typage strict et build de production réussis. **5 tests unitaires/composants, 1 test d’intégration couvrant plusieurs cas RLS et 20 parcours E2E** passent localement. Les E2E exécutent cinq parcours sur Chromium, Firefox, WebKit et un format mobile WebKit, avec de vrais comptes synthétiques, e-mails Mailpit et transactions IndexedDB.
+`npm run check` réussi localement : format, lint sans avertissement, typage strict, compilation du cœur sans types DOM/Node, **37 tests dont 32 pour le cœur narratif**, build de production. Aucune règle ou test désactivé. Les cinq tests de fondations sont conservés.
 
-La [CI GitHub du jalon applicatif eb232c7](https://github.com/Itoshuga/Unsent/actions/runs/46620262145) est terminée avec succès : jobs `checks` et `integration`, installation reproductible sur Linux, audit npm, contrôle d’inventaire, base locale/RLS et recette E2E. Les mêmes fonctions avaient été vérifiées sur macOS local. Aucun test applicatif n’est désactivé pour contourner une erreur.
+La [CI du premier jalon 6b7d80d](https://github.com/Itoshuga/Unsent/actions/runs/46630430147) et la [CI du moteur a376a26](https://github.com/Itoshuga/Unsent/actions/runs/46632401636) sont **vertes** : jobs `checks` et `integration`, installation Linux verrouillée, audit/inventaire, Supabase local, test RLS et **20 E2E multi-navigateurs**. La clôture documentaire ne modifie aucun code applicatif.
 
-Contrôle visuel : accueil desktop et formulaire d’inscription à 375 px, typographie et champs lisibles, navigation et disposition cohérentes. `AGENTS.md` conserve son empreinte initiale ; aucun secret, fichier d’environnement, média tiers ou sortie de build n’est ajouté à Git.
+Mesure locale Node 24.23.0/macOS arm64, scène synthétique de 1 000 blocs, lot chaud de 100 après 800 visites, 30 échantillons : médiane 0,57 ms, p95 0,86 ms après optimisation des copies de visites. Protocole et limites dans le bilan. Pas de performance mobile physique revendiquée.
 
 ## Décisions importantes
 
-1. Conservation du monolithe modulaire et de la séparation modèle/port/adaptateurs ; aucun moteur ou dossier futur vide créé.
-2. TypeScript 6 dans la plage supportée par le parseur, ESLint 10 avec plugins Next/TypeScript/Hooks compatibles directement. Pas d’override de peers ; voir STACK.
-3. Seul `profiles` est implémenté du modèle distant préliminaire, avec profil privé. Les préférences sont locales à l’appareil ; aucune sync de progression n’est simulée.
-4. Chargement de document complet à la bascule de langue pour mettre à jour le `lang` du layout racine ; défaut découvert puis corrigé par E2E.
-5. Ports Supabase 55320–55324 pour préserver une autre stack existante. Aucun service distant, hébergement ou base distante créé.
-6. Commits Conventional Commits en anglais et pushes sur `main`, conformément à la demande explicite ; pas de force push ni changement d’identité Git.
+1. Monolithe modulaire conservé, moteur pur sous `src/core` et API publique `src/core/index.ts` ; aucune extraction prématurée de package/worker.
+2. Registre métier séparé de toute future contribution UI, configuration par schéma strict et résultat revérifié. Les auteurs ne peuvent exécuter aucun code arbitraire.
+3. Un token principal pour plusieurs conversations ; rendu ouvert et logique narrative restent indépendants. Globales/personnages conservés, locales de scène réinitialisées à la réentrée.
+4. Temps injecté et attentes sérialisées ; reçu canonique par commande ; état nouveau rendu comme proposition à persister, sans effet externe depuis le moteur.
+5. Source complète en mémoire et checkpoints purs pour cette phase ; transport, hashes, journal durable, compaction et synchronisation réservés au coordinateur en phase 6. Aucun stockage de progression artificiellement annoncé.
+6. Commits Conventional Commits en anglais et pushes `main` : `6b7d80d`, `a376a26`, puis clôture documentaire ; aucune réécriture ni modification de l’identité Git.
 
 ## Limites et problèmes connus
 
-- Appareils physiques iOS/Android, lecteurs d’écran VoiceOver/NVDA et budgets du parc de référence restent à vérifier aux jalons prévus. L’émulation mobile ne constitue pas une recette matérielle ni une certification WCAG.
-- Profils publics, suppression de compte, modération/administration, médias, moteur, Studio, Player, publication et progression multi-appareils ne sont pas inclus dans la phase 1.
-- Les binaires transitifs Sharp/libvips, Lightning CSS et les données caniuse-lite imposent une revue des notices à la préparation d’artefacts distribués ; l’inventaire et les références sont dans LICENSES. Aucun binaire de dépendance n’est versionné.
-- Budget, équipe, hébergement/région, politiques juridiques et licence du code original restent des décisions de propriétaire avant diffusion.
-- Dans le sandbox local, Turbopack peut mémoriser une erreur de socket ; nettoyage des fichiers générés puis build avec les permissions appropriées a réussi. Le build Linux CI est également passé, sans contournement du compilateur.
+- Aucun défaut bloquant connu dans le périmètre moteur testé. Le bilan décrit les cas vérifiés ; cela ne constitue pas une garantie de toute histoire possible.
+- Historique/reçus complets en mémoire ; longévité et pagination à mesurer avec le stockage. Pas encore de source transportée par scène, journal durable/rejeu post-snapshot, outbox, sync, conflit multi-appareils ou migrations de release.
+- Validation statique globale des cycles/accessibilité et publication détaillée en phase 6 ; plafond persistant d’exécution déjà testé, y compris interscènes et délais nuls.
+- Gestion des histoires, médias jouables, Studio, Player, communauté, modération et administration restent à développer. La simulation est un mode du cœur, sans interface ni dépôt connecté.
+- Appareils physiques iOS/Android, lecteurs d’écran et budgets du parc de référence restent aux jalons prévus. L’émulation WebKit mobile ne constitue pas une certification matérielle ou WCAG.
+- Licence du code original, budget/équipe, hébergement/région et politiques juridiques restent des décisions du propriétaire avant diffusion. L’inventaire verrouillé et la revue des licences n’ont pas changé.
+- Supabase reste local, ports 55320–55324 ; aucune clé privilégiée, donnée personnelle ou fichier d’environnement versionné. Les réglages de l’appareil restent distincts de la progression.
 
-## Jalon en cours — phase 2
+## Prochaine phase, non démarrée
 
-Format narratif JSON strict, validation des références et des ports, variables typées et expressions structurées ; registre extensible et huit modules de blocs sans interface graphique. Exécution déterministe, événements ordonnés, choix idempotents, transitions et portées, délais explicites, checkpoints JSON et budget anti-boucle sont implémentés. Les 37 tests unitaires/composants (dont 32 pour le cœur narratif) passent, ainsi que lint et double compilation stricte, dont une sans types DOM/Node. La recette complète et la mise à jour des contrats documentaires sont en cours. Aucune dépendance supplémentaire installée, aucun écran ni stockage applicatif ajouté.
-
-La phase 3, gestion applicative des histoires, nécessitera une validation distincte. Les exigences fondamentales d’AGENTS.md restent inchangées.
+Après validation de phase 2 uniquement : **phase 3 — gestion des histoires**, avec brouillons réels, chapitres/scènes, personnages/conversations/variables, ressources privées et permissions. Voir [ROADMAP.md](ROADMAP.md). Aucun début de Studio ou Player avant les phases correspondantes.

@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : proposition. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** La phase 0 se termine par le dossier à valider, pas par l’initialisation de l’application.
+Statut : roadmap de référence. Phases 0 et 1 validées ; phase 2 livrée pour validation, phase 3 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
@@ -24,21 +24,23 @@ Phases 1 à 6 : **21–32 personnes-semaines**, soit environ **26–40 avec une 
 
 ## Détail de la prochaine phase proposée
 
-Phase 1 uniquement, après validation :
+Phase 3 uniquement, après validation du [bilan de phase 2](PHASE_2_REVIEW.md) :
 
-1. Vérifier les versions publiées et licences, figer Node/npm et lockfile. Initialiser Next sans écraser `AGENTS.md`, README ou dossier de préproduction.
-2. Créer les frontières utiles de `src/`, conventions d’import et typage strict ; pas de dossiers métier vides pour tout le catalogue.
-3. Mettre en place tokens clair/sombre et composants accessibles nécessaires aux écrans de fondation ; dictionnaires FR/EN et layouts adaptés mobile.
-4. Configurer lint, format, tests, build et CI locale/isolée. Les checks tournent sans secret de production.
-5. Préparer Supabase local et migrations initiales identité/profil minimal ; Auth SSR avec confirmation/récupération et tests d’accès A/B. Ne pas créer de base distante par défaut.
-6. Définir les ports de stockage, schéma local versionné minimal et preuve d’atomicité IndexedDB ; la progression de jeu complète reste en phase 6.
-7. Livrer résultat, vérifications et limites avec commits cohérents ; attendre la validation de phase 1 avant moteur.
+1. Définir les opérations métier et adaptateurs réels du brouillon à partir du format exécuté : créer, lire, renommer, modifier, dupliquer, supprimer et réorganiser avec références cohérentes. Ajouter les champs enrichis seulement avec leur usage et leur versionnement.
+2. Ajouter migrations locales, droits propriétaire et tests d’accès croisé pour histoires/chapitres/scènes/personnages/conversations/variables. Aucun droit de publication implicite, aucune base distante créée par défaut.
+3. Implémenter les services de brouillon avec contrôle de révision et erreurs explicites ; ne pas modifier silencieusement un état plus récent d’un autre onglet.
+4. Construire les écrans de gestion nécessaires, adaptés mobile et clavier, avec états vides/chargement/erreur et données réellement persistées. Canvas, inspecteur nodal et Player attendent leurs phases.
+5. Introduire la bibliothèque de ressources privée : formats/tailles/quotas et références, réutilisation d’un actif, refus de suppression dangereuse. Revoir la chaîne d’optimisation et ses dépendances/licences avant installation.
+6. Vérifier opérations, duplication/remappage, références après suppression, droits directs API/base/Storage et parcours de création/rechargement sur navigateurs de référence.
+7. Actualiser documentation et inventaire si nécessaire, commiter/pousser les jalons sur `main`, livrer le bilan et s’arrêter avant le Studio.
 
-Sortie : installation reproductible, typage/lint/tests/build réussis, Auth locale réelle, refus d’accès croisé démontré, thèmes et parcours de base vérifiés desktop/mobile. Aucun Studio fonctionnel ou Player annoncé à ce stade.
+Sortie : un compte crée et retrouve après rechargement un véritable brouillon cohérent avec ses chapitres, scènes, personnages, conversations, variables et médias privés ; un autre compte ne peut ni le lire ni le modifier. Aucun catalogue de fausses histoires ni outil de rédaction simulé.
 
 ## Dépendances et jalons suivants
 
 **Phase 2** dépend des frontières et outils : stabiliser le format seulement après scénarios purs, cycles, reprise et migrations. Les premiers blocs sont ceux de [BLOCK_SYSTEM.md](BLOCK_SYSTEM.md), pas tout le catalogue. Le coordinateur et le contrat de sauvegarde sont conçus dès cette phase même si la sync finale attend la phase 6.
+
+Jalon réalisé : exécution déterministe, huit blocs, variables/conditions/choix, événements, délais, checkpoints purs et protections de cycles ; 32 tests de cœur et compilation sans DOM. Seule la version initiale existe : les versions inconnues sont refusées, aucune migration historique fictive. Transport de scènes, validation statique de publication et journal durable restent explicitement à la phase 6.
 
 **Phase 3** dépend du format : transactions de brouillon et permissions, opérations sur chapitres/scènes, références partagées et médias privés/variantes. Livrer des écrans d’administration de contenu strictement nécessaires ; ne pas créer un faux Studio avec données codées en dur.
 
