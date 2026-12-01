@@ -1,0 +1,132 @@
+# Format narratif versionné
+
+Statut : contrat proposé `1.0.0`, pas encore implémenté ni déclaré stable. Les exemples sont des spécifications documentaires, sans fichier de jeu exécutable. Voir [moteur](NARRATIVE_ENGINE.md) et [blocs](BLOCK_SYSTEM.md).
+
+## Séparations et identifiants
+
+Trois représentations :
+
+1. **Document d’auteur** : métadonnées et définitions globales, index de chapitres/scènes ; chaque scène contient un graphe métier. Révision monotone du brouillon.
+2. **Document de présentation** : positions, viewport, groupes et annotations du Studio par scène ; version et révision propres, aucune influence sur l’exécution.
+3. **Release** : manifeste immuable et scènes immuables adressées par hash ; produit à partir d’une révision validée. Pas de positions, état du Studio ou donnée privée d’auteur.
+
+Les objets persistés principaux (`storyId`, `releaseId`, `runId`, identités) ont des UUID attribués une fois. Les IDs internes de chapitre, scène, bloc, port, personnage, conversation et variable sont des chaînes opaques stables, uniques dans leur portée et jamais recalculées depuis un titre ou un index. Le créateur voit des libellés, pas ces IDs. Dupliquer remappe les références internes ; renommer ou réordonner ne change pas un ID. Un port de choix porte l’ID du choix, pas sa position dans la liste.
+
+## Enveloppe d’un document d’auteur
+
+| Champ | Contrat initial |
+| --- | --- |
+| `formatVersion` | Semver du format de contenu, initialement `1.0.0` |
+| `storyId`, `draftRevision` | UUID de l’histoire ; entier croissant contrôlé par la sauvegarde |
+| `metadata` | Titre, synopsis, description en texte, langue BCP 47, genres, tags, classification interne, avertissements, couverture facultative |
+| `settings` | Personnage joueur, applications activées, thème sémantique autorisé, vitesse narrative par défaut |
+| `characters` | Définitions initiales, champs narratifs facultatifs ; avatar par `assetId` |
+| `conversations` | ID, libellé, type privé/groupe, participants par référence |
+| `variables` | ID, nom, type, portée et valeur initiale validée |
+| `assets` | ID, rôle, type MIME attendu, variante/hash et métadonnées ; aucune URL arbitraire intégrée au script |
+| `chapters` | IDs, ordre éditorial, titres et index des scènes |
+| `entryPoint` | `chapterId`, `sceneId`, `blockId`, tous existants |
+
+Le document logique peut être chargé par morceaux ; cet objet ne prescrit pas de charger tous les graphes en mémoire ni de tout stocker dans un unique JSONB. Les champs privés d’auteur et les permissions relèvent des tables relationnelles.
+
+## Graphe de scène et layout
+
+Un graphe possède `sceneId`, `entryBlockId`, `blocks` et `edges`. Un bloc possède `id`, `type`, `version` entier et `config` validé par le module de ce type. Une connexion possède un ID, `fromBlockId`, `fromPortId`, `toBlockId` : elle reste dans la scène. Les transitions interscènes et interchapitres sont des blocs explicites avec cible qualifiée ; le moteur valide que la scène appartient au chapitre annoncé.
+
+Chaque sortie de contrôle accepte au plus une connexion. Un branchement utilise plusieurs ports nommés. Une fusion permet plusieurs entrées dans le même bloc ; elle ne duplique pas le token d’exécution. Le premier moteur n’introduit pas de fork/join parallèle implicite. Plusieurs conversations restent disponibles et alimentées indépendamment de la conversation ouverte.
+
+Layout séparé : `layoutVersion`, `sceneId`, `positions` indexées par `blockId`, groupes, commentaires et viewport. Une absence de layout déclenche une disposition par défaut dans le Studio. Déplacer un bloc ne change ni son hash métier ni le chemin d’exécution. L’ordre visuel n’est jamais l’ordre d’exécution.
+
+## Exemple complet minimal d’auteur
+
+Cette histoire linéaire illustre qu’aucun choix n’est imposé. Les champs facultatifs sont omis et les chapitres sont embarqués uniquement pour la lisibilité de l’exemple.
+
+```json
+{
+  "formatVersion": "1.0.0",
+  "storyId": "00000000-0000-4000-8000-000000000001",
+  "draftRevision": 1,
+  "metadata": {
+    "title": "Signal de nuit",
+    "synopsis": "Un contact écrit après la fermeture de la station.",
+    "description": "Une courte fiction originale de validation.",
+    "language": "fr-FR",
+    "genres": ["mystery"],
+    "tags": [],
+    "ageRating": "unrated",
+    "contentWarnings": []
+  },
+  "settings": {
+    "playerCharacterId": "player",
+    "enabledApps": ["messages", "contacts", "notifications", "settings"],
+    "themeId": "default",
+    "defaultPacing": "standard"
+  },
+  "characters": [
+    { "id": "player", "displayName": "Vous" },
+    { "id": "lea", "displayName": "Léa" }
+  ],
+  "conversations": [
+    { "id": "lea-chat", "title": "Léa", "kind": "private", "participantIds": ["player", "lea"] }
+  ],
+  "variables": [],
+  "assets": [],
+  "entryPoint": { "chapterId": "chapter-1", "sceneId": "station", "blockId": "arrival" },
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "La station",
+      "order": 0,
+      "scenes": [
+        {
+          "id": "station",
+          "title": "Le premier signal",
+          "graph": {
+            "sceneId": "station",
+            "entryBlockId": "arrival",
+            "blocks": [
+              { "id": "arrival", "type": "message.text", "version": 1, "config": { "conversationId": "lea-chat", "senderId": "lea", "text": "Tu es encore là ?" } },
+              { "id": "silence", "type": "delay", "version": 1, "config": { "durationMs": 1200, "mode": "elapsed" } },
+              { "id": "last-message", "type": "message.text", "version": 1, "config": { "conversationId": "lea-chat", "senderId": "lea", "text": "J’ai trouvé quelque chose." } },
+              { "id": "ending", "type": "story.end", "version": 1, "config": { "endingId": "first-signal" } }
+            ],
+            "edges": [
+              { "id": "e1", "fromBlockId": "arrival", "fromPortId": "next", "toBlockId": "silence" },
+              { "id": "e2", "fromBlockId": "silence", "fromPortId": "next", "toBlockId": "last-message" },
+              { "id": "e3", "fromBlockId": "last-message", "fromPortId": "next", "toBlockId": "ending" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Variables et expressions
+
+Types initiaux : booléen, entier signé sûr, décimal fini, texte de longueur bornée et enum à valeurs déclarées. Valeurs JSON uniquement ; pas de `NaN`, `Infinity`, date objet ou `undefined`. Les décimaux ne servent pas à des calculs financiers et les comparaisons sont sans conversion implicite. Les listes sont différées jusqu’à des opérateurs et limites explicitement définis.
+
+Une référence comprend `scope` (`global`, `character`, `scene`), `variableId` et `ownerId` pour les portées locales. Les globales et personnages survivent aux transitions. Les variables de scène sont créées à l’entrée et libérées à la sortie ; une réentrée les réinitialise. Une donnée devant survivre utilise une portée globale ou personnage. Ce comportement sera visible dans l’éditeur.
+
+Grammaire de condition : littéral typé, référence, comparaison `eq/ne/gt/gte/lt/lte`, combinaison `all/any/not`. `all/any` exigent une liste non vide. Ordre uniquement sur nombres compatibles ; égalité même type ; pas d’accès libre à une propriété JS. Exemple :
+
+```json
+{
+  "op": "gte",
+  "left": { "kind": "variable", "scope": "global", "variableId": "trust" },
+  "right": { "kind": "literal", "valueType": "integer", "value": 60 }
+}
+```
+
+Le validateur rejette les variables absentes, types incompatibles et structures au-delà des limites. Profondeur initiale maximale proposée : 16 ; 100 termes par expression ; 8 000 caractères par message. Ces limites anti-abus seront mesurées et ajustées avant stabilisation, sans limiter artificiellement la longueur d’une histoire.
+
+## Release et compatibilité
+
+Un manifeste de release ajoute `releaseId`, numéro éditorial, `engineCompatibility` (majeure et mineure minimales supportées), index immuable des chapitres/scènes (`sceneId`, `chapterId`, `contentHash`, taille), versions de blocs requises et références d’actifs retenus. Les définitions globales sont figées dans le manifeste. Les graphes sont chargés par scène, vérifiés et validés avant leur première exécution.
+
+Le compilateur produit une sérialisation canonique documentée avant implémentation : clés d’objet triées, tableaux dans l’ordre sémantique, nombres JSON finis, UTF-8 ; SHA-256 calculé par l’adaptateur. Le hash identifie des octets validés ; il ne remplace ni les permissions ni une signature de confiance. La provenance est le serveur autorisé, pas un JSON importé qui se prétend publié.
+
+Versions indépendantes : format de contenu, version de configuration de chaque bloc, release éditoriale, version d’état moteur et schéma de base. Une évolution de présentation ne migre pas une partie. Une majeure inconnue, un bloc absent ou une compatibilité moteur non satisfaite bloque le chargement avec diagnostic lisible ; aucune suppression silencieuse de champ ou de bloc.
+
+Les migrations sont explicites, pures et testées sur copie. Un changement de format d’auteur ne modifie pas une release existante. Les anciennes lectures demeurent supportées ou une migration contrôlée est proposée. La décision de stabiliser `1.0.0` interviendra après les tests de phase 2, pas en phase 0.
