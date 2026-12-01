@@ -2,20 +2,18 @@ import { randomUUID, createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { localStack } from "../helpers/local-stack.mjs";
+import { withHostedProject } from "../helpers/hosted-project.mjs";
 import { initialPatch } from "../helpers/draft-fixture.mjs";
 
-test("processed images stay private, deduplicate across copies and clean up resumably without breaking references", async () => {
-  const stack = localStack(),
-    users = [],
-    clients = [],
-    storyIds = [],
-    paths = [];
-  const password = `Media-${randomUUID()}`;
-  try {
+test("processed images stay private, deduplicate across copies and clean up resumably without breaking references", async () =>
+  withHostedProject(async (stack) => {
+    const users = [],
+      clients = [],
+      paths = [];
+    const password = `Media-${randomUUID()}`;
     for (let i = 0; i < 2; i++) {
       const email = `media-${randomUUID()}@example.test`;
-      const created = await stack.admin.auth.admin.createUser({
+      const created = await stack.createUser({
         email,
         password,
         email_confirm: true,
@@ -31,7 +29,6 @@ test("processed images stay private, deduplicate across copies and clean up resu
     const [a, b] = clients,
       actor = users[0].id,
       id = randomUUID();
-    storyIds.push(id);
     assert.ifError(
       (
         await a.rpc("save_story_draft", {
@@ -78,7 +75,10 @@ test("processed images stay private, deduplicate across copies and clean up resu
         .state,
       "pending",
     );
-    assert.deepEqual((await b.from("media_objects").select("*")).data, []);
+    assert.deepEqual(
+      (await b.from("media_objects").select("*").eq("id", r.assetId)).data,
+      [],
+    );
     assert.ok(
       (
         await stack.admin.rpc("complete_story_image", {
@@ -186,7 +186,6 @@ test("processed images stay private, deduplicate across copies and clean up resu
       "referenced cover cannot be removed",
     );
     const target = randomUUID();
-    storyIds.push(target);
     const clone = {
       p_story_id: id,
       p_new_story_id: target,
@@ -201,7 +200,11 @@ test("processed images stay private, deduplicate across copies and clean up resu
         .id,
       r.assetId,
     );
-    assert.equal((await a.from("media_objects").select("id")).data.length, 1);
+    assert.equal(
+      (await a.from("media_objects").select("id").eq("owner_id", actor)).data
+        .length,
+      1,
+    );
     assert.ifError(
       (
         await a.rpc("save_story_draft", {
@@ -304,21 +307,9 @@ test("processed images stay private, deduplicate across copies and clean up resu
       null,
       "lost response receipt does not resurrect a deleted copy",
     );
-    assert.equal((await a.from("media_objects").select("id")).data.length, 0);
-  } finally {
-    if (paths.length)
-      await stack.admin.storage.from("story-images").remove(paths);
-    if (storyIds.length)
-      assert.ifError(
-        (await stack.admin.from("stories").delete().in("id", storyIds)).error,
-      );
-    for (const user of users) {
-      await stack.admin.from("media_objects").delete().eq("owner_id", user.id);
-      await stack.admin
-        .from("story_write_receipts")
-        .delete()
-        .eq("owner_id", user.id);
-      assert.ifError((await stack.admin.auth.admin.deleteUser(user.id)).error);
-    }
-  }
-});
+    assert.equal(
+      (await a.from("media_objects").select("id").eq("owner_id", actor)).data
+        .length,
+      0,
+    );
+  }));

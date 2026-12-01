@@ -1,16 +1,15 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { localStack } from "../helpers/local-stack.mjs";
+import { withHostedProject } from "../helpers/hosted-project.mjs";
 
-test("private profiles enforce ownership, restricted columns and constraints through the real API", async () => {
-  const stack = localStack();
-  const password = `Test-${randomUUID()}-only`;
-  const created = [];
-  try {
+test("private profiles enforce ownership, restricted columns and constraints through the real API", async () =>
+  withHostedProject(async (stack) => {
+    const password = `Test-${randomUUID()}-only`;
+    const created = [];
     for (const displayName of ["Reader A", "Reader B"]) {
       const email = `rls-${randomUUID()}@example.test`;
-      const result = await stack.admin.auth.admin.createUser({
+      const result = await stack.createUser({
         email,
         password,
         email_confirm: true,
@@ -31,7 +30,10 @@ test("private profiles enforce ownership, restricted columns and constraints thr
       (await clientB.auth.signInWithPassword({ email: userB.email, password }))
         .error,
     );
-    const own = await clientA.from("profiles").select("user_id,display_name");
+    const own = await clientA
+      .from("profiles")
+      .select("user_id,display_name")
+      .in("user_id", [userA.id, userB.id]);
     assert.ifError(own.error);
     assert.deepEqual(own.data, [
       { user_id: userA.id, display_name: "Reader A" },
@@ -52,10 +54,17 @@ test("private profiles enforce ownership, restricted columns and constraints thr
     const unchanged = await clientB
       .from("profiles")
       .select("display_name")
+      .eq("user_id", userB.id)
       .single();
     assert.equal(unchanged.data.display_name, "Reader B");
     assert.equal(
-      (await stack.client().from("profiles").select("user_id")).error?.code,
+      (
+        await stack
+          .client()
+          .from("profiles")
+          .select("user_id")
+          .in("user_id", [userA.id, userB.id])
+      ).error?.code,
       "42501",
     );
     assert.equal(
@@ -97,8 +106,4 @@ test("private profiles enforce ownership, restricted columns and constraints thr
       .single();
     assert.ifError(validUpdate.error);
     assert.equal(validUpdate.data.display_name, "Updated reader");
-  } finally {
-    for (const user of created)
-      assert.ifError((await stack.admin.auth.admin.deleteUser(user.id)).error);
-  }
-});
+  }));

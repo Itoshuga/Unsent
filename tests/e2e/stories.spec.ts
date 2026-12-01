@@ -1,26 +1,28 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { test, expect } from "@playwright/test";
-import { assertLocalApplication, localStack } from "../helpers/local-stack.mjs";
+import {
+  assertHostedApplication,
+  withHostedProject,
+} from "../helpers/hosted-project.mjs";
 
-test.beforeEach(() => assertLocalApplication());
+test.beforeEach(() => assertHostedApplication());
 test("creates and edits a private world, protects concurrent edits, imports images and duplicates and deletes safely", async ({
   page,
   context,
-}) => {
-  test.setTimeout(120_000);
-  const stack = localStack(),
-    email = `author-${randomUUID()}@example.test`,
-    password = `Author-${randomUUID()}`;
-  const created = await stack.admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { display_name: "Auteur test" },
-  });
-  if (created.error) throw created.error;
-  const user = created.data.user!;
-  try {
+}) =>
+  withHostedProject(async (stack) => {
+    test.setTimeout(180_000);
+    stack.trackContext(context);
+    const email = `author-${randomUUID()}@example.test`,
+      password = `Author-${randomUUID()}`;
+    const created = await stack.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { display_name: "Auteur test" },
+    });
+    if (created.error) throw created.error;
     await page.goto("/fr/sign-in");
     await page.getByLabel("Adresse e-mail").fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
@@ -239,28 +241,4 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await expect(guest).toHaveURL(/\/fr\/sign-in$/);
     expect((await guest.request.get(imageURL!)).status()).toBe(401);
     await anonymous.close();
-  } finally {
-    const objects = await stack.admin
-      .from("media_objects")
-      .select("storage_path,thumbnail_path")
-      .eq("owner_id", user.id);
-    const paths = (objects.data || []).flatMap((o) => [
-      o.storage_path,
-      o.thumbnail_path,
-    ]);
-    if (paths.length)
-      await stack.admin.storage.from("story-images").remove(paths);
-    const removed = await stack.admin
-      .from("stories")
-      .delete()
-      .eq("owner_id", user.id);
-    if (removed.error) throw removed.error;
-    await stack.admin.from("media_objects").delete().eq("owner_id", user.id);
-    await stack.admin
-      .from("story_write_receipts")
-      .delete()
-      .eq("owner_id", user.id);
-    const result = await stack.admin.auth.admin.deleteUser(user.id);
-    if (result.error) throw result.error;
-  }
-});
+  }));

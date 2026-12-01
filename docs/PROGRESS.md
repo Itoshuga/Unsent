@@ -8,6 +8,14 @@ Dernière mise à jour : 1 décembre 2026.
 
 Le [bilan de phase 3](PHASE_3_REVIEW.md) présente les fonctions, décisions, preuves et limites. Le propriétaire demande des commits/pushes progressifs directement sur `main`, branche locale suivie et branche distante par défaut confirmée. `AGENTS.md` est inchangé.
 
+## Évolution demandée après livraison de phase 3
+
+Le propriétaire demande désormais **Supabase hébergé exclusivement**, y compris les tests et la CI. Docker/Supabase local/Mailpit et leurs commandes sont retirés ; l’ancien `.env` local est neutralisé. Le schéma hébergé possède déjà toutes les migrations, et son diff de configuration est vide : aucun reset, transfert de compte réel ou migration supplémentaire nécessaire.
+
+Les deux seules URL frontend demandées sont localhost:3000 et127.0.0.1:3000. Origines centralisées, retours d’e-mail/callbacks conservant le véritable Host, cookies suivant le protocole réel et imports d’images compatibles avec les deux. L’endpoint Auth JSON borné remplace le transport React du formulaire et gère une réponse HTML/interrompue avec message récupérable et conservation de l’adresse. La cause historique exacte du Runtime Error n’a pas été reproduite sur formulaire frais ; les défauts d’origines fixes sont corrigés et vérifiés. Voir [ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md).
+
+La nouvelle recette hébergée est en cours ; les preuves de livraison ci-dessous restent historiques et seront complétées avec son résultat. Les secrets CI sont configurés comme secret Actions chiffré et variable publique ; accès réservé à main. Aucun changement de forfait, limite Auth ou SMTP. Le Studio reste non commencé.
+
 ## Fonctions disponibles
 
 - Accueil original FR/EN avec le logo fourni, en-tête et favicon ; composition éditoriale responsive, thèmes clair/sombre et illustration de fiction explicitement identifiée. L’identité est vérifiée côté serveur : un membre retrouve ses histoires et ses préférences, sans proposition d’inscription ; son profil reste accessible depuis Mon espace.
@@ -23,7 +31,7 @@ L’application utilise le projet Supabase existant **iwuzsagrzmyxnpcsapzt**, à
 
 Lecture SQL réelle hébergée : onze tables avec RLS ; bucket `story-images` privé ; pas d’écriture directe authenticated dans story_drafts ni d’exécution authenticated de la réservation privilégiée d’image. Les types sont régénérés depuis le schéma public hébergé. Audit SQL local sans issue ; l’audit hébergé signale uniquement la protection Auth contre les mots de passe divulgués désactivée, fonction réservée au forfait Pro et supérieur. Voir [SECURITY.md](SECURITY.md).
 
-Le client utilisateur/RLS reste utilisé pour les brouillons. Le traitement/nettoyage d’images possède désormais une clé **strictement serveur**, dans `.env.local` ignoré et permissions 0600 ; aucune clé privilégiée n’est envoyée au navigateur ni versionnée. La commande `hosted:env -- --replace --with-media-secret` configure explicitement ce besoin ; sans cette option, elle reste limitée au public. La CI ne reçoit aucun secret distant.
+Le client utilisateur/RLS reste utilisé pour les brouillons. Le traitement/nettoyage d’images possède désormais une clé **strictement serveur**, dans `.env.local` ignoré et permissions 0600 ; aucune clé privilégiée n’est envoyée au navigateur ni versionnée. La commande `hosted:env -- --replace --with-media-secret` configure explicitement ce besoin ; sans cette option, elle reste limitée au public. La CI reçoit désormais un secret hébergé chiffré uniquement dans son job de confiance sur main, conformément à ADR 0006.
 
 Le propriétaire a choisi de configurer le SMTP plus tard. Le fournisseur d’e-mails standard reste limité à l’équipe jusque-là. **Aucune tentative sur son compte hébergé pendant la limitation** : les parcours d’authentification de cette phase utilisent exclusivement des comptes synthétiques locaux, nettoyés après vérification. La correction PKCE précédente reste documentée dans l’[ADR 0004](decisions/0004-hosted-supabase-development.md).
 

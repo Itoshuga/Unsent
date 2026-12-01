@@ -1,26 +1,22 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { localStack } from "../helpers/local-stack.mjs";
+import { withHostedProject } from "../helpers/hosted-project.mjs";
 
 import { initialPatch } from "../helpers/draft-fixture.mjs";
 
-test("owner drafts are private, transactional, revision checked and idempotent through the real API", async () => {
-  const stack = localStack();
-  const users = [],
-    clients = [],
-    storyIds = [];
-  const password = `Test-${randomUUID()}-only`;
-  try {
+test("owner drafts are private, transactional, revision checked and idempotent through the real API", async () =>
+  withHostedProject(async (stack) => {
+    const clients = [];
+    const password = `Test-${randomUUID()}-only`;
     for (let index = 0; index < 2; index++) {
       const email = `draft-${randomUUID()}@example.test`;
-      const account = await stack.admin.auth.admin.createUser({
+      const account = await stack.createUser({
         email,
         password,
         email_confirm: true,
       });
       assert.ifError(account.error);
-      users.push(account.data.user);
       const client = stack.client();
       assert.ifError(
         (await client.auth.signInWithPassword({ email, password })).error,
@@ -29,7 +25,6 @@ test("owner drafts are private, transactional, revision checked and idempotent t
     }
     const [a, b] = clients;
     const id = randomUUID();
-    storyIds.push(id);
     const create = {
       p_story_id: id,
       p_command_id: randomUUID(),
@@ -61,7 +56,7 @@ test("owner drafts are private, transactional, revision checked and idempotent t
       (await b.rpc("load_story_draft", { p_story_id: id })).data,
       null,
     );
-    assert.deepEqual((await b.rpc("list_owned_stories")).data, []);
+    assert.deepEqual((await b.rpc("list_owned_stories").eq("id", id)).data, []);
     assert.equal(
       (await stack.client().rpc("load_story_draft", { p_story_id: id })).error
         ?.code,
@@ -78,7 +73,15 @@ test("owner drafts are private, transactional, revision checked and idempotent t
       "draft_variables",
       "story_write_receipts",
     ]) {
-      assert.deepEqual((await b.from(table).select("*")).data, []);
+      assert.deepEqual(
+        (
+          await b
+            .from(table)
+            .select("*")
+            .eq(table === "stories" ? "id" : "story_id", id)
+        ).data,
+        [],
+      );
       assert.equal((await a.from(table).insert({})).error?.code, "42501");
       assert.equal(
         (
@@ -177,7 +180,6 @@ test("owner drafts are private, transactional, revision checked and idempotent t
       2,
     );
     const clonedId = randomUUID();
-    storyIds.push(clonedId);
     const clone = {
       p_story_id: id,
       p_new_story_id: clonedId,
@@ -196,7 +198,10 @@ test("owner drafts are private, transactional, revision checked and idempotent t
     assert.equal(copy.metadata.title, "Independent copy");
     assert.deepEqual(copy.chapters, snapshot.chapters);
     assert.equal(copy.storyId, clonedId);
-    assert.equal((await a.rpc("list_owned_stories")).data.length, 2);
+    assert.equal(
+      (await a.rpc("list_owned_stories").in("id", [id, clonedId])).data.length,
+      2,
+    );
     assert.equal(
       (
         await b.rpc("duplicate_story", {
@@ -207,17 +212,4 @@ test("owner drafts are private, transactional, revision checked and idempotent t
       ).error?.code,
       "42501",
     );
-  } finally {
-    for (const client of clients)
-      await client.auth.signOut({ scope: "global" });
-    if (storyIds.length)
-      assert.ifError(
-        (await stack.admin.from("stories").delete().in("id", storyIds)).error,
-      );
-    for (const user of users)
-      if (user)
-        assert.ifError(
-          (await stack.admin.auth.admin.deleteUser(user.id)).error,
-        );
-  }
-});
+  }));

@@ -157,3 +157,36 @@ test("reports unavailable local storage without claiming to have saved", async (
     page.getByRole("button", { name: "Save changes" }),
   ).toBeDisabled();
 });
+
+test("keeps the sign-in form usable when an upstream response is HTML instead of JSON", async ({
+  page,
+}) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  let intercepted = 0;
+  await page.route("**/auth/sign-in", async (route) => {
+    intercepted++;
+    await route.fulfill({
+      status: 502,
+      contentType: "text/html",
+      body: "<!doctype html><title>Temporary upstream failure</title>",
+    });
+  });
+  await page.goto("/fr/sign-in");
+  await page.getByLabel("Adresse e-mail").fill("transport-check@example.test");
+  await page
+    .getByLabel("Mot de passe", { exact: true })
+    .fill("Dummy-password-only-123");
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "momentanément indisponible",
+  );
+  await expect(page.getByLabel("Adresse e-mail")).toHaveValue(
+    "transport-check@example.test",
+  );
+  await expect(
+    page.getByRole("button", { name: "Se connecter", exact: true }),
+  ).toBeEnabled();
+  expect(intercepted).toBe(1);
+  expect(errors).toEqual([]);
+});

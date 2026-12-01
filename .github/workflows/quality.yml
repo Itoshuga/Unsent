@@ -5,13 +5,15 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Let a hosted fixture cleanup finish before a subsequent push starts its run.
 concurrency:
   group: quality-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   checks:
@@ -25,14 +27,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Verify hosted fixture safety without credentials or network
+        run: node --test tests/helpers/hosted-project.test.mjs
       - run: npm audit --audit-level=high
       - name: Verify the dependency inventory
         run: npm run licenses && git diff --exit-code -- docs/dependency-inventory.json
 
   integration:
+    # Privileged project credentials never reach PR code, including fork PRs.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://iwuzsagrzmyxnpcsapzt.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_TEST_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_TEST_SECRET_KEY }}
+      SUPABASE_TEST_PUBLISHABLE_KEY: ${{ vars.SUPABASE_TEST_PUBLISHABLE_KEY }}
+      SUPABASE_TEST_SECRET_KEY: ${{ secrets.SUPABASE_TEST_SECRET_KEY }}
+      APP_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -40,16 +53,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Start the isolated local stack
-        run: npm run db:start > "$RUNNER_TEMP/unsent-stack.log" 2>&1
-      - run: npm run local:env
-      - run: npm run db:test
       - run: npm run build
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e -- --workers=2
-      - name: Stop the local stack
-        if: always()
-        run: npm run db:stop
+      - name: Verify hosted API, Storage and browser flows with scoped fixtures
+        run: npm run test:hosted
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -8,7 +8,7 @@ Statut : stratégie de référence issue de la préproduction. Tests web/intégr
 | --- | --- | --- |
 | Métier | Vitest en Node, horloge/PRNG injectés | Moteur sans DOM, types de blocs, transitions, versions, diagnostics |
 | Composants | Testing Library, DOM de test adapté | Édition au clavier, libellés, erreurs, conservation de saisie, modes accessibles |
-| Intégration locale | IndexedDB dans vrais navigateurs, Supabase local | Transactions, migrations, droits, protocole de sync/publication |
+| Intégration | IndexedDB dans vrais navigateurs, Supabase hébergé avec fixtures UUID contrôlées | Transactions, migrations, droits, protocole de sync/publication |
 | E2E | Playwright Chromium/Firefox/WebKit | Parcours de bout en bout avec services réels isolés |
 | Recette réelle | Safari iOS/macOS et Android, clavier, VoiceOver/NVDA | Audio, safe areas, cycle suspension, gestes et compréhension |
 | Exploitation | Environnement de recette | Charge, restauration PostgreSQL et médias, retrait de contenu, audit |
@@ -85,3 +85,9 @@ Mesure de phase 2 : lot chaud de 100 blocs, scène de 1 000 et 800 visites préa
 Phase 1 : installation verrouillée, vérification de format, lint, typage strict, tests utiles et build ; première preuve Auth sur base locale. Ajouter tests d’intégration/RLS lors de leurs schémas puis E2E à mesure que les parcours existent. Base et comptes synthétiques isolés, aucun secret de production, nettoyage déterministe ; traces d’échec sans contenu privé. Checks obligatoires avant intégration, aucune désactivation d’une règle pour masquer un échec.
 
 Pour chaque fonctionnalité : critères observables satisfaits, chemins d’erreur traités, tests adaptés au risque, desktop/mobile vérifiés, accessibilité des interactions essentielles, documentation et licences à jour. Pas de tests qui recopient seulement l’implémentation. Une phase se clôt par compte rendu et validation utilisateur, sans démarrage automatique de la suivante.
+
+## Évolution : backend hébergé uniquement
+
+Depuis la demande du 1 décembre 2026, aucune stack Supabase locale/Docker ne participe aux contrôles. `test:hosted` impose le projet désigné et des fixtures à UUID/marqueur propres à son exécution. Les contrôles offline vérifient le refus des mauvaises cibles et le nettoyage partiel sans toucher aux autres comptes. Les intégrations utilisent la vraie API hébergée et Storage ; aucune migration ou réinitialisation automatique en CI.
+
+Les E2E gardent les fondations et le parcours d’auteur. Auth utilise des jetons réels à usage unique générés par admin.generateLink pour confirmer/récupérer ses propres comptes sans envoi d’e-mail, puis teste connexion/profil/déconnexion sur les deux origines loopback. La délivrabilité et le parcours PKCE depuis l’e-mail restent explicitement à vérifier après configuration SMTP ; les régressions PKCE du callback restent unitaires. Les nombres historiques de cas Mailpit dans les anciens bilans ne constituent pas une recette SMTP hébergée. Voir [ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md).
