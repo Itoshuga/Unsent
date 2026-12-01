@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { storyCopy } from "./copy";
 import type { Locale } from "@/i18n/locales";
@@ -72,7 +72,14 @@ export function MutationForm({
     {},
   );
   return (
-    <form action={submit} className="form-stack mutation-form">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        startTransition(() => submit(form));
+      }}
+      className="form-stack mutation-form"
+    >
       {fields.map((field) => {
         const id = `${prefix}-${field.name}`;
         const value = values[field.name] ?? "";
