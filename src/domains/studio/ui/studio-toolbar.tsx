@@ -73,16 +73,16 @@ export function StudioToolbar({ editor }: { editor: StudioEditor }) {
           <ArrowLeft size={15} />
           {t.back}
         </Link>
-        <Link
+        <a
           className="studio-language"
           href={`/${locale === "fr" ? "en" : "fr"}/stories/${source.context.storyId}/studio/${source.scene.id}`}
-          onNavigate={(e) => {
+          onClick={(e) => {
             if (!canNavigate()) e.preventDefault();
           }}
           lang={locale === "fr" ? "en" : "fr"}
         >
           {locale === "fr" ? "EN" : "FR"}
-        </Link>
+        </a>
       </header>
       <div
         className="studio-toolbar"

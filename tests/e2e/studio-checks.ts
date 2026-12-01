@@ -16,6 +16,8 @@ export async function assertStudio(
     .click();
   await expect(page).toHaveURL(/\/studio\//);
   const studioURL = page.url();
+  await expect(page.locator(".site-header")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveClass("studio-body");
   await expect(
     page.getByRole("button", { name: "Séquence", exact: true }),
   ).toBeVisible();
@@ -216,6 +218,14 @@ export async function assertStudio(
       .filter({ hasText: "Ma version en conflit." }),
   ).toHaveCount(0);
   await other.close();
+  await page.locator(".studio-project-back").click();
+  await expect(page.locator(".site-header")).toBeVisible();
+  await expect(page.locator("body")).not.toHaveClass("studio-body");
+  await page
+    .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
+    .first()
+    .click();
+  await expect(page.locator(".site-header")).toHaveCount(0);
   expect(errors).toEqual([]);
   page.off("pageerror", capture);
   return studioURL;

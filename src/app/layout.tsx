@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, defaultLocale } from "@/i18n/locales";
 import { SiteHeader } from "@/ui/site-header";
+import { AppChrome } from "@/ui/app-chrome";
 import { homeCopy } from "@/domains/home/copy";
 import "./globals.css";
 import "@/domains/studio/ui/studio.css";
@@ -36,14 +37,17 @@ export default async function RootLayout({
         <a className="skip-link" href="#content">
           {t.common.skip}
         </a>
-        {!studio && <SiteHeader locale={locale} />}
-        {children}
-        {!studio && (
-          <footer className="page-footer shell">
-            <span>Unsent · {t.common.workingTitle}</span>
-            <span>{homeCopy(locale).footer}</span>
-          </footer>
-        )}
+        <AppChrome
+          header={<SiteHeader locale={locale} />}
+          footer={
+            <footer className="page-footer shell">
+              <span>Unsent · {t.common.workingTitle}</span>
+              <span>{homeCopy(locale).footer}</span>
+            </footer>
+          }
+        >
+          {children}
+        </AppChrome>
       </body>
     </html>
   );

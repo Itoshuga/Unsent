@@ -1,3 +1,4 @@
+import { isStudioRoute } from "@/config/studio-route";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseConfig } from "@/config/public-env";
@@ -26,11 +27,7 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-unsent-locale", locale);
   requestHeaders.set(
     "x-unsent-studio",
-    /^\/(fr|en)\/stories\/[^/]+\/studio\/[^/]+\/?$/.test(
-      request.nextUrl.pathname,
-    )
-      ? "1"
-      : "0",
+    isStudioRoute(request.nextUrl.pathname) ? "1" : "0",
   );
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const config = getPublicSupabaseConfig();
