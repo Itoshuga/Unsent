@@ -7,6 +7,7 @@ test-results/
 .env*
 !.env.example
 *.tsbuildinfo
+next-env.d.ts
 .DS_Store
 supabase/.temp/
 supabase/.branches/
