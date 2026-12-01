@@ -2,6 +2,10 @@
 
 Statut : exigences de référence. En phase 1, Auth SSR vérifiée, RLS du profil privé, restrictions de colonnes, validation des formulaires, accès serveur protégé et en-têtes de base sont opérationnels et testés localement. Les contrôles concernant récits, fichiers, modération, administration et production restent à implémenter aux phases prévues. L’ouverture publique demeure conditionnée à leur recette.
 
+Complément du 1 décembre 2026 : le backend de développement est le projet Supabase hébergé `iwuzsagrzmyxnpcsapzt`, explicitement demandé par le propriétaire. RLS/permissions et parcours compte ont été revérifiés sur ce projet ; aucune clé privilégiée dans `.env.local` ou le navigateur. Les comptes de contrôle ont été révoqués/supprimés, sans envoi d’e-mail. Le script manuel de contrôle garde sa clé d’administration en mémoire seulement. Les tests CI restent isolés localement et ne possèdent aucun secret distant.
+
+Les e-mails standards sont acceptés par échange PKCE avec le vérificateur du même navigateur ; seules les destinations internes compte/récupération sont autorisées. Pas d’URL de retour externe ni wildcard générale. La personnalisation des modèles est bloquée par l’offre gratuite avec fournisseur par défaut ; le SMTP personnalisé reste requis avant les inscriptions hors équipe. Confirmation d’adresse maintenue, aucun contournement par désactivation des confirmations. Détails et sources dans [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ## Menaces et frontières
 
 Les contenus et fichiers d’un créateur, commandes client et imports sont non fiables. Les menaces prioritaires : accès aux brouillons d’autrui, fuite de sauvegardes, XSS ou script de récit, médias malveillants, exposition de clés privilégiées, modification non autorisée d’une release, abus de publication et interface fictive trompeuse.

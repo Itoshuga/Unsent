@@ -2,24 +2,35 @@
 
 La phase 1 fournit les fondations web et des comptes locaux réels ; la phase 2 ajoute le moteur narratif pur. Lire [AGENTS.md](../AGENTS.md), puis [PROGRESS.md](PROGRESS.md) avant de travailler. Les écrans de gestion des histoires, le Studio, le Player et la publication restent dans leurs phases futures.
 
-## Prérequis et démarrage
+## Prérequis et démarrage habituel — Supabase en ligne
 
-Node **24.23.0**, npm **11.21.3**, Docker opérationnel. `.nvmrc`, `engines` et le lockfile fixent le socle ; aucun paquet global Supabase n’est requis.
+Node **24.23.0**, npm **11.21.3**, compte CLI ayant accès au projet **Unsent** `iwuzsagrzmyxnpcsapzt`. La demande du propriétaire remplace le développement exclusivement local des phases précédentes. Docker n’est pas requis pour lancer l’application avec ce backend.
 
 ```sh
 nvm install
 nvm use
 npm ci
-npm run db:start
-npm run local:env
+npx supabase login
+npm run supabase:link
+npm run hosted:env
 npm run dev
 ```
 
-Ouvrir [l’application locale](http://localhost:3000/fr). Next écoute sur la boucle locale uniquement. Les comptes sont créés dans Supabase local, jamais dans un service distant. Les e-mails de test restent dans [Mailpit local](http://127.0.0.1:55324), sans envoi à de vraies boîtes. [Supabase Studio local](http://127.0.0.1:55323) permet d’inspecter la base.
+Ouvrir [l’application locale](http://localhost:3000/fr). Next écoute sur la boucle locale ; Auth et PostgreSQL sont hébergés sur [le projet Supabase](https://supabase.com/dashboard/project/iwuzsagrzmyxnpcsapzt). Cette liaison ne déploie pas le frontend et ne crée aucun nouveau projet ni abonnement. Les futurs domaines utiliseront ce même backend aux phases prévues ; aucune table de récit ni chaîne média n’est créée à l’avance.
 
-Ports dédiés au projet : API 55321, PostgreSQL 55322, shadow database 55320, Studio 55323, Mailpit 55324. Ils évitent l’autre stack locale observée pendant la phase 1. Les interfaces Supabase constituent un environnement de développement ; ne pas exposer ces ports publiquement.
+`hosted:env` récupère une clé **publishable**, sans révéler ni écrire une clé privilégiée, et configure `.env.local` ignoré par Git avec permissions `0600`. Il conserve les autres variables et `APP_URL` existantes. Sur un fichier existant, le script refuse d’écraser sans revue : utiliser `npm run hosted:env -- --replace` pour une bascule explicite. Redémarrer Next après changement de cible ; le serveur de développement peut recharger automatiquement le fichier. `.env.local` prévaut sur un ancien `.env` local. Aucun compte de la base Docker n’est transféré automatiquement vers la base distante.
 
-`local:env` extrait seulement l’URL et une clé publique locale, écrit `.env.local` avec permissions restreintes et refuse d’écraser un fichier existant. Après revue, `npm run local:env -- --replace` permet sa régénération explicite. Les fichiers `.env*`, clés, données Docker et sorties de tests sont ignorés par Git. Ne jamais copier la sortie brute de `supabase status` dans un commit ou un ticket : elle contient aussi des secrets locaux.
+Le bloc `remotes.hosted` de `supabase/config.jsonc` cible cette référence et conserve les limites distantes distinctes des paramètres de test locaux. La liaison CLI seule ne configure pas Next : `.env.local` est également nécessaire. Ne jamais copier une sortie brute de `supabase status` ou `projects api-keys --reveal` dans un commit ou un ticket.
+
+## E-mails et URL de retour
+
+Le projet utilise actuellement les **e-mails standards Supabase**, compatibles avec son offre gratuite et son fournisseur par défaut. La plateforme a refusé la personnalisation des modèles (`entitlement_required`) ; aucun changement de forfait n’a été effectué. Les modèles HTML originaux du dépôt restent disponibles pour un futur SMTP, mais ne sont pas activés actuellement.
+
+**Sans SMTP personnalisé, seuls les membres de l’équipe Supabase peuvent recevoir les e-mails**, avec les quotas du fournisseur par défaut. La connexion d’un compte confirmé fonctionne, mais l’inscription et la récupération d’un utilisateur extérieur restent conditionnées au [réglage SMTP](https://supabase.com/dashboard/project/iwuzsagrzmyxnpcsapzt/auth/smtp). La vérification hébergée décrite ci-dessous ne prétend pas avoir testé leur délivrabilité. Source : [limitations officielles SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+
+Les liens standards passent d’abord par `/auth/v1/verify` de Supabase, puis reviennent sur `/{locale}/auth/confirm?code=...`. L’échange PKCE nécessite **le même navigateur/profil que la demande initiale**, qui possède le cookie vérificateur ; ne pas effacer ces cookies avant de suivre le lien. La destination est limitée à deux chemins internes fixes : compte et nouveau mot de passe. Les URL externes sont ignorées ; le code n’est échangé qu’une fois. Les anciens liens `token_hash` restent pris en charge pour les futurs modèles personnalisés.
+
+URL actuellement autorisées : callbacks FR/EN sur `localhost:3000` et `127.0.0.1:3000`. `APP_URL` reste `http://localhost:3000`. Avant tout hébergement frontend, définir son origine HTTPS dans l’environnement, `auth.site_url` et les callbacks exacts du bloc hosted, prévisualiser puis appliquer les changements. Ne pas ajouter de wildcard générale. Sources : [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls), [configuration distante versionnée](https://supabase.com/docs/guides/local-development/config-as-code).
 
 ## Parcours disponibles
 
@@ -30,7 +41,7 @@ Ports dédiés au projet : API 55321, PostgreSQL 55322, shadow database 55320, S
 - `/{locale}/account` : profil privé, nom d’affichage modifiable, déconnexion.
 - `/{locale}/preferences` : thème et réduction des animations, enregistrés dans IndexedDB sur cet appareil.
 
-Pour confirmer un compte ou réinitialiser son mot de passe, ouvrir l’e-mail correspondant dans Mailpit. Les liens vérifient un `token_hash` auprès d’Auth ; leur destination est calculée côté serveur et ne provient pas d’une URL fournie par le client. Les modèles d’e-mail et URLs de retour autorisées sont versionnés dans `supabase/`.
+Pour confirmer un compte ou récupérer son mot de passe sur le backend hébergé, ouvrir l’e-mail dans la boîte réelle autorisée, dans le navigateur qui a initié la demande. Mailpit concerne exclusivement la stack de test locale.
 
 Sans configuration Supabase, l’accueil et les préférences restent utilisables ; les formulaires de compte annoncent leur indisponibilité. Une configuration partielle est refusée. Le navigateur ne reçoit aucune clé privilégiée. Les accès au compte et chaque mutation de profil vérifient l’utilisateur côté serveur puis passent par RLS.
 
@@ -43,6 +54,27 @@ npx playwright install chromium firefox webkit
 npm run test:e2e -- --workers=2
 npm run licenses
 ```
+
+La CI conserve une stack locale isolée et ne reçoit aucune clé du projet hébergé. Les tests RLS/E2E qui créent des comptes restent refusés hors de `127.0.0.1:55321`. Pour les exécuter sur le poste, utiliser un checkout distinct, afin de conserver l’application de travail reliée au backend hébergé :
+
+```sh
+npm run db:start
+npm run local:env
+npm run db:test
+npm run build
+npm run test:e2e -- --workers=2
+```
+
+`local:env` refuse un `.env.local` existant ; `--replace` basculerait volontairement ce checkout vers Docker. Ne pas l’utiliser sur l’application de travail par inadvertance. `db:start`/`db:stop`/`db:reset` restent **locaux** ; ports 55320–55324, Mailpit sur 55324. Ne pas les remplacer par des resets distants.
+
+Vérification manuelle distincte du backend hébergé et de l’application locale ouverte :
+
+```sh
+npx playwright install chromium
+npm run hosted:check
+```
+
+Cette commande explicite récupère une clé secrète CLI **en mémoire uniquement**, crée deux comptes synthétiques sans envoyer d’e-mail, teste connexion/RLS/profil et le parcours Chromium, révoque leurs sessions puis supprime uniquement ces comptes et leurs profils. Elle n’est appelée ni par `check` ni par la CI. Elle ne modifie aucun compte existant et ne prouve pas l’envoi SMTP.
 
 `check` = format, lint sans avertissement, typage strict, tests Vitest et build de production. `db:test` utilise deux comptes synthétiques, vérifie les refus d’accès via l’API réelle puis supprime les comptes créés. Les tests refusent de viser une API hors de la stack locale sur 55321.
 
@@ -62,17 +94,20 @@ La CI [Quality](../.github/workflows/quality.yml) exécute deux jobs sans secret
 
 ## Base de données et migrations
 
-Seule la table `profiles` existe dans le domaine applicatif : profil privé, créé par trigger Auth, lecture du propriétaire et mise à jour de la seule colonne `display_name`. Pas de droit d’insertion/suppression direct ni de profil public en phase 1. Les types TypeScript proviennent du schéma PostgreSQL local ; régénération après migration :
+Seule la table applicative `profiles` est déployée : profil privé, créé par trigger Auth, lecture du propriétaire et mise à jour de la seule colonne `display_name`. Migration `20261201000100_identity_foundation.sql`, également conservée pour reconstruire les tests locaux. La génération des types sur le schéma hébergé ne diffère que par les métadonnées PostgREST.
 
 ```sh
-npx supabase gen types --local --schema public > src/infrastructure/supabase/database.types.ts
+npm run db:remote:plan
+npx supabase migration list --remote=iwuzsagrzmyxnpcsapzt
+npx supabase config diff --remote=iwuzsagrzmyxnpcsapzt
+npx supabase gen types --remote=iwuzsagrzmyxnpcsapzt --schema public > src/infrastructure/supabase/database.types.ts
 npm run format
 npm run typecheck
 ```
 
-Le flag `--local` est déprécié par la CLI 3 verrouillée mais conserve ici une cible explicite ; ne jamais remplacer cette commande par une génération liée à un projet distant sans vérifier son contexte. `npm run db:reset` détruit et reconstruit uniquement la base **locale du projet** : ne l’utiliser qu’après sauvegarde des données locales à conserver. Les migrations distantes destructrices restent soumises aux règles d’AGENTS.md.
+Pour une migration autorisée, après lecture du SQL et du plan : `npx supabase db push --remote=iwuzsagrzmyxnpcsapzt --skip-vault --yes`. Pour les paramètres autorisés, après revue du diff : `npx supabase config push --remote=iwuzsagrzmyxnpcsapzt --yes`. Les flags CLI v3 sont explicites ; aucun déploiement distant automatique dans la CI. Pas de seed, rôle, secret Vault ou modification destructive ajouté implicitement. Une destruction de données distante exige une autorisation distincte.
 
-`npm run db:stop` arrête la stack du projet. Les options de seed, Realtime, Storage, Edge Functions et analytics restent désactivées tant que leur phase ne les requiert pas. Les limites d’e-mail locales servent aux tests et ne constituent pas une configuration de production validée.
+Après migration, vérifier requêtes réelles, droits intercomptes et `npx supabase db advisors --remote=iwuzsagrzmyxnpcsapzt --type security`. La commande de configuration signale que `auth.rate_limit.email_sent` est un paramètre local non géré à distance ; elle ne relève pas le quota du fournisseur hébergé. Aucun Storage/Realtime/Edge Function métier n’est déployé avant sa phase.
 
 ## Frontières et Git
 

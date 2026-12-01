@@ -64,12 +64,14 @@ const fr = {
       "Ouvrez le lien reçu par e-mail pour choisir votre nouveau mot de passe.",
     unavailable:
       "Les comptes ne sont pas disponibles pour le moment. Réessayez un peu plus tard.",
-    checkEmail: "Vérifiez votre boîte e-mail pour confirmer votre inscription.",
+    checkEmail:
+      "Vérifiez votre boîte e-mail pour confirmer votre inscription. Ouvrez le lien dans ce navigateur.",
     resetSent:
-      "Si cette adresse possède un compte, un lien de récupération a été envoyé.",
+      "Si cette adresse possède un compte, un lien de récupération a été envoyé. Ouvrez-le dans ce navigateur.",
     passwordUpdated:
       "Votre mot de passe a été modifié. Vous pouvez vous reconnecter.",
-    expired: "Ce lien est invalide ou a expiré. Demandez un nouveau lien.",
+    expired:
+      "Ce lien est invalide, a expiré ou a été ouvert dans un autre navigateur. Demandez un nouveau lien et ouvrez-le dans ce navigateur.",
     errors: {
       invalid_email: "Saisissez une adresse e-mail valide.",
       invalid_password:
@@ -185,10 +187,13 @@ const en: Dictionary = {
       "Open the link in your email to choose your new password.",
     unavailable:
       "Accounts are not available right now. Please try again later.",
-    checkEmail: "Check your email to confirm your registration.",
-    resetSent: "If this address has an account, a recovery link has been sent.",
+    checkEmail:
+      "Check your email to confirm your registration. Open the link in this browser.",
+    resetSent:
+      "If this address has an account, a recovery link has been sent. Open it in this browser.",
     passwordUpdated: "Your password has been updated. You can sign in again.",
-    expired: "This link is invalid or has expired. Request a new link.",
+    expired:
+      "This link is invalid, has expired or was opened in another browser. Request a new link and open it in this browser.",
     errors: {
       invalid_email: "Enter a valid email address.",
       invalid_password: "Your password must contain 12 to 128 characters.",

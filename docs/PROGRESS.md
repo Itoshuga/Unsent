@@ -6,7 +6,7 @@ Dernière mise à jour : 1 décembre 2026.
 
 **Phase 2 — moteur narratif terminé et vérifié, en attente de validation utilisateur. Phase 3 non commencée.** La demande « Continue avec l’étape suivante » a autorisé cette phase après les fondations. L’utilisateur demande des commits/pushes progressifs directement sur `main`, branche locale suivie et branche distante par défaut confirmée.
 
-**Complément autorisé : liaison Supabase hébergée.** À la demande du propriétaire, l’application utilise désormais le projet existant `iwuzsagrzmyxnpcsapzt` en ligne. Migration des profils appliquée, RLS et Auth contrôlés, configuration publique dans `.env.local` ignoré. Les liens standards PKCE sont maintenant pris en charge ; pas de changement de forfait ni de fournisseur SMTP. Deux comptes synthétiques ont vérifié Auth/API/RLS et connexion/profil/déconnexion dans Chromium, puis ont été supprimés. 42 tests unitaires passent ; recette CI des e-mails standards en cours. Les preuves locales antérieures restent historiques ; le développement applicatif cible le backend hébergé, les tests automatisés conservent une base locale isolée. La phase 3 n’est pas commencée.
+**Complément terminé : liaison Supabase hébergée.** À la demande du propriétaire, l’application utilise désormais le projet existant `iwuzsagrzmyxnpcsapzt` en ligne. Migration des profils appliquée, RLS et Auth contrôlés, configuration publique dans `.env.local` ignoré. Les liens standards PKCE sont maintenant pris en charge ; pas de changement de forfait. Le propriétaire a choisi de configurer le SMTP plus tard. Deux comptes synthétiques ont vérifié Auth/API/RLS et connexion/profil/déconnexion dans Chromium, puis ont été supprimés. Les preuves locales antérieures restent historiques ; le développement applicatif cible le backend hébergé, les tests automatisés conservent une base locale isolée. La phase 3 n’est pas commencée. Décision et limites : [ADR 0004](decisions/0004-hosted-supabase-development.md).
 
 ## Réalisations
 
@@ -23,6 +23,8 @@ Les livrables de préproduction restent indexés dans [PREPRODUCTION.md](PREPROD
 `npm run check` réussi localement : format, lint sans avertissement, typage strict, compilation du cœur sans types DOM/Node, **37 tests dont 32 pour le cœur narratif**, build de production. Aucune règle ou test désactivé. Les cinq tests de fondations sont conservés.
 
 La [CI du premier jalon 6b7d80d](https://github.com/Itoshuga/Unsent/actions/runs/46630430147) et la [CI du moteur a376a26](https://github.com/Itoshuga/Unsent/actions/runs/46632401636) sont **vertes** : jobs `checks` et `integration`, installation Linux verrouillée, audit/inventaire, Supabase local, test RLS et **20 E2E multi-navigateurs**. La clôture documentaire ne modifie aucun code applicatif.
+
+Complément Supabase : **42 tests** passent après ajout des cinq cas de callback PKCE/token hash ; format, lint et typage strict verts. La [CI du correctif c5c10c6](https://github.com/Itoshuga/Unsent/actions/runs/46644377151) valide aussi le build, l’audit/inventaire, RLS et les **20 E2E** avec confirmation/récupération par e-mails standards sur Chromium, Firefox, WebKit et mobile WebKit. Vérification réelle hébergée réussie via `npm run hosted:check`, sans envoi de mail ; audit Supabase sans issue, configuration sans dérive, compte/profil de test restant : zéro. Types régénérés depuis le schéma distant ; aucune dépendance ajoutée ni modification d’AGENTS.md.
 
 Mesure locale Node 24.23.0/macOS arm64, scène synthétique de 1 000 blocs, lot chaud de 100 après 800 visites, 30 échantillons : médiane 0,57 ms, p95 0,86 ms après optimisation des copies de visites. Protocole et limites dans le bilan. Pas de performance mobile physique revendiquée.
 
@@ -43,7 +45,7 @@ Mesure locale Node 24.23.0/macOS arm64, scène synthétique de 1 000 blocs, lot 
 - Gestion des histoires, médias jouables, Studio, Player, communauté, modération et administration restent à développer. La simulation est un mode du cœur, sans interface ni dépôt connecté.
 - Appareils physiques iOS/Android, lecteurs d’écran et budgets du parc de référence restent aux jalons prévus. L’émulation WebKit mobile ne constitue pas une certification matérielle ou WCAG.
 - Licence du code original, budget/équipe, hébergement/région et politiques juridiques restent des décisions du propriétaire avant diffusion. L’inventaire verrouillé et la revue des licences n’ont pas changé.
-- Supabase reste local, ports 55320–55324 ; aucune clé privilégiée, donnée personnelle ou fichier d’environnement versionné. Les réglages de l’appareil restent distincts de la progression.
+- Supabase applicatif est désormais hébergé sur `iwuzsagrzmyxnpcsapzt` ; la stack locale sur 55320–55324 est réservée aux tests isolés. Le propriétaire a choisi de configurer le SMTP plus tard : les e-mails du fournisseur par défaut restent limités à l’équipe jusque-là. Aucune clé privilégiée, donnée personnelle ou fichier d’environnement versionné. Les réglages de l’appareil restent distincts de la progression.
 
 ## Prochaine phase, non démarrée
 

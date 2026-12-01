@@ -1,6 +1,6 @@
 # Modèle de données préliminaire
 
-Statut : modèle conceptuel de référence. En phase 1, seule la table applicative `profiles` et ses fonctions/triggers sont implémentés par migration dans PostgreSQL local, avec RLS ; le reste demeure proposé. Aucun projet distant créé. IndexedDB fournit les préférences locales, pas encore la progression ou la synchronisation.
+Statut : modèle conceptuel de référence. Seule la table applicative `profiles` et ses fonctions/triggers sont implémentés, avec RLS. Le 1 décembre 2026, à la demande du propriétaire, la migration `20261201000100_identity_foundation.sql` a été appliquée au projet Supabase existant `iwuzsagrzmyxnpcsapzt`, initialement sans table applicative ni migration. Auth et profils utilisent désormais ce backend hébergé ; les tests CI conservent une base locale isolée. Aucun nouveau projet ni table métier future n’a été créé. IndexedDB fournit les préférences locales, pas encore la progression ou la synchronisation. Voir [décision hébergement](decisions/0004-hosted-supabase-development.md).
 
 ## Agrégats et relations
 
