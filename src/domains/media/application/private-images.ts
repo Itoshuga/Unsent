@@ -53,27 +53,47 @@ export async function uploadStoryImage(
   if (reserved.error) throw storyDatabaseError(reserved.error);
   const result = reservationSchema.parse(reserved.data);
   if (result.state === "ready") return;
-  for (const [path, bytes] of [
-    [result.imagePath, image.image],
-    [result.thumbnailPath, image.thumbnail],
-  ] as const) {
-    const uploaded = await admin.storage
-      .from("story-images")
-      .upload(path, bytes, {
-        contentType: "image/webp",
-        upsert: false,
-        cacheControl: "0",
-      });
-    // Only this bounded server adapter can write immutable paths. A completed
-    // earlier upload may be replayed after its response was lost.
-    if (uploaded.error && uploaded.error.statusCode !== "409")
-      throw new StoryFault("media_pending");
+  try {
+    for (const [path, bytes] of [
+      [result.imagePath, image.image],
+      [result.thumbnailPath, image.thumbnail],
+    ] as const) {
+      const uploaded = await admin.storage
+        .from("story-images")
+        .upload(path, bytes, {
+          contentType: "image/webp",
+          upsert: false,
+          cacheControl: "0",
+        });
+      // Only this bounded server adapter can write immutable paths. A completed
+      // earlier upload may be replayed after its response was lost.
+      if (uploaded.error && uploaded.error.statusCode !== "409")
+        throw new StoryFault("media_pending");
+    }
+    const completed = await admin.rpc("complete_story_image", {
+      p_actor: actor,
+      p_asset_id: result.assetId,
+    });
+    if (completed.error) throw storyDatabaseError(completed.error);
+  } catch (error) {
+    // Deletion can win while storage requests are in flight. Once those requests
+    // return, remove their known immutable paths if the reservation was retired.
+    const current = await admin
+      .from("media_objects")
+      .select("state")
+      .eq("id", result.assetId)
+      .eq("owner_id", actor)
+      .maybeSingle();
+    if (
+      !current.error &&
+      (!current.data || current.data.state === "deleting")
+    ) {
+      await admin.storage
+        .from("story-images")
+        .remove([result.imagePath, result.thumbnailPath]);
+    }
+    throw error;
   }
-  const completed = await admin.rpc("complete_story_image", {
-    p_actor: actor,
-    p_asset_id: result.assetId,
-  });
-  if (completed.error) throw storyDatabaseError(completed.error);
 }
 
 async function cleanImage(
@@ -134,17 +154,22 @@ export async function deleteStory(
     p_expected_revision: revision,
   });
   if (result.error) throw storyDatabaseError(result.error);
-  const admin = createMediaAdmin();
-  const links = await admin
-    .from("story_assets")
-    .select("asset_id")
-    .eq("story_id", storyId)
-    .eq("state", "deleting");
-  if (links.error) throw new StoryFault("media_pending");
-  for (const link of links.data) await cleanImage(admin, actor, link.asset_id);
-  const completed = await admin.rpc("complete_story_deletion", {
-    p_actor: actor,
-    p_story_id: storyId,
-  });
-  if (completed.error) throw storyDatabaseError(completed.error);
+  try {
+    const admin = createMediaAdmin();
+    const links = await admin
+      .from("story_assets")
+      .select("asset_id")
+      .eq("story_id", storyId)
+      .eq("state", "deleting");
+    if (links.error) throw new StoryFault("media_pending");
+    for (const link of links.data)
+      await cleanImage(admin, actor, link.asset_id);
+    const completed = await admin.rpc("complete_story_deletion", {
+      p_actor: actor,
+      p_story_id: storyId,
+    });
+    if (completed.error) throw storyDatabaseError(completed.error);
+  } catch {
+    throw new StoryFault("media_pending");
+  }
 }

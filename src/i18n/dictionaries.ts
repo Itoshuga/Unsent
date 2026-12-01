@@ -83,10 +83,10 @@ const fr = {
     nameHelp: "Le nom que vous utiliserez dans votre espace.",
     saved: "Votre nom a été enregistré.",
     email: "Adresse du compte",
-    next: "La suite s’écrit.",
+    next: "Vos histoires commencent ici.",
     nextText:
-      "La création d’histoires et la bibliothèque ne sont pas encore ouvertes. Vos préférences de lecture sont déjà disponibles.",
-    preferences: "Personnaliser mon expérience",
+      "Préparez vos histoires, leurs personnages, leurs chapitres et leurs conversations dans vos brouillons privés.",
+    stories: "Mes histoires",
   },
   preferences: {
     title: "À votre rythme.",
@@ -193,10 +193,10 @@ const en: Dictionary = {
     nameHelp: "The name you’ll use in your space.",
     saved: "Your name has been saved.",
     email: "Account email",
-    next: "The next page is being written.",
+    next: "Your stories begin here.",
     nextText:
-      "Story creation and the library are not open yet. Your reading preferences are already available.",
-    preferences: "Make yourself at home",
+      "Prepare stories, characters, chapters and conversations in your private drafts.",
+    stories: "My stories",
   },
   preferences: {
     title: "At your own pace.",

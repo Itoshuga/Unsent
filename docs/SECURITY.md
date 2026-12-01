@@ -64,3 +64,9 @@ Logs structurés avec code d’erreur, trace de requête, type/version de bloc e
 Mesurer latence de commit local, erreurs de sync, conflits, échecs de publication, rejets de droits et consommation stockage/bande passante. Pas d’analytics tiers initial ; statistiques agrégées anonymisantes à étudier en phase ultérieure. La disponibilité d’un service ou une offre commerciale ne remplace pas un test de restauration.
 
 Avant production : sauvegarde PostgreSQL et inventaire/backup d’objets, scénario de restauration en environnement isolé, contrôle des permissions après restauration. Objectifs proposés RPO ≤24 h et RTO ≤1 jour pour sinistre plateforme, à confirmer selon offre et budget ; ils sont distincts de la sauvegarde locale par événement et ne sont pas garantis aujourd’hui. Incident : suspendre l’exposition, préserver l’audit, révoquer secrets touchés, restaurer sur copie et valider avant réouverture.
+
+## Contrôles de phase 3
+
+Les onze tables de gestion d’histoires/images ont RLS activé. Les requêtes réelles hébergées confirment : bucket privé, aucun INSERT direct authenticated sur story_drafts, aucun EXECUTE authenticated sur begin_story_image. Les accès intercomptes/API/Storage sont testés localement ; aucune tentative de mot de passe n’est relancée sur le compte du propriétaire pendant sa limitation.
+
+L’audit hébergé signale uniquement la protection contre les mots de passe divulgués désactivée. Cette fonction est [réservée au forfait Pro et supérieur](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) ; aucun forfait ni politique Auth n’a été modifié. Les contraintes de mot de passe et confirmations existantes sont conservées. Les limites de réconciliation Storage/SQL et de reprise après arrêt de processus sont explicites dans [PHASE_3_REVIEW.md](PHASE_3_REVIEW.md).

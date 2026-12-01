@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
-import { localStack } from "../helpers/local-stack.mjs";
+import { assertLocalApplication, localStack } from "../helpers/local-stack.mjs";
+
+test.beforeEach(() => assertLocalApplication());
 
 const messagesSchema = z.object({
   messages: z.array(
@@ -92,8 +94,8 @@ test("registers, confirms email, edits a private profile, signs in and recovers 
     );
     await page.goto("/fr");
     await expect(
-      page.getByRole("link", { name: "Retrouver mon espace" }).first(),
-    ).toHaveAttribute("href", "/fr/account");
+      page.getByRole("link", { name: "Retrouver mes histoires" }).first(),
+    ).toHaveAttribute("href", "/fr/stories");
     await expect(
       page.getByRole("link", { name: "Entrer dans l’histoire" }),
     ).toHaveCount(0);

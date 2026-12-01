@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 2, moteur narratif réalisé et vérifié, en attente de validation.** Le cœur TypeScript fonctionne sans navigateur : graphes, blocs, événements, variables, choix, délais et checkpoints. La gestion applicative des histoires, le Studio et le Player restent à développer.
+**État : phase 3 — gestion privée des histoires livrée pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; Studio, Player et publication ne sont pas encore développés.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -21,3 +21,5 @@ Le [bilan de phase 2](docs/PHASE_2_REVIEW.md) présente les preuves et limites d
 ## Travail dans le dépôt
 
 À la demande explicite du propriétaire, les commits sont effectués et poussés progressivement sur `main`, branche par défaut du dépôt. Conventional Commits avec messages en anglais, sous l’identité Git configurée. Aucun force push. La documentation technique est rédigée en français ; les identifiants techniques sont en anglais.
+
+Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuves et les limites. Après connexion, ouvrir **Mes histoires** pour créer ou retrouver ses brouillons. Le formulaire de création prépare un chapitre/scène vide ; la rédaction des blocs arrivera avec le Studio. Aucune inscription supplémentaire n’est proposée aux membres déjà connectés.

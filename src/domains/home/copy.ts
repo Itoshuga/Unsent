@@ -11,11 +11,11 @@ const fr = {
   intro:
     "Un numéro inconnu. Une confidence à minuit. Une réponse qui change tout.",
   description:
-    "Des histoires interactives à vivre à travers un téléphone fictif. Et, bientôt, un espace pour écrire les vôtres.",
+    "Des histoires interactives à vivre à travers un téléphone fictif. Préparez dès maintenant les personnages et les chapitres des vôtres.",
   create: "Entrer dans l’histoire",
   discover: "Découvrir le projet",
   return: "Heureux de vous retrouver.",
-  continue: "Retrouver mon espace",
+  continue: "Retrouver mes histoires",
   preferences: "Mes préférences",
   development: "Un projet indépendant en construction",
   fragment: "Fragment de fiction",
@@ -34,9 +34,9 @@ const fr = {
     "Imaginer des personnages, tisser des conversations, ouvrir d’autres chemins. Notre ambition : vous donner les outils pour raconter, sans avoir à programmer.",
   statusTitle: "L’histoire du projet commence aussi.",
   statusText:
-    "Les comptes et les préférences sont disponibles. Les outils de création et les histoires jouables prennent forme, étape par étape.",
+    "Les comptes et la préparation des histoires sont disponibles. Le Studio de rédaction et les histoires jouables sont les prochaines étapes.",
   statusConnected:
-    "Votre compte est prêt. Retrouvez votre profil et vos préférences dans votre espace personnel.",
+    "Votre espace est prêt. Retrouvez vos brouillons, leurs personnages, leurs chapitres et leurs images privées.",
   footer: "Des mots. Des silences. Des conséquences.",
 };
 type HomeCopy = { [K in keyof typeof fr]: string };
@@ -51,11 +51,11 @@ const en: HomeCopy = {
   intro:
     "An unknown number. A midnight confession. A reply that changes everything.",
   description:
-    "Interactive stories experienced through a fictional phone. And, soon, a space to write your own.",
+    "Interactive stories experienced through a fictional phone. Start preparing the characters and chapters of your own.",
   create: "Step into the story",
   discover: "Explore the project",
   return: "Good to have you back.",
-  continue: "Return to my space",
+  continue: "Return to my stories",
   preferences: "My preferences",
   development: "An independent project taking shape",
   fragment: "A fragment of fiction",
@@ -75,9 +75,9 @@ const en: HomeCopy = {
     "Imagine characters, weave conversations, open new paths. Our ambition: give you the tools to tell your stories, without needing to code.",
   statusTitle: "Our own story is just beginning.",
   statusText:
-    "Accounts and preferences are available. Creation tools and playable stories are taking shape, one step at a time.",
+    "Accounts and story preparation are available. The writing Studio and playable stories are the next steps.",
   statusConnected:
-    "Your account is ready. Find your profile and preferences in your personal space.",
+    "Your space is ready. Find your drafts, their characters, chapters and private images.",
   footer: "Words. Silences. Consequences.",
 };
 export const homeCopy = (locale: Locale): HomeCopy =>

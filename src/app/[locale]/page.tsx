@@ -28,7 +28,7 @@ export default async function HomePage({
           <div className="actions">
             <Link
               className="button button-primary"
-              href={`/${locale}/${user ? "account" : "sign-up"}`}
+              href={`/${locale}/${user ? "stories" : "sign-up"}`}
             >
               {user ? t.continue : t.create}
             </Link>
@@ -88,7 +88,7 @@ export default async function HomePage({
         </div>
         <Link
           className="button button-primary"
-          href={`/${locale}/${user ? "account" : "sign-up"}`}
+          href={`/${locale}/${user ? "stories" : "sign-up"}`}
         >
           {user ? t.continue : t.create}
         </Link>

@@ -9,7 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Unsent", template: "%s · Unsent" },
   robots: { index: false, follow: false },
-  icons: { icon: "/brand/unseen.svg" },
+  icons: { icon: "/brand/favicon.svg" },
 };
 
 export default async function RootLayout({

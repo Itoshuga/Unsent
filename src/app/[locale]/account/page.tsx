@@ -57,10 +57,10 @@ export default async function AccountPage({
           <h2 className="section-title">{t.account.next}</h2>
           <p className="muted">{t.account.nextText}</p>
           <Link
-            href={`/${locale}/preferences`}
-            className="button button-secondary mt-4"
+            href={`/${locale}/stories`}
+            className="button button-primary mt-4"
           >
-            {t.account.preferences}
+            {t.account.stories}
           </Link>
         </section>
       </div>

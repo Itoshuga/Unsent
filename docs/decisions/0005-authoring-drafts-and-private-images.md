@@ -29,3 +29,9 @@ Bucket privé ; lecture après autorisation avec un cache privé et sans optimis
 L’envoi et la suppression sont des opérations réessayables avec états explicites. Un échec de stockage ne doit pas produire un actif prêt fictif ni faire disparaître silencieusement une suppression en attente. Les quotas servent à borner les ressources techniques ; aucune monétisation ou limitation payante.
 
 La phase 3 se termine par tests des commandes, transactions, droits directs API/base/Storage et parcours de gestion sur desktop/mobile, puis bilan. La phase 4 nécessite une nouvelle validation.
+
+## Formulaires et conflits constatés en recette
+
+Une action serveur refusée peut provoquer un rendu React avec une révision plus récente. Remonter le formulaire sur cette révision détruisait l’erreur et les saisies ; mettre à jour seulement l’action aurait permis de soumettre les anciennes valeurs avec une révision neuve. Le formulaire conserve donc l’action et sa base jusqu’à rechargement explicite. Après succès, navigation complète vers la destination interne pour récupérer une base fraîche. Ce choix simple concerne les formulaires de gestion, pas le futur coordinateur d’édition/autosauvegarde du Studio.
+
+Les reprises Storage/SQL sont testées, mais ne constituent pas une garantie face à toute interruption de processus. Une réconciliation périodique de l’inventaire, les sauvegardes d’objets et la compaction des reçus restent à livrer avant ouverture commerciale ; aucun worker inexistant n’est annoncé.

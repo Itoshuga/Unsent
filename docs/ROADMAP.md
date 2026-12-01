@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : roadmap de référence. Phases 0 et 1 validées ; phase 2 livrée pour validation, phase 3 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
+Statut : roadmap de référence. Phases 0 à 2 validées par les demandes de poursuite ; phase 3 livrée pour validation, phase 4 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
@@ -22,9 +22,9 @@ Estimation de planification pour une personne expérimentée à temps plein, ave
 
 Phases 1 à 6 : **21–32 personnes-semaines**, soit environ **26–40 avec une réserve de 25 %**. Phases 1 à 10 : **37–59**, soit **46–74 avec réserve**, hors extensions supplémentaires du catalogue et attentes externes. Ce sont des fourchettes de cadrage ; les réestimer après chaque phase, sans réduire la recette pour tenir une estimation initiale.
 
-## Détail de la prochaine phase proposée
+## Périmètre livré de phase 3
 
-Phase 3 uniquement, après validation du [bilan de phase 2](PHASE_2_REVIEW.md) :
+Le périmètre suivant de phase 3 est livré ; voir le [bilan](PHASE_3_REVIEW.md). La prochaine phase requiert une nouvelle validation :
 
 1. Définir les opérations métier et adaptateurs réels du brouillon à partir du format exécuté : créer, lire, renommer, modifier, dupliquer, supprimer et réorganiser avec références cohérentes. Ajouter les champs enrichis seulement avec leur usage et leur versionnement.
 2. Ajouter migrations locales, droits propriétaire et tests d’accès croisé pour histoires/chapitres/scènes/personnages/conversations/variables. Aucun droit de publication implicite, aucune base distante créée par défaut.
