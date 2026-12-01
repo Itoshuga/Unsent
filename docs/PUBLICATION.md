@@ -4,7 +4,7 @@ Statut : stratégie proposée. Un brouillon mutable et une release publiée ne p
 
 ## Cycle de publication atomique
 
-Une demande possède un ID idempotent et vise une révision narrative précise. États de préparation : `preparing`, `ready`, `failed`. La visibilité de catalogue (`private`, `unlisted`, `listed`, `withdrawn`, `blocked`) est séparée du contenu immuable. « Non répertorié » ne signifie pas confidentiel : un lien connu permet l’accès ; une alpha privée exige une autorisation distincte.
+Une demande possède un ID idempotent et vise une révision narrative précise. États de préparation : `preparing`, `ready`, `failed`. La visibilité de catalogue (`private`, `unlisted`, `listed`, `withdrawn`, `blocked`) et le statut d’accès de chaque release sont séparés du contenu immuable. « Non répertorié » ne signifie pas confidentiel : un lien connu permet l’accès ; une alpha privée exige un grant actif pour le testeur sur la release, sans droit sur le brouillon.
 
 1. Vérifier propriétaire, permissions de publication, absence de suspension, métadonnées et classification.
 2. Capturer un snapshot cohérent du brouillon à la révision demandée dans une transaction ; sauvegarder la demande. Les modifications postérieures restent un autre brouillon.

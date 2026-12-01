@@ -41,7 +41,9 @@ Les applications fictives ne réclament jamais de véritable identifiant, mot de
 
 Uploads initiaux : JPEG/PNG/WebP pour images et formats vocaux testés sur les navigateurs cibles. Liste blanche de MIME **et** inspection effective, taille/dimensions/durée bornées, noms d’objets serveur, quarantaine, décodage/réencodage des images et suppression de métadonnées inutiles. Refuser HTML et SVG d’auteur au premier périmètre. Aucun fetch serveur vers URL arbitraire sans contrôle SSRF ; pas d’import distant automatique.
 
-Storage privé pour brouillons et variantes, accès via politiques et signatures courtes après autorisation. Les URLs expirantes ne sont pas conservées comme identités de ressource. L’accès à un objet publié vérifie la release autorisée et son état de modération. Source : [contrôle d’accès Storage Supabase](https://supabase.com/docs/guides/storage/security/access-control).
+Limites initiales proposées avant mesures : image ≤10 Mio et 8 192 px par dimension, vocal ≤25 Mio et 5 minutes, avec quota d’histoire transparent à définir selon le budget. Les limites s’appliquent avant upload puis après décodage pour prévenir les tailles annoncées trompeuses. L’encodage vocal final sera choisi après recette multiplateforme ; ni format universel ni transcodage gratuit ne sont présumés.
+
+Storage privé pour brouillons et variantes, accès via politiques et signatures courtes après autorisation. Les URLs expirantes ne sont pas conservées comme identités de ressource. L’accès à un objet publié vérifie la release autorisée et son état de modération. Les tests privés utilisent un grant explicite sur une release, sans donner accès à son brouillon ; une révocation interdit les nouveaux accès réseau, sans prétendre effacer une copie déjà téléchargée. Source : [contrôle d’accès Storage Supabase](https://supabase.com/docs/guides/storage/security/access-control).
 
 ## Modération et données personnelles
 

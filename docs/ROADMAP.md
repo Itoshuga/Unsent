@@ -1,0 +1,61 @@
+# Roadmap et critères de passage
+
+Statut : proposition. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** La phase 0 se termine par le dossier à valider, pas par l’initialisation de l’application.
+
+## Hypothèses et estimation
+
+Estimation de planification pour une personne expérimentée à temps plein, avec temps de revue et recette inclus dans l’effort technique. Les contributions éditoriales, juridiques, artistiques et sonores doivent être disponibles aux jalons utiles ; leurs délais et dépenses externes ne sont pas connus. Aucune date de sortie n’est engagée et la vélocité n’est pas encore mesurée.
+
+| Phase | Effort technique indicatif | Résultat et condition de sortie |
+| --- | --- | --- |
+| 0 — Préproduction | Dossier livré pour validation | 17 livrables couverts, décisions et risques visibles ; accord explicite avant phase 1 |
+| 1 — Fondations | 2–3 personnes-semaines | Application/outils, domaines, tokens, i18n initiale, tests, Auth et base locale, ports de persistance ; checks verts et droits de base testés |
+| 2 — Moteur | 3–5 | Format, registre, événements, variables/conditions/choix, transitions, attentes, restauration pure ; trace déterministe et erreurs vérifiées sans UI |
+| 3 — Histoires | 3–4 | CRUD réel histoires/chapitres/scènes/personnages/conversations/variables, bibliothèque média et brouillon cohérent |
+| 4 — Studio | 5–8 | Canvas par scène et mode séquence communs, commandes/historique, inspecteur, validation, autosave ; rédaction de cinquante messages fluide |
+| 5 — Player | 4–6 | Téléphone, applications initiales, médias, choix, rythme et aperçu commun ; scénario jouable et recette mobile/audio |
+| 6 — Persistance/publication | 4–6 | Sync complète, reprises/conflits, releases immuables, extensions de chapitres ; première tranche privée acceptée de bout en bout |
+| 7 — Communauté | 4–6 | Catalogue, recherche/filtres, détail histoire, profils, bibliothèque, favoris/notes ; accès restreint de recette tant que la phase 10 n’autorise pas le public |
+| 8 — Enrichissement | 4–8 pour un lot borné | Nouveaux blocs et applications sélectionnés après retour alpha ; pas la totalité du catalogue théorique en un lot |
+| 9 — Finalisation UX/mobile | 3–5 | PWA, confort tactile/accessible, finition du séquentiel/canvas, groupes/annotations et outils avancés utiles, budgets mesurés |
+| 10 — Production | 5–8 | Modération/admin, licences/conditions, sécurité, charge, restauration et finition ; autorisation distincte de déployer/ouvrir |
+
+Phases 1 à 6 : **21–32 personnes-semaines**, soit environ **26–40 avec une réserve de 25 %**. Phases 1 à 10 : **37–59**, soit **46–74 avec réserve**, hors extensions supplémentaires du catalogue et attentes externes. Ce sont des fourchettes de cadrage ; les réestimer après chaque phase, sans réduire la recette pour tenir une estimation initiale.
+
+## Détail de la prochaine phase proposée
+
+Phase 1 uniquement, après validation :
+
+1. Vérifier les versions publiées et licences, figer Node/npm et lockfile. Initialiser Next sans écraser `AGENTS.md`, README ou dossier de préproduction.
+2. Créer les frontières utiles de `src/`, conventions d’import et typage strict ; pas de dossiers métier vides pour tout le catalogue.
+3. Mettre en place tokens clair/sombre et composants accessibles nécessaires aux écrans de fondation ; dictionnaires FR/EN et layouts adaptés mobile.
+4. Configurer lint, format, tests, build et CI locale/isolée. Les checks tournent sans secret de production.
+5. Préparer Supabase local et migrations initiales identité/profil minimal ; Auth SSR avec confirmation/récupération et tests d’accès A/B. Ne pas créer de base distante par défaut.
+6. Définir les ports de stockage, schéma local versionné minimal et preuve d’atomicité IndexedDB ; la progression de jeu complète reste en phase 6.
+7. Livrer résultat, vérifications et limites avec commits cohérents ; attendre la validation de phase 1 avant moteur.
+
+Sortie : installation reproductible, typage/lint/tests/build réussis, Auth locale réelle, refus d’accès croisé démontré, thèmes et parcours de base vérifiés desktop/mobile. Aucun Studio fonctionnel ou Player annoncé à ce stade.
+
+## Dépendances et jalons suivants
+
+**Phase 2** dépend des frontières et outils : stabiliser le format seulement après scénarios purs, cycles, reprise et migrations. Les premiers blocs sont ceux de [BLOCK_SYSTEM.md](BLOCK_SYSTEM.md), pas tout le catalogue. Le coordinateur et le contrat de sauvegarde sont conçus dès cette phase même si la sync finale attend la phase 6.
+
+**Phase 3** dépend du format : transactions de brouillon et permissions, opérations sur chapitres/scènes, références partagées et médias privés/variantes. Livrer des écrans d’administration de contenu strictement nécessaires ; ne pas créer un faux Studio avec données codées en dur.
+
+**Phase 4** dépend des commandes métier et dépôts : introduire React Flow, adaptateur de projection et historique commun ; séquence mobile et alternative clavier dès le début. Les commandes et premiers panneaux de simulation existent ; le téléphone intégré complet attend le Player de phase 5. Les fonctions avancées différées sont documentées, pas présentées comme déjà terminées.
+
+**Phase 5** dépend du runtime et des médias : applications fictives réellement navigables, notifications et projection, animation/audio accessibles ; réutiliser cette composition dans le Studio. La progression locale est requise pour la recette ; ne pas attendre la phase 6 pour réfléchir aux transactions.
+
+**Phase 6** ferme la tranche : brancher sync, conflits, publication et historique de versions, reprise sur autre appareil et ajout de chapitre. Le scénario privé inclut une vraie publication et aucun contenu communautaire simulé. Recette des interruptions obligatoire.
+
+**Phase 7** apporte la découverte et les profils en environnement de recette fermé. Les évaluations et favoris sont réellement persistés ; catalogue vide correctement traité. Publication ouverte et profils exposés publiquement attendent l’outillage de modération et l’autorisation d’ouverture.
+
+**Phase 8** se décide par lots après retour d’usage : par exemple appels/vocaux avancés puis notes/galerie, ou nouvelles mécaniques variables/fins. Chaque lot comprend schémas, exécuteurs, migrations, UI et tests ; le catalogue complet d’`AGENTS.md` est un horizon produit, pas une promesse sur 4–8 semaines.
+
+**Phase 9** finalise les usages déjà testés sur mobile : installation et cache PWA cohérents avec releases/auth, navigation hors ligne explicitement téléchargée, ergonomie avancée, accessibilité/performances mesurées sur le parc défini. Pas de report des contraintes mobiles de base jusqu’ici.
+
+**Phase 10** conditionne la diffusion : droits et documents juridiques validés, signalements/retraits/suspensions fonctionnels, administration tracée, sauvegardes restaurées en exercice, revue sécurité et licences, budgets d’exploitation, recette de régression et finition éditoriale/sonore. Déploiement et ouverture nécessitent leur autorisation explicite ; aucun push automatique n’est associé à la validation documentaire.
+
+## Discipline de livraison
+
+Commits locaux Conventional Commits en anglais par changement cohérent, sous l’identité configurée ; branche `codex/` par mission, pas de force push ni réécriture. La mise à jour de `PROGRESS.md`, les limitations et les écarts aux critères font partie de chaque clôture. Les dépendances supplémentaires exigent motif, compatibilité et licence ; une nouvelle décision remplace un ADR sans effacer sa motivation historique.

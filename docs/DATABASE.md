@@ -45,9 +45,10 @@ Le diagramme simplifie les entités de définition et de communauté listées ci
 | `draft_variables` | `draft_id`, `variable_id`, portée, propriétaire, type, valeur initiale, config | Type/valeur et portée contrôlés ; propriétaire validé selon la portée |
 | `assets` | `id`, `story_id`, auteur, rôle, état, provenance/licence, suppression demandée | Référence logique stable ; appartenance à l’histoire vérifiée |
 | `asset_variants` | `id`, `asset_id`, hash, MIME, taille, dimensions/durée, clé d’objet | Objets immuables après validation ; clé privée, jamais choisie librement par client |
-| `releases` | `id`, `story_id`, numéro, révision source, état, manifeste JSONB, hash, auteur/date | Unique `(story_id,number)` ; ready immuable sauf visibilité/modération séparée |
+| `releases` | `id`, `story_id`, numéro, révision source, état de préparation, `access_status`, manifeste JSONB, hash, auteur/date | Unique `(story_id,number)` ; contenu ready immuable ; disponibilité/modération modifiable séparément |
 | `release_scenes` | `release_id`, `scene_id`, `chapter_id`, graphe figé, hash | PK composite ; pas de nœud par ligne ni référence mutable vers un brouillon |
 | `release_assets` | `release_id`, `asset_id`, `variant_id` | FKs vers variantes ; histoire correspondante contrôlée à la publication |
+| `release_access_grants` | `release_id`, `user_id`, date d’expiration/révocation | Unique couple ; autorisation de test privé, sans droit de modifier l’histoire |
 | `publication_requests` | `request_id`, histoire, révision source, résultat/erreurs | Idempotence des demandes et reprise des préparations |
 | `runs` | `id`, `user_id`, histoire, release actuelle, `head_sequence`, statut, timestamps, parent éventuel | Joueur propriétaire ; release de la même histoire ; aucune simulation réelle ici |
 | `run_events` | `run_id`, `sequence`, `event_id`, `command_id`, `release_id`, type/version, payload | PK `(run_id,sequence)` ; unique `(run_id,event_id)` ; payload borné |
@@ -66,6 +67,8 @@ Le diagramme simplifie les entités de définition et de communauté listées ci
 Les relations d’appartenance, droits, catalogue, versions et progression ont des colonnes et contraintes explicites. Le graphe d’une scène reste un document cohérent : types hétérogènes de blocs, transitions et configurations validées par le registre. Les scènes sont partitionnées logiquement, pas les messages d’auteur un par un en tables de blocs.
 
 Les références internes au JSON ne sont pas protégées magiquement par une FK : validation systématique des graphes, références et actifs dans la transaction de publication. Les relations critiques hors JSON ont des FKs ; les relations intertenant utilisent des clés composites ou une vérification serveur transactionnelle empêchant de relier deux histoires par un ID fourni arbitrairement.
+
+Une release privée prête est lisible par son propriétaire et les testeurs ayant un grant actif ; ces derniers ne deviennent pas des éditeurs. Les médias appliquent la même autorisation. `access_status` permet un retrait de version précis sans modifier le manifeste ; un blocage de modération prime sur un grant ou une ancienne partie. Les métadonnées publiques de `stories` sont copiées depuis une publication validée, jamais lues directement dans le brouillon en cours.
 
 L’état de contrôle est petit. Les milliers de messages en partie sont des événements append-only et projections locales indexées ; ils ne sont pas réécrits dans `runs` à chaque message. Un snapshot peut être plus volumineux, mais reste périodique et indépendant des petits lots fréquents.
 

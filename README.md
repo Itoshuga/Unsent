@@ -8,7 +8,7 @@ La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégrale
 
 ## Lecture du dossier
 
-Le dossier de préproduction sera accessible depuis `docs/PREPRODUCTION.md`. L’audit initial est disponible dans [docs/AUDIT.md](docs/AUDIT.md).
+Le [dossier de préproduction](docs/PREPRODUCTION.md) rassemble les conclusions, les 17 livrables de la première mission et les décisions à valider. L’[audit initial](docs/AUDIT.md) décrit le dépôt avant intervention ; le [suivi du projet](docs/PROGRESS.md) précise l’état actuel et le point d’arrêt. La [roadmap](docs/ROADMAP.md) définit les critères et le périmètre des phases suivantes.
 
 Il n’existe actuellement aucune commande d’installation, de lancement, de test applicatif ou de déploiement. Les outils et dépendances seront introduits seulement après validation de la phase 0.
 
