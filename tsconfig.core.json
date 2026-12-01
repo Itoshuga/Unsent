@@ -6,6 +6,11 @@
     "plugins": [],
     "incremental": false
   },
-  "include": ["src/core/**/*.ts"],
-  "exclude": ["src/core/**/*.test.ts", "src/core/testing/**", "node_modules"]
+  "include": ["src/core/**/*.ts", "src/domains/stories/model/**/*.ts"],
+  "exclude": [
+    "src/core/**/*.test.ts",
+    "src/domains/stories/model/**/*.test.ts",
+    "src/core/testing/**",
+    "node_modules"
+  ]
 }
