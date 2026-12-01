@@ -6,18 +6,31 @@ const { exchange, verify } = vi.hoisted(() => ({
   exchange: vi.fn(),
   verify: vi.fn(),
 }));
-vi.mock("@/config/server-env", () => ({
-  getAppOrigin: () => "http://localhost:3000",
-}));
+vi.mock("@/config/server-env", async () => {
+  const { getAppOrigins, resolveRequestOrigin } =
+    await import("@/config/app-origins");
+  return {
+    getRequestOrigin: async (headers: Headers, url: string) =>
+      resolveRequestOrigin(getAppOrigins(), headers, url),
+  };
+});
 vi.mock("@/infrastructure/supabase/server", () => ({
   createServerSupabase: async () => ({
     auth: { exchangeCodeForSession: exchange, verifyOtp: verify },
   }),
 }));
 
-async function callback(query: string, locale = "fr") {
+async function callback(
+  query: string,
+  locale = "fr",
+  origin = "http://localhost:3000",
+) {
   const response = await GET(
-    new NextRequest(`http://localhost:3000/${locale}/auth/confirm?${query}`),
+    new NextRequest(`${origin}/${locale}/auth/confirm?${query}`, {
+      // NextURL normalizes 127.0.0.1 to localhost; real incoming requests retain
+      // their public host in this header.
+      headers: { host: new URL(origin).host },
+    }),
     { params: Promise.resolve({ locale }) },
   );
   return response.headers.get("location");
@@ -111,5 +124,51 @@ describe("Supabase email callback", () => {
       );
     expect(exchange).not.toHaveBeenCalled();
     expect(verify).not.toHaveBeenCalled();
+  });
+  it("keeps successful and failed callbacks on each initiating loopback host", async () => {
+    for (const origin of ["http://localhost:3000", "http://127.0.0.1:3000"]) {
+      expect(await callback("code=one-time-code", "fr", origin)).toBe(
+        `${origin}/fr/account`,
+      );
+      expect(
+        await callback("token_hash=hash&type=recovery", "en", origin),
+      ).toBe(`${origin}/en/reset-password`);
+      expect(await callback("code=x&error=access_denied", "fr", origin)).toBe(
+        `${origin}/fr/sign-in?notice=expired`,
+      );
+    }
+  });
+  it("rejects untrusted request headers before consuming a code", async () => {
+    for (const headers of [
+      { host: "attacker.example" },
+      { host: "localhost:3000", "x-forwarded-host": "attacker.example" },
+      { host: "localhost:3000", origin: "https://attacker.example" },
+    ]) {
+      const response = await GET(
+        new NextRequest(
+          "http://localhost:3000/fr/auth/confirm?code=one-time-code",
+          { headers },
+        ),
+        { params: Promise.resolve({ locale: "fr" }) },
+      );
+      expect(response.status).toBe(403);
+      expect(response.headers.get("location")).toBeNull();
+    }
+    expect(exchange).not.toHaveBeenCalled();
+    expect(verify).not.toHaveBeenCalled();
+  });
+  it("keeps GET redirects on the receiving host even with another approved Origin header", async () => {
+    const response = await GET(
+      new NextRequest(
+        "http://127.0.0.1:3000/fr/auth/confirm?code=one-time-code",
+        {
+          headers: { host: "127.0.0.1:3000", origin: "http://localhost:3000" },
+        },
+      ),
+      { params: Promise.resolve({ locale: "fr" }) },
+    );
+    expect(response.headers.get("location")).toBe(
+      "http://127.0.0.1:3000/fr/account",
+    );
   });
 });

@@ -2,18 +2,18 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getPublicSupabaseConfig } from "@/config/public-env";
+import { getRequestOrigin } from "@/config/server-env";
 import type { Database } from "./database.types";
 
 export async function createServerSupabase() {
   const config = getPublicSupabaseConfig();
   if (!config) return null;
   const cookieStore = await cookies();
+  const origin = await getRequestOrigin();
   return createServerClient<Database>(config.url, config.key, {
     cookieOptions: {
       httpOnly: true,
-      secure:
-        process.env.NODE_ENV === "production" &&
-        !!process.env.APP_URL?.startsWith("https:"),
+      secure: new URL(origin).protocol === "https:",
       sameSite: "lax",
       path: "/",
     },

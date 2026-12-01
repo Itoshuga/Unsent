@@ -2,8 +2,25 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseConfig } from "@/config/public-env";
 import { localeFromPath } from "@/i18n/locales";
+import { getAppOrigins, resolveRequestOrigin } from "@/config/app-origins";
 
 export async function proxy(request: NextRequest) {
+  let origin: string;
+  try {
+    origin = resolveRequestOrigin(
+      getAppOrigins(process.env),
+      request.headers,
+      request.url,
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "untrusted_origin" },
+      {
+        status: 403,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  }
   const locale = localeFromPath(request.nextUrl.pathname);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-unsent-locale", locale);
@@ -22,7 +39,7 @@ export async function proxy(request: NextRequest) {
     const client = createServerClient(config.url, config.key, {
       cookieOptions: {
         httpOnly: true,
-        secure: request.nextUrl.protocol === "https:",
+        secure: new URL(origin).protocol === "https:",
         sameSite: "lax",
         path: "/",
       },

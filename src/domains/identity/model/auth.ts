@@ -40,14 +40,31 @@ export type AuthError =
   | "unavailable"
   | "invalid_session"
   | "save_failed";
-export type FormState = {
-  status: "idle" | "error" | "success";
-  error?: AuthError;
-  field?: string;
-  message?: "checkEmail" | "resetSent" | "saved";
-  email?: string;
-  displayName?: string;
-};
+export const formStateSchema = z.strictObject({
+  status: z.enum(["idle", "error", "success"]),
+  error: z
+    .enum([
+      "invalid_email",
+      "invalid_password",
+      "invalid_name",
+      "invalid_credentials",
+      "email_not_confirmed",
+      "rate_limited",
+      "unavailable",
+      "invalid_session",
+      "save_failed",
+    ])
+    .optional(),
+  field: z.enum(["email", "password", "displayName"]).optional(),
+  message: z.enum(["checkEmail", "resetSent", "saved"]).optional(),
+  email: z.string().max(254).optional(),
+  displayName: z.string().max(60).optional(),
+  destination: z
+    .string()
+    .regex(/^\/(?:fr|en)\/(?:account|sign-in\?notice=passwordUpdated)$/)
+    .optional(),
+});
+export type FormState = z.infer<typeof formStateSchema>;
 export const initialFormState: FormState = { status: "idle" };
 
 export function authErrorCode(error: {

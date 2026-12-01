@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
+import { getAppOrigins } from "./src/config/app-origins";
+
+const trustedOrigins = getAppOrigins(process.env);
 
 const config: NextConfig = {
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   reactStrictMode: true,
+  allowedDevOrigins: [...trustedOrigins.hostnames],
+  experimental: {
+    serverActions: { allowedOrigins: [...trustedOrigins.hosts] },
+  },
   async headers() {
     return [
       {

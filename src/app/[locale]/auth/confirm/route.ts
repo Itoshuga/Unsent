@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAppOrigin } from "@/config/server-env";
+import { getRequestOrigin } from "@/config/server-env";
 import { isLocale } from "@/i18n/locales";
 import { authDestination } from "@/domains/identity/model/auth";
 import { createServerSupabase } from "@/infrastructure/supabase/server";
@@ -13,7 +13,17 @@ export async function GET(
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
   const code = request.nextUrl.searchParams.get("code");
   const type = request.nextUrl.searchParams.get("type");
-  const origin = getAppOrigin();
+  let origin: string;
+  try {
+    // Validate any supplied Origin, then keep GET navigation on the host that
+    // receives the callback: its PKCE/session cookies belong to that host.
+    await getRequestOrigin(request.headers, request.url);
+    const navigationHeaders = new Headers(request.headers);
+    navigationHeaders.delete("origin");
+    origin = await getRequestOrigin(navigationHeaders, request.url);
+  } catch {
+    return NextResponse.json({ error: "untrusted_origin" }, { status: 403 });
+  }
   const failure = () =>
     NextResponse.redirect(new URL(`/${locale}/sign-in?notice=expired`, origin));
   if (request.nextUrl.searchParams.has("error") || (code && tokenHash))

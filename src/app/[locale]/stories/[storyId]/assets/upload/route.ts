@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isLocale } from "@/i18n/locales";
-import { getAppOrigin } from "@/config/server-env";
+import { getRequestOrigin } from "@/config/server-env";
 import { createServerSupabase } from "@/infrastructure/supabase/server";
 import { createStoryRepository } from "@/infrastructure/supabase/story-repository";
 import {
@@ -17,8 +17,15 @@ export async function POST(
   const { locale, storyId } = await params;
   if (!isLocale(locale) || !z.uuid().safeParse(storyId).success)
     return Response.json({ error: "invalid" }, { status: 400 });
-  if (request.headers.get("origin") !== getAppOrigin())
+  try {
+    if (
+      request.headers.get("origin") !==
+      (await getRequestOrigin(request.headers, request.url))
+    )
+      return Response.json({ error: "invalid" }, { status: 403 });
+  } catch {
     return Response.json({ error: "invalid" }, { status: 403 });
+  }
   const client = await createServerSupabase();
   if (!client) return Response.json({ error: "unavailable" }, { status: 503 });
   const {

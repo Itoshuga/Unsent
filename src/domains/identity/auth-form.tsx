@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/locales";
 import { Field } from "@/ui/field";
 import { Button } from "@/ui/button";
 import { initialFormState, type AuthMode } from "./model/auth";
-import { submitAuth } from "./actions";
+import { requestAuthentication } from "./request-authentication";
 
 export function AuthForm({
   mode,
@@ -20,7 +20,11 @@ export function AuthForm({
 }) {
   const t = getDictionary(locale);
   const [state, action, pending] = useActionState(
-    submitAuth.bind(null, mode, locale),
+    async (_previous: typeof initialFormState, form: FormData) => {
+      const result = await requestAuthentication(mode, locale, form);
+      if (result.destination) window.location.assign(result.destination);
+      return result;
+    },
     initialFormState,
   );
   const submitLabel =
