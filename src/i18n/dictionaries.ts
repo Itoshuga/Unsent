@@ -70,6 +70,10 @@ const fr = {
       "Si cette adresse possède un compte, un lien de récupération a été envoyé. Ouvrez-le dans ce navigateur.",
     passwordUpdated:
       "Votre mot de passe a été modifié. Vous pouvez vous reconnecter.",
+    confirmationSignIn:
+      "La connexion automatique n’a pas abouti. Si vous venez de confirmer votre adresse, connectez-vous avec votre e-mail et votre mot de passe ; il n’est pas nécessaire de recréer votre compte.",
+    recoveryContextMissing:
+      "Cette demande de récupération ne peut pas être reprise dans ce navigateur. Demandez un nouveau lien ici et ouvrez uniquement le dernier e-mail reçu.",
     expired:
       "Ce lien est invalide, a expiré ou a été ouvert dans un autre navigateur. Demandez un nouveau lien et ouvrez-le dans ce navigateur.",
     errors: {
@@ -192,6 +196,10 @@ const en: Dictionary = {
     resetSent:
       "If this address has an account, a recovery link has been sent. Open it in this browser.",
     passwordUpdated: "Your password has been updated. You can sign in again.",
+    confirmationSignIn:
+      "Automatic sign-in could not be completed. If you have just confirmed your email, sign in with your email and password; you do not need to create your account again.",
+    recoveryContextMissing:
+      "This recovery request cannot be continued in this browser. Request a new link here and open only the latest email you receive.",
     expired:
       "This link is invalid, has expired or was opened in another browser. Request a new link and open it in this browser.",
     errors: {

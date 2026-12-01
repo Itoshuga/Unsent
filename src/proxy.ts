@@ -9,8 +9,14 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-unsent-locale", locale);
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const config = getPublicSupabaseConfig();
+  // The callback must exchange its one-time code before refreshing any previous
+  // session. SDK cleanup of an invalid old session also deletes PKCE verifiers.
+  const isAuthCallback = /^\/(fr|en)\/auth\/confirm\/?$/.test(
+    request.nextUrl.pathname,
+  );
   if (
     config &&
+    !isAuthCallback &&
     request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))
   ) {
     const client = createServerClient(config.url, config.key, {

@@ -49,9 +49,9 @@ describe("Supabase email callback", () => {
       await callback("code=other-code&next=//attacker.example/reset-password"),
     ).toBe("http://localhost:3000/fr/account");
   });
-  it("rejects expired codes or a missing verifier/session", async () => {
+  it("does not grant a session when a code exchange fails", async () => {
     for (const result of [
-      { data: { session: null }, error: { code: "flow_state_expired" } },
+      { data: { session: null }, error: { code: "unexpected_failure" } },
       { data: { session: null }, error: null },
     ]) {
       exchange.mockResolvedValue(result);
@@ -59,6 +59,32 @@ describe("Supabase email callback", () => {
         "http://localhost:3000/fr/sign-in?notice=expired",
       );
     }
+  });
+  it.each([
+    "pkce_code_verifier_not_found",
+    "bad_code_verifier",
+    "flow_state_expired",
+    "flow_state_not_found",
+  ])(
+    "offers password sign-in on %s without claiming that email verification failed",
+    async (code) => {
+      exchange.mockResolvedValue({ data: { session: null }, error: { code } });
+      expect(await callback("code=one-time-code&next=/fr/account")).toBe(
+        "http://localhost:3000/fr/sign-in?notice=confirmationSignIn",
+      );
+      expect(verify).not.toHaveBeenCalled();
+    },
+  );
+  it("requires a fresh recovery request when its browser context is unavailable", async () => {
+    exchange.mockResolvedValue({
+      data: { session: null },
+      error: { code: "pkce_code_verifier_not_found" },
+    });
+    expect(
+      await callback("code=one-time-code&next=/en/reset-password", "en"),
+    ).toBe(
+      "http://localhost:3000/en/forgot-password?notice=recoveryContextMissing",
+    );
   });
   it("retains custom token hash support without accepting arbitrary destinations", async () => {
     expect(

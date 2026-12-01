@@ -12,6 +12,7 @@ const messagesSchema = z.object({
     }),
   ),
 });
+
 const messageSchema = z.object({ HTML: z.string() });
 
 async function localEmailLink(email: string, subject: string) {
@@ -142,3 +143,76 @@ test("registers, confirms email, edits a private profile, signs in and recovers 
     }
   }
 });
+
+for (const scenario of [
+  "invalid previous session",
+  "missing browser context",
+] as const) {
+  test(`confirms an email with ${scenario} without losing access to the account`, async ({
+    page,
+    context,
+  }) => {
+    const stack = localStack();
+    const email = `confirmation-${randomUUID()}@example.test`;
+    const password = `Check-${randomUUID()}`;
+    try {
+      await page.goto("/fr/sign-up");
+      await page.getByLabel("Nom d’affichage").fill("Confirmation test");
+      await page.getByLabel("Adresse e-mail").fill(email);
+      await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Créer mon compte" }).click();
+      await expect(page.getByRole("status")).toContainText(
+        "confirmer votre inscription",
+      );
+      const link = await localEmailLink(email, "Confirm");
+      if (scenario === "invalid previous session") {
+        const projectNamespace = new URL(stack.url).hostname.split(".")[0];
+        await context.addCookies([
+          {
+            name: `sb-${projectNamespace}-auth-token`,
+            value: `base64-${Buffer.from(JSON.stringify({ stale: true })).toString("base64url")}`,
+            domain: "localhost",
+            path: "/",
+            httpOnly: true,
+            sameSite: "Lax",
+          },
+        ]);
+      } else {
+        await context.clearCookies();
+      }
+      await page.goto(link);
+      if (scenario === "missing browser context") {
+        await expect(page).toHaveURL(
+          /\/fr\/sign-in\?notice=confirmationSignIn$/,
+        );
+        await expect(page.getByRole("status")).toContainText(
+          "connexion automatique",
+        );
+        await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+        // The confirmation return did not grant a session. Only password sign-in
+        // can open this account when its browser verifier is unavailable.
+        await page.goto("/fr/account");
+        await expect(page).toHaveURL(/\/fr\/sign-in$/);
+        await page.getByLabel("Adresse e-mail").fill(email);
+        await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+        await page
+          .getByRole("button", { name: "Se connecter", exact: true })
+          .click();
+      }
+      await expect(page).toHaveURL(/\/fr\/account$/);
+      await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
+        "Confirmation test",
+      );
+      await page.getByRole("button", { name: "Se déconnecter" }).click();
+    } finally {
+      const result = await stack.admin.auth.admin.listUsers({ perPage: 1000 });
+      const user = result.data.users.find(
+        (candidate) => candidate.email === email,
+      );
+      if (user) {
+        const { error } = await stack.admin.auth.admin.deleteUser(user.id);
+        if (error) throw error;
+      }
+    }
+  });
+}

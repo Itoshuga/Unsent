@@ -56,6 +56,16 @@ export default async function AuthPage({
             {t.auth.expired}
           </p>
         )}
+        {mode === "sign-in" && notice === "confirmationSignIn" && (
+          <p role="status" className="notice">
+            {t.auth.confirmationSignIn}
+          </p>
+        )}
+        {mode === "forgot-password" && notice === "recoveryContextMissing" && (
+          <p role="alert" className="notice notice-error">
+            {t.auth.recoveryContextMissing}
+          </p>
+        )}
         {mode === "reset-password" && !user ? (
           <>
             <p className="notice">{t.auth.recoveryRequired}</p>

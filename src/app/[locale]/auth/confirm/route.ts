@@ -26,12 +26,31 @@ export async function GET(
     // cookie from the initiating browser. Only two fixed internal destinations
     // are allowed; arbitrary `next` URLs (including external URLs) are ignored.
     const { data, error } = await client.auth.exchangeCodeForSession(code);
-    if (error || !data.session) return failure();
     const flow =
       request.nextUrl.searchParams.get("next") ===
       authDestination(locale, "recovery")
         ? "recovery"
         : "signup";
+    if (error || !data.session) {
+      // Email verification happens at Supabase before this code exchange. A
+      // missing browser verifier or an already-used code is not proof that the
+      // email confirmation failed. Password sign-in still checks confirmation
+      // and identity at Supabase; this fallback never establishes a session.
+      const contextErrors = new Set([
+        "pkce_code_verifier_not_found",
+        "bad_code_verifier",
+        "flow_state_expired",
+        "flow_state_not_found",
+      ]);
+      if (error?.code && contextErrors.has(error.code)) {
+        const path =
+          flow === "signup"
+            ? `/${locale}/sign-in?notice=confirmationSignIn`
+            : `/${locale}/forgot-password?notice=recoveryContextMissing`;
+        return NextResponse.redirect(new URL(path, origin));
+      }
+      return failure();
+    }
     return NextResponse.redirect(
       new URL(authDestination(locale, flow), origin),
     );
