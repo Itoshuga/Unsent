@@ -4,7 +4,7 @@ Dernière mise à jour : 1 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 1 — fondations techniques réalisées et vérifiées, en attente de validation utilisateur. Phase 2 non commencée.** La phase 0 a été validée explicitement par l’utilisateur, qui a aussi demandé de commiter et pousser progressivement sur `main`. Cette branche est la branche locale suivie et la branche distante par défaut.
+**Phase 2 — moteur narratif en cours, autorisée par la demande « Continue avec l’étape suivante ».** La phase 1 est terminée. L’utilisateur demande de commiter et pousser progressivement sur `main`, branche locale suivie et branche distante par défaut. La phase 3 reste hors périmètre.
 
 ## Fonctionnalités et fondations terminées
 
@@ -43,6 +43,8 @@ Contrôle visuel : accueil desktop et formulaire d’inscription à 375 px, typo
 - Budget, équipe, hébergement/région, politiques juridiques et licence du code original restent des décisions de propriétaire avant diffusion.
 - Dans le sandbox local, Turbopack peut mémoriser une erreur de socket ; nettoyage des fichiers générés puis build avec les permissions appropriées a réussi. Le build Linux CI est également passé, sans contournement du compilateur.
 
-## Prochaine phase, non démarrée
+## Jalon en cours — phase 2
 
-Après validation explicite de la phase 1 : phase 2, moteur narratif pur, état sérialisable, format/registre de blocs, événements, variables/conditions/choix, transitions, délais et tests déterministes, suivant [ROADMAP.md](ROADMAP.md) et [NARRATIVE_ENGINE.md](NARRATIVE_ENGINE.md). Les exigences fondamentales d’AGENTS.md restent inchangées.
+Format narratif JSON strict, validation des références et des ports, variables typées et expressions structurées ; registre extensible et huit modules de blocs sans interface graphique. Sept tests de contrats passent sous Node. Compilation séparée sans types DOM/Node. L’exécution, les événements et les tests de reprise sont en cours : le moteur n’est pas encore présenté comme terminé. Aucune dépendance supplémentaire installée, aucun écran ni stockage applicatif ajouté.
+
+La phase 3, gestion applicative des histoires, nécessitera une validation distincte. Les exigences fondamentales d’AGENTS.md restent inchangées.

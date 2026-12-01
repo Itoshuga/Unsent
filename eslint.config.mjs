@@ -52,6 +52,31 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["src/core/**/*.ts"],
+    ignores: ["src/core/**/*.test.ts", "src/core/testing/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        "Date",
+        "setTimeout",
+        "setInterval",
+        "performance",
+        "window",
+        "document",
+        "fetch",
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[object.name='Math'][property.name='random']",
+          message:
+            "Inject a persisted seed; narrative execution must be reproducible.",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "node_modules/**",
