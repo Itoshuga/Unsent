@@ -4,7 +4,7 @@ Dernière mise à jour : 1 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 3 — gestion des histoires livrée pour validation ; recette CI finale en cours.** La demande de poursuivre après les problèmes de connexion autorise cette phase. Le complément demandé pendant le travail intègre le logo fourni et refond l’accueil. Aucun début de phase 4/Studio, Player, publication ou communauté.
+**Phase 3 — gestion des histoires livrée pour validation.** La demande de poursuivre après les problèmes de connexion autorise cette phase. Le complément demandé pendant le travail intègre le logo fourni et refond l’accueil. Aucun début de phase 4/Studio, Player, publication ou communauté.
 
 Le [bilan de phase 3](PHASE_3_REVIEW.md) présente les fonctions, décisions, preuves et limites. Le propriétaire demande des commits/pushes progressifs directement sur `main`, branche locale suivie et branche distante par défaut confirmée. `AGENTS.md` est inchangé.
 
@@ -31,11 +31,11 @@ Le propriétaire a choisi de configurer le SMTP plus tard. Le fournisseur d’e-
 
 - **84 tests unitaires** passent : fondations/moteur conservés, commandes de brouillon, remappages/protections, reprise avant comparaison de révision, 21 tests réels Sharp et 3 tests de panne du service d’images.
 - **3 suites d’intégration** passent sur une base Supabase locale neuve : profils, transactions de brouillons et cycle de vie des images. Isolation A/B, refus des écritures directes, CAS concurrent, rollback, reçus, fichiers incomplets, Storage privé, déduplication/copie et suppression sont vérifiés.
-- **20 E2E locaux** passent sur Chromium, Firefox, WebKit et mobile WebKit, couvrant fondations et parcours complet d’auteur. Les 12 parcours Auth existants restent dans la suite CI complète, soit 32 E2E attendus pour ce jalon.
+- **20 E2E locaux** passent sur Chromium, Firefox, WebKit et mobile WebKit, couvrant fondations et parcours complet d’auteur. Les 12 parcours Auth existants passent également dans la suite CI complète : **32 E2E verts** pour ce jalon.
 - Format, lint sans avertissement, typage strict applicatif et compilation métier sans DOM/Node passent ; build de production réussi dans une copie de recette isolée pour préserver le serveur du propriétaire sur le port 3000.
 - Revue visuelle sur ordinateur, mobile 320/375 px et thème sombre anglais/français ; absence de débordement horizontal constatée. Navigation de gestion adaptée au petit écran, focus et contrôles natifs accessibles. Ce contrôle ne constitue pas une certification sur appareils physiques ou lecteurs d’écran.
 
-Les jalons [1488d9c](https://github.com/Itoshuga/Unsent/actions/runs/46655946427), [15d158b — accueil](https://github.com/Itoshuga/Unsent/actions/runs/46658284789) et [56993d0 — images](https://github.com/Itoshuga/Unsent/actions/runs/46662080460) sont verts dans la CI, contrôles et intégrations. Le résultat du jalon final des écrans sera ajouté après son exécution.
+Les jalons [1488d9c](https://github.com/Itoshuga/Unsent/actions/runs/46655946427), [15d158b — accueil](https://github.com/Itoshuga/Unsent/actions/runs/46658284789) et [56993d0 — images](https://github.com/Itoshuga/Unsent/actions/runs/46662080460) sont verts dans la CI, contrôles et intégrations. La [CI finale 544a578](https://github.com/Itoshuga/Unsent/actions/runs/46664519221) est **verte** : contrôles/audit/inventaire, 84 tests unitaires, 3 suites API/Storage et 32 E2E. Les tests de la version finale locale passent également après l’ajustement de navigation mobile.
 
 La stack de tests locale est indépendante de la liaison hébergée : le cache distant PostgREST 17.1 n’a pas d’image Docker correspondante disponible. Une configuration locale sans ces métadonnées utilise les images officielles par défaut. Aucun changement de cible de l’application ni arrêt de son serveur ; aucun autre projet Docker n’est modifié.
 
@@ -47,7 +47,7 @@ Le chargement actuel matérialise le brouillon pour contrôler ses références 
 
 Audio/vidéo, édition des blocs/conditions, téléphone jouable, simulation UI, progression synchronisée, releases/publi et communauté restent aux phases prévues. Les reprises Storage/SQL testées nécessitent encore une réconciliation périodique d’inventaire et des sauvegardes d’objets avant ouverture commerciale ; aucun worker de réconciliation n’existe. Rétention/compaction des reçus et grandes charges restent à dimensionner. Les budgets/appareils physiques, documents juridiques et droits commerciaux du propriétaire restent à valider aux jalons de production.
 
-Les phases 0/1 et 2 conservent leurs preuves dans [PREPRODUCTION.md](PREPRODUCTION.md), [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md) et [PHASE_2_REVIEW.md](PHASE_2_REVIEW.md). Le cœur narratif reste sous `src/core`, indépendant des écrans de gestion et de Supabase.
+Les phases 0/1 et 2 conservent leurs preuves dans [PREPRODUCTION.md](PREPRODUCTION.md), [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md) et [PHASE_2_REVIEW.md](PHASE_2_REVIEW.md). Le cœur narratif reste sous `src/core`, indépendant des écrans de gestion et de Supabase. Les jalons de phase 3 sont commités et poussés sur main : c81e980 (modèle), 1488d9c (transactions), 15d158b (accueil/logo), 56993d0 (images) et 544a578 (écrans et recette). La dernière clôture ne modifie que la documentation.
 
 ## Point d’arrêt
 

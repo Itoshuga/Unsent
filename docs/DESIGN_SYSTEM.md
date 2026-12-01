@@ -13,7 +13,7 @@ Le Studio privilégie la précision et la densité maîtrisée, le Player la pr�
 | `text.primary` | `#F3EFE7` | `#202825` |
 | `text.secondary` | `#B3B8B8` | `#59665E` |
 | `accent` / focus | `#B8E889` | `#386B34` |
-| `on.accent` | `#172014` | `#FCFDF9` |
+| `on.accent` | `#172014` | `#FFFDF8` |
 | `separator.subtle` | `#354038` | `#D6DBD1` |
 | `danger.text` | `#EF9B93` | `#A12F2B` |
 | `warning.text` | `#E9C36F` | `#795400` |
@@ -21,7 +21,7 @@ Le Studio privilégie la précision et la densité maîtrisée, le Player la pr�
 
 Les séparateurs subtils ne constituent pas seuls une limite de contrôle. Les boutons/champs ont un contour ou fond distinct avec contraste vérifié, plus libellé/forme. Le succès associe icône et texte, pas seulement le vert. Les auteurs choisissent des thèmes bornés à tokens sémantiques ; toute couleur de conversation personnalisée est corrigée ou signalée si le texte n’est pas lisible.
 
-Calcul sRGB effectué en préproduction sur les combinaisons prévues : texte primaire/surface 14,78:1 sombre et 14,84:1 clair ; secondaire/surface 8,45:1 et 5,92:1 ; texte sur accent 11,92:1 et 6,22:1. Les ratios ne certifient pas des composants encore inexistants. Cible : WCAG 2.2 AA, texte normal ≥4,5:1 et grands textes/éléments non textuels concernés ≥3:1 ; recette clavier et aides techniques requise. Source : [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+Calcul sRGB recalculé après intégration du logo et ajustement des surfaces, sur les combinaisons implémentées : texte primaire/surface 14,78:1 sombre et 14,77:1 clair ; secondaire/surface 8,45:1 et 5,90:1 ; texte sur accent 11,92:1 et 6,22:1. Les ratios ne certifient pas des composants encore inexistants. Cible : WCAG 2.2 AA, texte normal ≥4,5:1 et grands textes/éléments non textuels concernés ≥3:1 ; recette clavier et aides techniques requise. Source : [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 ## Typographie, échelle et surfaces
 
@@ -54,3 +54,5 @@ Le logo fourni par le propriétaire le 1 décembre 2026 est conservé dans `publ
 L’accueil adopte de grands titres sans sérif, une chute en italique Georgia système, un aplat vert clair `#C3EC98` et une section graphite `#17241B`. Aucune police externe ni dépendance ajoutée. Le fragment de conversation est une illustration explicitement identifiée ; il ne simule ni histoire jouable ni notification réelle. Les paragraphes distinguent l’ambition du produit des fonctions actuellement disponibles.
 
 L’identité est vérifiée côté serveur avec `auth.getUser()`, mutualisé pour la requête entre en-tête et page. Un membre connecté retrouve son espace et ses préférences ; les invitations à créer un compte disparaissent. Un visiteur déconnecté conserve les accès inscription et connexion. Aucun indicateur local ne prétend identifier un compte lorsque sa session n’est plus disponible.
+
+Le favicon reprend les mêmes tracés sur un fond vert clair afin de rester identifiable sur les barres d’onglets claires/sombres. Le contrôle final des bundles client (18 fichiers JavaScript de production) n’y trouve aucune des clés média serveur configurées. La navigation de gestion passe en grille sur mobile pour garder toutes les sections visibles, sans défilement horizontal nécessaire.
