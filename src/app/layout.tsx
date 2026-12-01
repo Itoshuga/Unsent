@@ -3,11 +3,13 @@ import { cookies, headers } from "next/headers";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, defaultLocale } from "@/i18n/locales";
 import { SiteHeader } from "@/ui/site-header";
+import { homeCopy } from "@/domains/home/copy";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Unsent", template: "%s · Unsent" },
   robots: { index: false, follow: false },
+  icons: { icon: "/brand/unseen.svg" },
 };
 
 export default async function RootLayout({
@@ -36,7 +38,7 @@ export default async function RootLayout({
         {children}
         <footer className="page-footer shell">
           <span>Unsent · {t.common.workingTitle}</span>
-          <span>{t.home.eyebrow}</span>
+          <span>{homeCopy(locale).footer}</span>
         </footer>
       </body>
     </html>

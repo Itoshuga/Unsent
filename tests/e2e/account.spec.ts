@@ -90,6 +90,21 @@ test("registers, confirms email, edits a private profile, signs in and recovers 
     await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
       "Lectrice du matin",
     );
+    await page.goto("/fr");
+    await expect(
+      page.getByRole("link", { name: "Retrouver mon espace" }).first(),
+    ).toHaveAttribute("href", "/fr/account");
+    await expect(
+      page.getByRole("link", { name: "Entrer dans l’histoire" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Se connecter", exact: true }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole("link", { name: "Mon espace", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Mon espace", exact: true }).click();
     await page.getByRole("button", { name: "Se déconnecter" }).click();
     await expect(page).toHaveURL(/\/fr\/sign-in$/);
     await page.getByLabel("Adresse e-mail").fill(email);

@@ -47,3 +47,7 @@ Phase 3 : Sharp **0.35.6**, déjà verrouillé transitivement, devient une dépe
 - `caniuse-lite` déclare CC-BY-4.0 pour ses données de compatibilité. Conserver l’attribution de ces données si elles sont redistribuées. Source : [licence officielle](https://github.com/browserslist/caniuse-lite/blob/main/LICENSE).
 
 Aucun média, police ou son tiers ajouté ; le symbole typographique et les styles sont propres au projet, la police est système. Les SDK et outils restent dans leurs licences déclarées, dont `server-only` MIT et les plugins ESLint MIT. Les fichiers `node_modules`, binaires, bases et sorties de build ne sont pas versionnés ni déployés dans cette mission. La préparation des notices exhaustives d’un binaire/appareil distribué reste une condition de diffusion, distincte du push du code source et du lockfile.
+
+### Logo fourni par le propriétaire
+
+`public/brand/unseen.svg` provient du fichier Unseen.svg transmis par le propriétaire le 1 décembre 2026, avec demande explicite d’intégration au projet. Les tracés sont repris dans `BrandMark`. Aucune licence tierce n’est inventée ; l’autorisation d’intégration ne remplace pas la vérification des droits par le propriétaire avant diffusion commerciale.

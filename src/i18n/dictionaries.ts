@@ -20,21 +20,6 @@ const fr = {
     private: "Votre espace personnel",
     signOut: "Se déconnecter",
   },
-  home: {
-    eyebrow: "Fictions interactives",
-    title: "Tout commence\npar un message.",
-    intro:
-      "Les mots qu’on envoie. Ceux qu’on garde. Et toutes les histoires entre les deux.",
-    description:
-      "Unsent prépare un espace pour écrire et vivre des histoires à travers un smartphone fictif. L’aventure se construit. Votre compte peut déjà commencer ici.",
-    create: "Créer mon compte",
-    signIn: "J’ai déjà un compte",
-    note: "L’espace de création et les histoires jouables arriveront au fil du développement.",
-    asideTitle: "L’autre côté de l’écran.",
-    asideText:
-      "Une voix dans la nuit. Un silence un peu trop long. Une réponse qui change la suite.",
-    asideFooter: "Un espace pour les histoires qui vous répondent.",
-  },
   auth: {
     signIn: "Retrouvons le fil.",
     signUp: "Une nouvelle histoire.",
@@ -148,20 +133,6 @@ const en: Dictionary = {
     workingTitle: "Working title",
     private: "Your personal space",
     signOut: "Sign out",
-  },
-  home: {
-    eyebrow: "Interactive fiction",
-    title: "It all starts\nwith a message.",
-    intro: "The words we send. The ones we keep. And every story in between.",
-    description:
-      "Unsent is preparing a place to write and experience stories through a fictional smartphone. The adventure is taking shape. Your account can start here.",
-    create: "Create my account",
-    signIn: "I already have an account",
-    note: "Story creation and playable stories will arrive as development progresses.",
-    asideTitle: "The other side of the screen.",
-    asideText:
-      "A voice in the night. A silence that lingers. A reply that changes what comes next.",
-    asideFooter: "A place for stories that answer back.",
   },
   auth: {
     signIn: "Pick up the thread.",

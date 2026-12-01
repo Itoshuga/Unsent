@@ -1,6 +1,6 @@
 # Direction artistique et design system initial
 
-Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le Studio et le Player ne sont pas encore réalisés. Direction : typographie lisible, matières papier/graphite, accent vert mesuré et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
+Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le Studio et le Player ne sont pas encore réalisés. Direction : typographie lisible, surfaces claires végétales/graphite, accent vert et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
 
 Le Studio privilégie la précision et la densité maîtrisée, le Player la présence et le rythme, la Community la découverte par couvertures et textes. Les composants, conventions d’état et tokens restent communs ; le téléphone n’imite pas une interface de marque existante.
 
@@ -8,12 +8,12 @@ Le Studio privilégie la précision et la densité maîtrisée, le Player la pr�
 
 | Rôle sémantique | Sombre | Clair |
 | --- | --- | --- |
-| `background` | `#101315` | `#F6F3ED` |
-| `surface` | `#191D21` | `#FFFDF8` |
+| `background` | `#101315` | `#F3F5EF` |
+| `surface` | `#191D21` | `#FCFDF9` |
 | `text.primary` | `#F3EFE7` | `#202825` |
 | `text.secondary` | `#B3B8B8` | `#59665E` |
 | `accent` / focus | `#B8E889` | `#386B34` |
-| `on.accent` | `#172014` | `#FFFDF8` |
+| `on.accent` | `#172014` | `#FCFDF9` |
 | `separator.subtle` | `#354038` | `#D6DBD1` |
 | `danger.text` | `#EF9B93` | `#A12F2B` |
 | `warning.text` | `#E9C36F` | `#795400` |
@@ -46,3 +46,11 @@ Tokens CSS et thèmes, bouton, bouton icône, lien, champ/textarea/select, check
 Chargement conserve la structure et annonce l’activité ; un état vide explique l’action utile ; une erreur conserve les saisies, indique le problème et propose une récupération ; un succès important reste consultable au-delà d’un toast temporaire. Aucune fausse couverture, note ou statistique pour remplir un écran vide.
 
 Recette visuelle : thèmes clair/sombre, largeur 320 px jusqu’au grand desktop, zoom texte 200 %, navigation clavier et textes FR/EN longs. Les seuils de disposition sont ceux de [STUDIO.md](STUDIO.md) et [PLAYER.md](PLAYER.md). La validation artistique initiale n’équivaut pas à une identité commerciale définitive.
+
+## Accueil et logo fourni
+
+Le logo fourni par le propriétaire le 1 décembre 2026 est conservé dans `public/brand/unseen.svg`. Le composant `BrandMark` reprend ses deux tracés sans modification ; seul le cadrage retire les marges pour son insertion dans l’interface. Le symbole suit la couleur du texte en clair/sombre et apparaît dans l’en-tête et le visuel d’accueil. Le nom de travail Unsent est conservé ; le nom du fichier fourni ne constitue pas une demande de renommage.
+
+L’accueil adopte de grands titres sans sérif, une chute en italique Georgia système, un aplat vert clair `#C3EC98` et une section graphite `#17241B`. Aucune police externe ni dépendance ajoutée. Le fragment de conversation est une illustration explicitement identifiée ; il ne simule ni histoire jouable ni notification réelle. Les paragraphes distinguent l’ambition du produit des fonctions actuellement disponibles.
+
+L’identité est vérifiée côté serveur avec `auth.getUser()`, mutualisé pour la requête entre en-tête et page. Un membre connecté retrouve son espace et ses préférences ; les invitations à créer un compte disparaissent. Un visiteur déconnecté conserve les accès inscription et connexion. Aucun indicateur local ne prétend identifier un compte lorsque sa session n’est plus disponible.

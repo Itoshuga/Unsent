@@ -7,6 +7,21 @@ test("translates navigation, protects account access and adapts to narrow screen
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Tout commence par un message.",
   );
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: "Entrer dans l’histoire" })
+      .first(),
+  ).toHaveAttribute("href", "/fr/sign-up");
+  await page.getByRole("link", { name: "Découvrir le projet" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Un téléphone. Mille vies possibles." }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { homeCopy } from "@/domains/home/copy";
 import { getDictionary } from "./dictionaries";
 import { isLocale, localeFromPath } from "./locales";
 
@@ -19,8 +20,6 @@ describe("locale boundaries", () => {
       );
     }
     expect(keys(getDictionary("en"))).toEqual(keys(getDictionary("fr")));
-    expect(getDictionary("en").home.title).not.toEqual(
-      getDictionary("fr").home.title,
-    );
+    expect(homeCopy("en").title).not.toEqual(homeCopy("fr").title);
   });
 });
