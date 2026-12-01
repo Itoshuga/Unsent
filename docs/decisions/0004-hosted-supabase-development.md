@@ -35,3 +35,11 @@ Deux comptes synthétiques sans envoi d’e-mail ont démontré : Auth mot de pa
 La CI et les tests courants ne touchent jamais au projet hébergé. `hosted:check` est une commande manuelle explicite, liée à cette référence et au frontend local ; sa clé secrète n’existe qu’en mémoire du processus. Les prochains domaines et une ouverture publique devront conserver leurs validations propres.
 
 Sources officielles consultées : [configuration distante](https://supabase.com/docs/guides/local-development/config-as-code), [callbacks Auth](https://supabase.com/docs/guides/auth/redirect-urls), [SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client), [limites et configuration SMTP](https://supabase.com/docs/guides/auth/auth-smtp). Guide opérationnel : [DEVELOPMENT.md](../DEVELOPMENT.md).
+
+## Correction après signalement de confirmation
+
+Le même jour, le propriétaire signale un message de lien expiré depuis localhost et le même navigateur/profil. Les journaux du projet montrent une confirmation acceptée avant le retour, puis aucun échange PKCE correspondant. Ils ne permettent pas seuls d’établir pourquoi le contexte manque dans son navigateur ; ne pas attribuer automatiquement le problème à un changement de navigateur.
+
+Un cas défectueux est reproduit avec le SDK installé : le proxy appelle `getClaims` avant le callback ; si un ancien cookie de session est invalide, le nettoyage SDK efface également le vérificateur PKCE, rendant impossible l’échange qui devait suivre. Le test échoue avant correction, puis passe lorsque le callback est exclu de ce rafraîchissement préalable. Les autres routes conservent leurs contrôles et la page de compte vérifie toujours l’identité.
+
+Le retour distingue également un échec de connexion automatique d’une confirmation d’e-mail : en absence de vérificateur ou après consommation/expiration du code, une connexion par mot de passe est proposée, sans session accordée ni affirmation de confirmation. La récupération renvoie au formulaire de nouvelle demande. Les cas de session antérieure invalide et de contexte absent disposent chacun d’un parcours E2E utilisant les vrais e-mails locaux standards. Cette correction ne change ni les paramètres distants ni la décision de différer le SMTP.

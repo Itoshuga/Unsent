@@ -6,6 +6,8 @@ Complément du 1 décembre 2026 : le backend de développement est le projet Sup
 
 Les e-mails standards sont acceptés par échange PKCE avec le vérificateur du même navigateur ; seules les destinations internes compte/récupération sont autorisées. Pas d’URL de retour externe ni wildcard générale. La personnalisation des modèles est bloquée par l’offre gratuite avec fournisseur par défaut ; le SMTP personnalisé reste requis avant les inscriptions hors équipe. Confirmation d’adresse maintenue, aucun contournement par désactivation des confirmations. Détails et sources dans [DEVELOPMENT.md](DEVELOPMENT.md).
 
+Sur le callback uniquement, l’échange de code précède tout rafraîchissement d’ancienne session : son nettoyage pourrait supprimer le vérificateur en attente. L’exclusion du proxy ne protège aucune route privée à elle seule ; le callback valide toujours son jeton et le compte vérifie l’utilisateur auprès d’Auth. Si le contexte de confirmation manque, une invitation neutre à se connecter par mot de passe ne constitue ni une preuve de confirmation ni une session. Un code inventé ou une URL `next` ne donne aucun accès. La récupération sans contexte exige une nouvelle demande. Aucun lien, cookie ou jeton du propriétaire n’est affiché dans les diagnostics ni conservé dans Git.
+
 ## Menaces et frontières
 
 Les contenus et fichiers d’un créateur, commandes client et imports sont non fiables. Les menaces prioritaires : accès aux brouillons d’autrui, fuite de sauvegardes, XSS ou script de récit, médias malveillants, exposition de clés privilégiées, modification non autorisée d’une release, abus de publication et interface fictive trompeuse.
