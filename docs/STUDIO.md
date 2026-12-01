@@ -1,60 +1,47 @@
 # Studio : création desktop, tablette et mobile
 
-Statut : proposition d’ergonomie. Les deux modes utilisent des commandes d’édition communes et le même graphe métier ; pas de conversion destructrice entre deux formats.
+Statut : première version opérationnelle livrée en phase 4. [Bilan et limites](PHASE_4_REVIEW.md), [décision d’architecture](decisions/0007-studio-editing-and-scene-persistence.md). La simulation et le téléphone restent à la phase 5.
 
-## Organisation selon l’espace
+## Surface de travail
 
-| Largeur disponible proposée | Organisation |
+| Largeur | Organisation effective |
 | --- | --- |
-| ≥1 200 px | Barre supérieure ; navigation chapitres/scènes rétractable (~220 px), canvas ou séquence flexible, panneau contextuel (~320 px) |
-| ≥1 600 px | Aperçu téléphone additionnel possible si canvas garde une largeur utile ; sinon aperçu/inspecteur dans un même panneau à onglets |
-| 768–1 199 px | Une surface centrale, navigation en tiroir, inspecteur ou aperçu sur demande ; pas trois colonnes écrasées |
-| <768 px | Mode séquence par défaut, barre d’actions compacte, inspecteur en écran/feuille ; canvas accessible comme vue secondaire tactile |
+| ≥1 200 px | Barre supérieure, bibliothèque ou navigation rétractable, surface centrale, inspecteur rétractable |
+| 768–1 199 px | Canvas initial, panneaux en tiroirs avec focus géré |
+| <768 px | Séquence initiale, rédacteur repliable, inspecteur en panneau, canvas tactile disponible |
 
-Ces seuils seront validés sur le contenu et le zoom texte, pas supposés universels. En mode paysage, privilégier la place d’écriture. Le clavier virtuel ne doit pas cacher l’action de confirmation ; respecter les safe areas. Les tiroirs ont un focus géré et un retour clair à la sélection.
+Le mode peut être changé sans conversion des données. Les thèmes clair/sombre et les préférences de réduction des mouvements s’appliquent aux outils. La langue du document suit le changement de langue ; la navigation projet/Studio adapte aussi l’en-tête et le défilement.
 
-```text
-Desktop
-┌──────────────── projet / scène / sauvegarde / tester ─────────────────┐
-│ Navigation │ Séquence ou canvas                  │ Propriétés/Aperçu │
-│ chapitres  │                                    │ selon le contexte │
-│ scènes     │                                    │                   │
-└────────────┴────────────────────────────────────┴───────────────────┘
+## Document et commandes
 
-Mobile
-┌──── scène / sauvegarde / menu ────┐
-│ message → expéditeur             │
-│ message → texte éditable         │
-│ branche → choisir un chemin      │
-│ + insérer                        │
-├── Rédiger ── Graphe ── Aperçu ───┤
-└──────────────────────────────────┘
-```
+`domains/studio/model` ne dépend ni de React, ni de React Flow, ni du réseau. `SceneDocument` associe le graphe narratif à un layout v1 séparé. Les deux vues utilisent `applyStudioCommand`, le même validateur et `SceneHistory`. Les positions ne sont jamais interprétées par le moteur.
 
-## Commandes communes et projection séquentielle
+Commandes : ajouter/insérer/modifier, supprimer, connecter/déconnecter, changer l’entrée, réorganiser un segment linéaire et déplacer les blocs. Copier/coller/dupliquer remappent les IDs internes. Un bloc visé par une autre scène est protégé. Une réorganisation ambiguë conserve le document et produit une erreur explicite.
 
-Commandes métier initiales : créer/renommer/dupliquer/supprimer/réordonner chapitre ou scène ; ajouter, insérer, modifier, déplacer, connecter, déconnecter, dupliquer et supprimer des blocs. Elles valident les références et produisent une mutation cohérente ainsi qu’une opération inverse pour l’historique. Copier une scène remappe ses IDs locaux et liens internes ; les références partagées aux personnages/actifs sont conservées. Les liens sortants demandent une vérification, jamais un remappage deviné.
-
-Une séquence est une projection d’un chemin linéaire jusqu’à une jonction, un choix, une condition ou une transition. Les embranchements apparaissent comme des étapes navigables avec retour et fil du chemin ; ils ne sont pas aplatis dans un ordre arbitraire. Une convergence est indiquée. Les blocs logiques restent éditables avec des formulaires accessibles.
-
-Ajouter un message au milieu remplace `A → B` par `A → nouveau → B` dans la même commande. Réordonner est proposé seulement sur un segment où entrées/sorties peuvent être reconnectées sans ambiguïté ; si une branche externe pointe au milieu, conserver la structure et expliquer l’opération nécessaire. Dupliquer une séquence remappe tous ses IDs ; les liens externes ne sont pas dupliqués à l’aveugle.
-
-Entrée ajoute le message suivant selon le mode de rédaction ; Maj+Entrée insère une ligne dans le texte ; l’expéditeur peut être conservé ou changé au clavier. Une option explicite transforme la suite en choix, avec ports nommés. Le menu d’insertion offre uniquement les types réellement pris en charge.
+L’historique conserve cent actions au maximum dans un budget estimé de documents sérialisés de 16 Mio, avec au moins la dernière action disponible ; il n’est pas durable. Les opérations sur chapitres/scènes et ressources restent disponibles dans le projet.
 
 ## Canvas
 
-React Flow reçoit une projection de la scène ouverte. Sélection, viewport et déplacements temporaires ne sont pas des événements de jeu. Mise à jour du layout au relâchement, pas une écriture distante pour chaque pixel. Les connexions invoquent les règles de ports du registre métier.
+Projection de la seule scène ouverte, React Flow 13.0.3. Les dimensions mesurées, sélections et déplacements temporaires restent dans l’adaptateur. Le relâchement du pointeur et les déplacements clavier produisent la même commande de layout. Le premier cadrage attend la mesure des nœuds.
 
-Première version : pan/zoom/recentrage, sélection simple/multiple, déplacement, connexions, suppression, duplication/copier-coller, raccourcis, annuler/rétablir, mini-carte, recherche et inspecteur. Organisation automatique simple isolée derrière une interface ; n’ajouter Dagre/ELK que si un besoin de disposition complexe le justifie, avec revue de licence. Groupes, annotations et menus contextuels complets font l’objet de l’extension Studio prévue à la roadmap ; ils ne sont pas confondus avec une logique narrative.
+Pan/zoom, recentrage, sélection multiple, ports, mini-carte, recherche et disposition déterministe simple sont disponibles. Glisser un élément de la bibliothèque ouvre son formulaire avant insertion ; aucun bloc invalide de remplissage n’est sauvegardé. Les connexions se font aussi dans l’inspecteur. Les scènes de plus de trois cents blocs activent le rendu des éléments visibles ; cela ne remplace pas les mesures de performance.
 
-Sur tactile : cibles larges, déplacement séparé de l’édition de texte, zoom/pan sans capturer tous les gestes de page. Ajouter une connexion par sélection source/destination constitue l’alternative au glisser. Un menu visible propose copier/dupliquer/supprimer sur mobile. Aucun raccourci global ne capture l’écriture dans un champ.
+## Séquence et rédaction
 
-## Inspecteur, simulation et états
+La séquence parcourt les arêtes depuis l’entrée ou un bloc choisi. Elle s’arrête sur branche, convergence ou cycle et propose la suite explicite. Cinquante blocs sont affichés par page. La recherche et le sélecteur gardent les blocs hors chemin accessibles.
 
-Inspecteur piloté par le type : libellés lisibles, expéditeur et conversation en listes, valeur de variable typée, expression construite par formulaire, média choisi dans la bibliothèque. Montrer les propriétés essentielles puis les options avancées. Les messages d’erreur indiquent la propriété et offrent la navigation au bloc concerné.
+Le rédacteur conserve conversation/expéditeur et permet de choisir l’insertion. Entrée ajoute, Maj+Entrée écrit une ligne ; le mode par ligne crée jusqu’à cinquante messages en une action. Insérer au milieu d’un segment linéaire remplace `A → B` par `A → nouveau → B`. Un terminal n’a pas de sortie : poursuivre nécessite une autre insertion ou un bloc indépendant explicite.
 
-La simulation fixe la révision testée. Elle possède pause, vitesse, redémarrage, bloc courant et onglet variables/trace/erreurs. Tester un bloc ou une scène requiert un contexte initial déclaré ; si insuffisant, demander les valeurs dans l’outil de simulation au lieu d’inventer la progression antérieure.
+Les messages, choix, conditions, variables, attentes, transitions, fins et continuations ont chacun leur contribution UI. Les expressions sont des données typées construites par formulaires. Le registre métier valide configurations, ports et références.
 
-Chargement : squelette de navigation et état de scène sans actions prématurément actives. Vide : créer une première scène/conversation. Erreur locale : conserver la saisie et proposer de réessayer/exporter. Suppression avec références : présenter les impacts ; pas de disparition silencieuse. Autosave : indicateur distinct local/distant et accès au conflit. Fermer un panneau ne supprime pas sa sélection.
+## Autosauvegarde
 
-Clavier et lecteur d’écran : mode séquence de qualité égale pour toutes les opérations essentielles ; annonces d’insertion/connexion, ordre de focus prévisible et retour après dialogue. Le canvas n’est pas l’unique voie pour connecter, modifier ou réordonner.
+`SceneSession` coordonne historique et `SceneSaveQueue`. Après une commande, copie locale et indicateur de sauvegarde sont mis à jour ; l’envoi distant suit après 800 ms sans nouvelle commande. Un seul envoi en vol, contenu/UUID/révision figés jusqu’à acquittement. Les nouvelles modifications restent séparées de l’envoi. L’indicateur attend aussi la fin des écritures/nettoyages de reprise locale avant de présenter la session comme enregistrée.
+
+La révision est commune au brouillon : une modification de projet dans un autre onglet provoque un conflit, sans écrasement. Le conflit suspend les envois et propose export/rechargement explicite. IndexedDB est cloisonné par utilisateur/histoire/scène/session ; la reprise après interruption demande un choix. Les données expirées sont purgées à la prochaine ouverture après sept jours ; la déconnexion efface les copies du propriétaire.
+
+Les saisies non appliquées restent dans les formulaires jusqu’à confirmation et sont signalées. Elles bénéficient d’un avertissement de sortie et de l’export, sans prétendre être déjà enregistrées en ligne. Si IndexedDB échoue, l’interface le dit ; conserver l’onglet jusqu’à l’acquittement ou l’export.
+
+## Périmètres suivants
+
+Phase 5 : vrai Player et aperçu/simulation sur le moteur existant, sessions isolées des parties. Phase 6 : publication et progression/synchronisation. Phase 9 : groupes, annotations, menus contextuels avancés, disposition complexe et recette sur le parc matériel complet. Ces éléments ne sont pas des boutons inactifs dans la première interface.

@@ -1,6 +1,6 @@
 # Direction artistique et design system initial
 
-Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le Studio et le Player ne sont pas encore réalisés. Direction : typographie lisible, surfaces claires végétales/graphite, accent vert et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
+Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le premier Studio est réalisé en phase 4 ; le Player reste à développer. Direction : typographie lisible, surfaces claires végétales/graphite, accent vert et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
 
 Le Studio privilégie la précision et la densité maîtrisée, le Player la présence et le rythme, la Community la découverte par couvertures et textes. Les composants, conventions d’état et tokens restent communs ; le téléphone n’imite pas une interface de marque existante.
 
@@ -56,3 +56,7 @@ L’accueil adopte de grands titres sans sérif, une chute en italique Georgia s
 L’identité est vérifiée côté serveur avec `auth.getUser()`, mutualisé pour la requête entre en-tête et page. Un membre connecté retrouve son espace et ses préférences ; les invitations à créer un compte disparaissent. Un visiteur déconnecté conserve les accès inscription et connexion. Aucun indicateur local ne prétend identifier un compte lorsque sa session n’est plus disponible.
 
 Le favicon reprend les mêmes tracés sur un fond vert clair afin de rester identifiable sur les barres d’onglets claires/sombres. Le contrôle final des bundles client (18 fichiers JavaScript de production) n’y trouve aucune des clés média serveur configurées. La navigation de gestion passe en grille sur mobile pour garder toutes les sections visibles, sans défilement horizontal nécessaire.
+
+## Outils du Studio
+
+Les surfaces végétales et graphite ont des tokens dédiés dans `studio.css`, déclinés en clair/sombre. Les accents distinguent communication, logique, variables, rythme et fins. Bibliothèque, nœuds et cartes séquentielles partagent icônes et couleurs. Les petits écrans utilisent panneaux avec focus, séquence et rédacteur repliable ; les opérations de connexion disposent de formulaires équivalents au glisser. Les dimensions React Flow et sa couche CSS restent propres à l’adaptateur. Aucun média tiers supplémentaire.

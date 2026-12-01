@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : roadmap de référence. Phases 0 à 2 validées par les demandes de poursuite ; phase 3 livrée pour validation, phase 4 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
+Statut : roadmap de référence. Phases 0 à 3 validées par les demandes de poursuite ; phase 4 livrée pour validation, phase 5 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
@@ -9,7 +9,7 @@ Estimation de planification pour une personne expérimentée à temps plein, ave
 | Phase | Effort technique indicatif | Résultat et condition de sortie |
 | --- | --- | --- |
 | 0 — Préproduction | Dossier livré pour validation | 17 livrables couverts, décisions et risques visibles ; accord explicite avant phase 1 |
-| 1 — Fondations | 2–3 personnes-semaines | Application/outils, domaines, tokens, i18n initiale, tests, Auth et base locale, ports de persistance ; checks verts et droits de base testés |
+| 1 — Fondations | 2–3 personnes-semaines | Application/outils, domaines, tokens, i18n initiale, tests, Auth et base, ports de persistance ; checks verts et droits de base testés |
 | 2 — Moteur | 3–5 | Format, registre, événements, variables/conditions/choix, transitions, attentes, restauration pure ; trace déterministe et erreurs vérifiées sans UI |
 | 3 — Histoires | 3–4 | CRUD réel histoires/chapitres/scènes/personnages/conversations/variables, bibliothèque média et brouillon cohérent |
 | 4 — Studio | 5–8 | Canvas par scène et mode séquence communs, commandes/historique, inspecteur, validation, autosave ; rédaction de cinquante messages fluide |
@@ -27,7 +27,7 @@ Phases 1 à 6 : **21–32 personnes-semaines**, soit environ **26–40 avec une 
 Le périmètre suivant de phase 3 est livré ; voir le [bilan](PHASE_3_REVIEW.md). La prochaine phase requiert une nouvelle validation :
 
 1. Définir les opérations métier et adaptateurs réels du brouillon à partir du format exécuté : créer, lire, renommer, modifier, dupliquer, supprimer et réorganiser avec références cohérentes. Ajouter les champs enrichis seulement avec leur usage et leur versionnement.
-2. Ajouter migrations locales, droits propriétaire et tests d’accès croisé pour histoires/chapitres/scènes/personnages/conversations/variables. Aucun droit de publication implicite, aucune base distante créée par défaut.
+2. Ajouter migrations versionnées, droits propriétaire et tests d’accès croisé pour histoires/chapitres/scènes/personnages/conversations/variables. Aucun droit de publication implicite, aucune base distante créée par défaut.
 3. Implémenter les services de brouillon avec contrôle de révision et erreurs explicites ; ne pas modifier silencieusement un état plus récent d’un autre onglet.
 4. Construire les écrans de gestion nécessaires, adaptés mobile et clavier, avec états vides/chargement/erreur et données réellement persistées. Canvas, inspecteur nodal et Player attendent leurs phases.
 5. Introduire la bibliothèque de ressources privée : formats/tailles/quotas et références, réutilisation d’un actif, refus de suppression dangereuse. Revoir la chaîne d’optimisation et ses dépendances/licences avant installation.
@@ -44,7 +44,7 @@ Jalon réalisé : exécution déterministe, huit blocs, variables/conditions/cho
 
 **Phase 3** dépend du format : transactions de brouillon et permissions, opérations sur chapitres/scènes, références partagées et médias privés/variantes. Livrer des écrans d’administration de contenu strictement nécessaires ; ne pas créer un faux Studio avec données codées en dur.
 
-**Phase 4** dépend des commandes métier et dépôts : introduire React Flow, adaptateur de projection et historique commun ; séquence mobile et alternative clavier dès le début. Les commandes et premiers panneaux de simulation existent ; le téléphone intégré complet attend le Player de phase 5. Les fonctions avancées différées sont documentées, pas présentées comme déjà terminées.
+**Phase 4** dépend des commandes métier et dépôts : introduire React Flow, adaptateur de projection et historique commun ; séquence mobile et alternative clavier dès le début. Les commandes et vérifications structurelles sont livrées ; le téléphone, son aperçu et la simulation attendent la phase 5. Les fonctions avancées différées sont documentées, pas présentées comme déjà terminées.
 
 **Phase 5** dépend du runtime et des médias : applications fictives réellement navigables, notifications et projection, animation/audio accessibles ; réutiliser cette composition dans le Studio. La progression locale est requise pour la recette ; ne pas attendre la phase 6 pour réfléchir aux transactions.
 
@@ -61,3 +61,7 @@ Jalon réalisé : exécution déterministe, huit blocs, variables/conditions/cho
 ## Discipline de livraison
 
 À partir de la phase 1, l’utilisateur demande explicitement des commits et pushes réguliers directement sur `main`, branche par défaut du dépôt. Conventional Commits en anglais par changement cohérent, sous l’identité configurée ; aucun force push ni réécriture. La mise à jour de `PROGRESS.md`, les limitations et les écarts aux critères font partie de chaque clôture. Les dépendances supplémentaires exigent motif, compatibilité et licence ; une nouvelle décision remplace un ADR sans effacer sa motivation historique.
+
+## Phase 4 livrée
+
+Canvas par scène, bibliothèque des huit blocs, inspecteur, connexions, séquence mobile, rédaction par lots, historique partagé et autosauvegarde/reprise sont opérationnels. [Bilan](PHASE_4_REVIEW.md). Le point d’arrêt est avant le Player et sa simulation. Les budgets de performance sur appareils réels et les extensions avancées restent des jalons distincts, sans être annoncés atteints par les tests de structure.

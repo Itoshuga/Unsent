@@ -54,7 +54,7 @@ Ne pas augmenter les quotas Auth pour faire passer les tests. Le runner utilise 
 
 ## Migrations et configuration
 
-Les trois migrations profils/brouillons/images sont appliquées. Vérifier avant une évolution :
+Les quatre migrations profils/brouillons/images/Studio sont appliquées. Vérifier avant une évolution :
 
 ```sh
 npm run db:remote:plan
@@ -68,3 +68,11 @@ Après revue et dans le périmètre autorisé : `npx supabase db push --remote=i
 Quality exécute les contrôles offline sur main et PR. Le job hébergé ne reçoit les clés que sur main, jamais pour du code de PR. Configurés dans GitHub : variable `SUPABASE_TEST_PUBLISHABLE_KEY`, secret Actions chiffré `SUPABASE_TEST_SECRET_KEY`. Aucun accès Docker ni PAT Supabase de gestion. Les migrations restent une action CLI explicite.
 
 La concurrence n’annule pas une exécution active afin de laisser finir son nettoyage. Un timeout/arrêt brutal peut laisser ses seules fixtures, à reprendre manuellement. Les traces d’échec peuvent contenir des sessions synthétiques révoquées ; conservation trois jours, aucun identifiant réel utilisé.
+
+## Studio
+
+Depuis un projet, ouvrir le Studio de sa scène. L’inspecteur applique une configuration validée ; le rédacteur ajoute un message ou un lot par ligne. La sauvegarde en ligne suit automatiquement les commandes appliquées. Les saisies non appliquées sont signalées et peuvent être incluses dans l’export de scène.
+
+Les gardes, tests de commandes/file d’envoi et typage restent offline dans `npm run check`. Les assertions de persistance du Studio font partie de `npm run db:test`. Le parcours `tests/e2e/stories.spec.ts` couvre aussi les deux vues, reprise, conflit/export et navigation projet/Studio : `npm run test:e2e -- -- tests/e2e/stories.spec.ts --project=chromium`.
+
+Un build de recette isolé peut utiliser un port temporaire différent du serveur utilisateur. Ne pas ajouter ce port aux origines permanentes ni aux retours e-mail du projet ; les tests ne nécessitent aucun envoi SMTP. Garder les secrets de cette copie hors Git et les effacer après la recette.

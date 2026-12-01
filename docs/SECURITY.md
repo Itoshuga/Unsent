@@ -76,3 +76,11 @@ L’audit hébergé signale uniquement la protection contre les mots de passe di
 L’[ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md) remplace la stratégie de tests locale. Les origines frontend sont exactes et partagées entre proxy, Next, cookies, callbacks et imports. Aucun wildcard public ni CSRF désactivé. Le formulaire Auth valide un protocole JSON borné et n’accepte que des destinations internes, y compris en cas de réponse transport malformée.
 
 Les fixtures hébergées sont enregistrées avant création avec UUID et marqueur propres à l’exécution. Cleanup vérifie leur identité avant révocation/suppression ; aucun compte existant n’est énuméré ou utilisé. Une panne de nettoyage échoue explicitement. Le risque d’arrêt brutal du runner et la reprise de ses fixtures sont documentés, sans nettoyage global des données utilisateur. Les secrets ne figurent ni dans les arguments shell, ni dans les logs, ni dans Git ; le serveur et GitHub Actions les utilisent uniquement dans les opérations déjà autorisées.
+
+## Contrôles de phase 4
+
+Les treize tables publiques ont RLS activée sur le projet hébergé. Les fonctions Studio vérifient l’acteur actif, le propriétaire, la révision et les références ; les écritures directes dans les layouts sont révoquées. L’endpoint JSON borne le corps à 5 Mio et vérifie origine et identité. Le Studio utilise le JWT utilisateur ; aucune clé privilégiée ne sert à éditer une scène.
+
+La reprise IndexedDB est cloisonnée par propriétaire/histoire/scène/session et limitée à sept jours, purgés à la prochaine ouverture. La déconnexion retire les copies du propriétaire et ferme les sessions d’édition des autres onglets de même origine. Une reprise ou un conflit demande un choix explicite. Les exports de travail contiennent les textes privés et restent à l’initiative de l’auteur.
+
+L’audit hébergé après migration ne signale aucune nouvelle issue de schéma/RLS. L’avertissement Auth préexistant sur les mots de passe divulgués reste documenté ; aucun forfait, quota ou SMTP n’est modifié. Le contrôle final des bundles client ne trouve aucune des clés serveur configurées. La recette utilise exclusivement des identités synthétiques identifiées et révoquées/nettoyées ; aucun compte réel n’est utilisé.

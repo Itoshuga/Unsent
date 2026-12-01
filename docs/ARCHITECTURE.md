@@ -1,6 +1,6 @@
 # Architecture générale
 
-Statut : architecture de préproduction retenue. Les fondations web de phase 1 et le cœur narratif de phase 2 sont implémentés. La structure ci-dessous reste une cible progressive pour les domaines futurs ; elle ne décrit pas des dossiers vides à créer. Le bilan et les limites actuelles sont dans [PROGRESS.md](PROGRESS.md).
+Statut : architecture de préproduction retenue. Les fondations, le cœur narratif, la gestion des histoires et le premier Studio sont implémentés. La structure ci-dessous reste une cible progressive pour les domaines futurs ; elle ne décrit pas des dossiers vides à créer. Le bilan et les limites actuelles sont dans [PROGRESS.md](PROGRESS.md).
 
 ## Frontières et dépendances
 
@@ -97,7 +97,7 @@ Les médias de jeu sont du contenu hébergé avec permissions, pas des fichiers 
 
 Catalogue public et métadonnées rendus côté serveur ; outils interactifs et session de jeu côté client, chargés à la demande. Les services côté serveur vérifient identité, appartenance et validation sur chaque mutation. Les transactions multi-tables passent par des fonctions PostgreSQL limitées, sans clés privilégiées dans le navigateur.
 
-L’état distant n’est pas recopié dans un store global. Les composants lisent des projections ; le moteur et les commandes demeurent les seules voies de modification métier. Un store Zustand est créé par session de Studio, jamais partagé entre requêtes SSR. Aucun appel réseau pendant un exécuteur de bloc.
+L’état distant n’est pas recopié dans un store global. Les composants lisent des projections ; le moteur et les commandes demeurent les seules voies de modification métier. Le Studio utilise un contrôleur par session d’édition, observé via useSyncExternalStore, et un historique borné ; aucun second store global n’est nécessaire. Zustand reste une transitive de React Flow. Aucun appel réseau pendant un exécuteur de bloc.
 
 Pas de worker obligatoire au départ : traiter un budget de blocs par tranche, mesurer, puis extraire le calcul dans un Web Worker seulement si nécessaire sans changer les contrats. Pas de service permanent pour faire avancer une histoire : le navigateur rattrape les échéances persistées à la reprise.
 
@@ -106,3 +106,7 @@ Pas de worker obligatoire au départ : traiter un budget de blocs par tranche, m
 Interface FR/EN avec clés centralisées, formats `Intl`, messages d’erreur traduisibles et longueurs variables. Les textes narratifs portent la langue du contenu ; ne jamais les traduire automatiquement comme des libellés UI. Identifiants de textes stables et packs de traduction futurs sont possibles sans changer les IDs des blocs.
 
 En phase 2, ESLint et une compilation ES2022 sans types DOM/Node protègent le cœur ; le registre et les exécuteurs sont testés sous Node. Le point d’entrée public est `src/core/index.ts`. Le chargement actuel prend un document complet validé, puis compile les scènes à la demande ; le transport par manifeste et scène, les transactions de progression et les projections paginées restent à intégrer en phase 6. Une extraction ultérieure du moteur en package ou du traitement de médias en worker reste possible, sans création préventive de package ni dépendance supplémentaire.
+
+## Édition livrée en phase 4
+
+Le domaine `studio/model` conserve documents, commandes, index de références, historique et file d’envoi indépendants de l’interface. `studio/application` coordonne leur usage et expose les ports de scène ; les adaptateurs Supabase/IndexedDB restent en infrastructure. Le canvas et la séquence ne possèdent aucune exécution narrative concurrente. Le chargement initial est limité à la scène utile plus les définitions et IDs partagés. Voir [ADR 0007](decisions/0007-studio-editing-and-scene-persistence.md).

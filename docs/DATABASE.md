@@ -1,6 +1,6 @@
 # Modèle de données préliminaire
 
-Statut : modèle conceptuel de référence. Seule la table applicative `profiles` et ses fonctions/triggers sont implémentés, avec RLS. Le 1 décembre 2026, à la demande du propriétaire, la migration `20261201000100_identity_foundation.sql` a été appliquée au projet Supabase existant `iwuzsagrzmyxnpcsapzt`, initialement sans table applicative ni migration. Auth et profils utilisent désormais ce backend hébergé ; les tests CI conservent une base locale isolée. Aucun nouveau projet ni table métier future n’a été créé. IndexedDB fournit les préférences locales, pas encore la progression ou la synchronisation. Voir [décision hébergement](decisions/0004-hosted-supabase-development.md).
+Statut : modèle conceptuel et implémentation progressive. Les profils, brouillons normalisés, ressources privées et layouts du Studio sont implémentés avec RLS sur le seul projet Supabase hébergé `iwuzsagrzmyxnpcsapzt`. La CI utilise aussi ce projet avec des fixtures isolées ; aucune base locale ni Docker. Les tables de publication, progression et communauté ci-dessous restent une cible future. IndexedDB fournit les préférences et la reprise de travail du Studio, pas encore les parties. Voir [ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md) et [ADR 0007](decisions/0007-studio-editing-and-scene-persistence.md).
 
 ## Agrégats et relations
 
@@ -74,7 +74,7 @@ L’état de contrôle est petit. Les milliers de messages en partie sont des é
 
 ## Transactions et accès
 
-- Sauvegarde d’auteur : verrouiller la révision du brouillon, comparer la révision attendue, valider l’ensemble de la commande, modifier les scènes/définitions concernées et enregistrer le reçu dans une transaction. Les mouvements purement graphiques utilisent la révision du layout et ne changent pas le graphe métier.
+- Sauvegarde d’auteur : verrouiller la révision du brouillon, comparer la révision attendue, valider l’ensemble de la commande, modifier les scènes/définitions concernées et enregistrer le reçu dans une transaction. Les mouvements purement graphiques partagent la révision globale du brouillon, mais ne réécrivent pas le graphe métier.
 - Publication : les blobs/variantes sont prêts avant la transaction qui insère les scènes et références immuables puis rend la release disponible. La transaction revérifie l’appartenance, l’état des actifs et la révision capturée.
 - Progression : verrouiller la ligne `runs`, vérifier reçu et séquence attendue, ajouter événements et reçu, avancer `head_sequence` atomiquement. Aucun appel client direct ne peut mettre à jour le head isolément.
 - Snapshot distant : accepter seulement un checkpoint à une séquence déjà présente, avec version et hash valides ; ne jamais supprimer le journal sur simple demande client non vérifiée.
@@ -87,7 +87,7 @@ Index initiaux : toutes les FKs consultées ; membres `(user_id,story_id)` ; cat
 
 Les suppressions de brouillons peuvent cascader vers leurs scènes/layouts, jamais vers les parties ou releases. Les variantes référencées sont en `RESTRICT` ; demande de suppression = marquage puis revue des références et des obligations de retrait. Compte supprimé : traiter Auth, préférences, progression, contenu d’auteur et attributions par une procédure documentée ; ne pas effacer en cascade tout contenu joué par d’autres sans politique validée. Les sauvegardes d’exploitation suivent une rétention bornée à définir avant mise en production.
 
-Migrations SQL numérotées en Git, testées sur base locale et jeu synthétique isolé. Utiliser ajout → migration des données → bascule → retrait pour les changements cassants ; pas de rollback destructeur supposé sûr. Toute intervention destructive distante nécessite l’autorisation explicite prévue par `AGENTS.md`.
+Migrations SQL numérotées en Git, testées sur le backend hébergé avec un jeu synthétique isolé. Utiliser ajout → migration des données → bascule → retrait pour les changements cassants ; pas de rollback destructeur supposé sûr. Toute intervention destructive distante nécessite l’autorisation explicite prévue par `AGENTS.md`.
 
 ## Schéma effectivement livré en phase 3
 
@@ -98,3 +98,11 @@ Les fonctions `save_story_draft` et `duplicate_story` utilisent un verrou transa
 `media_objects` porte le hash propriétaire/fichier, ses dimensions/tailles, deux chemins générés et son état ; `story_assets` porte les métadonnées propres au récit et sa liaison. Les fonctions de réservation/finalisation et nettoyage sont exécutables uniquement par service_role. Les fonctions d’édition de métadonnées et de préparation de suppression utilisent le JWT utilisateur. Les références couverture/avatar sont vérifiées en différé ; les références narratives empêchent également le retrait d’une image. La duplication d’histoire copie les liaisons prêtes dans la même transaction, sans copier les octets.
 
 Bucket `story-images` privé, autorisant uniquement les WebP traités. Politiques restrictives contre lecture anonyme et écritures directes, même si d’autres buckets obtiennent plus tard une politique permissive large. Aucun changement de brouillon n’affecte une release ou une sauvegarde publiée : ces tables n’existent pas encore. Le [bilan de phase 3](PHASE_3_REVIEW.md) décrit les limites d’exploitation et les preuves de recette.
+
+## Schéma effectivement livré en phase 4
+
+`draft_scene_layouts(story_id,scene_id,layout)` possède RLS propriétaire et FK composite vers la scène avec cascade. Les lectures authenticated sont permises, les écritures directes sont révoquées. `load_studio_scene` ne retourne que le graphe ouvert, les ressources communes et un manifeste de titres/IDs pour les autres scènes ; un seul snapshot MVCC.
+
+`save_studio_scene` valide propriétaire actif, révision, graphes/liens, placements et adresses interscènes. Graphe et layout sont atomiques avec l’avancement de révision et un reçu contenant l’empreinte d’intention. Un graphe null indique une écriture de placement seule ; le rejeu retourne le reçu sans modifier le layout actuel. Les suppressions de cibles interscènes sont refusées. La duplication d’histoire copie ses layouts lors de la seule première exécution.
+
+Les configurations détaillées passent par le registre et les schémas côté application ; PostgreSQL ajoute bornes, intégrité des endpoints/adresses et droits. Les fonctions publiques sont invoker ; les écritures atomiques passent par le schéma privé avec acteur vérifié et `search_path` vide. Limites : graphe 2 Mio, layout 2 Mio, requête 5 Mio. La migration `20261201150013_studio_scene_editing.sql` est appliquée en ligne ; aucune table de Player/publication n’est créée.

@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 3 — gestion privée des histoires livrée pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; Studio, Player et publication ne sont pas encore développés.
+**État : phase 4 — Studio de création livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; Player et publication restent à développer.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -22,6 +22,8 @@ Le [bilan de phase 2](docs/PHASE_2_REVIEW.md) présente les preuves et limites d
 
 À la demande explicite du propriétaire, les commits sont effectués et poussés progressivement sur `main`, branche par défaut du dépôt. Conventional Commits avec messages en anglais, sous l’identité Git configurée. Aucun force push. La documentation technique est rédigée en français ; les identifiants techniques sont en anglais.
 
-Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuves et les limites. Après connexion, ouvrir **Mes histoires** pour créer ou retrouver ses brouillons. Le formulaire de création prépare un chapitre/scène vide ; la rédaction des blocs arrivera avec le Studio. Aucune inscription supplémentaire n’est proposée aux membres déjà connectés.
+Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuves et les limites. Après connexion, ouvrir **Mes histoires** pour créer ou retrouver ses brouillons. Le formulaire de création prépare un chapitre/scène vide ; **Ouvrir le Studio** permet maintenant de rédiger les blocs de chaque scène. Aucune inscription supplémentaire n’est proposée aux membres déjà connectés.
 
 Le backend est désormais exclusivement hébergé ; `npm run test:hosted` exécute ses contrôles sans Docker. Connexion et retours d’e-mail conservent l’origine utilisée : `http://localhost:3000` ou `http://127.0.0.1:3000`. Les autres origines se configurent explicitement. Détails et limite SMTP : [ADR 0006](docs/decisions/0006-hosted-only-backend-and-request-origins.md).
+
+Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : huit blocs éditables, connexions, historique commun, rédaction rapide, autosauvegarde hébergée et reprise locale explicite. Les conditions se construisent par formulaires ; aucun code n’est demandé à l’auteur. La phase 5/Player attend une nouvelle validation.

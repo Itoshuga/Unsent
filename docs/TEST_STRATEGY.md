@@ -1,6 +1,6 @@
 # Stratégie de tests, accessibilité et budgets
 
-Statut : stratégie de référence issue de la préproduction. Tests web/intégrations implémentés en phase 1 ; tests du moteur pur en phase 2. Les preuves effectives figurent dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md), [PHASE_2_REVIEW.md](PHASE_2_REVIEW.md) et [PROGRESS.md](PROGRESS.md). Les scénarios des phases futures ci-dessous ne sont pas déclarés exécutés.
+Statut : stratégie de référence issue de la préproduction. Tests web/intégrations implémentés en phase 1, moteur pur en phase 2, gestion des histoires et Studio aux phases 3/4. Les preuves effectives figurent dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md), [PHASE_2_REVIEW.md](PHASE_2_REVIEW.md) et [PROGRESS.md](PROGRESS.md). Les scénarios des phases futures ci-dessous ne sont pas déclarés exécutés.
 
 ## Pyramide fondée sur les risques
 
@@ -91,3 +91,11 @@ Pour chaque fonctionnalité : critères observables satisfaits, chemins d’erre
 Depuis la demande du 1 décembre 2026, aucune stack Supabase locale/Docker ne participe aux contrôles. `test:hosted` impose le projet désigné et des fixtures à UUID/marqueur propres à son exécution. Les contrôles offline vérifient le refus des mauvaises cibles et le nettoyage partiel sans toucher aux autres comptes. Les intégrations utilisent la vraie API hébergée et Storage ; aucune migration ou réinitialisation automatique en CI.
 
 Les E2E gardent les fondations et le parcours d’auteur. Auth utilise des jetons réels à usage unique générés par admin.generateLink pour confirmer/récupérer ses propres comptes sans envoi d’e-mail, puis teste connexion/profil/déconnexion sur les deux origines loopback. La délivrabilité et le parcours PKCE depuis l’e-mail restent explicitement à vérifier après configuration SMTP ; les régressions PKCE du callback restent unitaires. Les nombres historiques de cas Mailpit dans les anciens bilans ne constituent pas une recette SMTP hébergée. Voir [ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md).
+
+## Recette livrée en phase 4
+
+Les commandes communes, le copier/coller, les références, le parcours et la disposition de mille blocs, l’historique, les lots de messages et la file d’envoi sont exercés sans navigateur. Les huit formulaires de blocs utilisent Testing Library et les véritables commandes métier. Un test retarde les écritures locales après annulation vers la version sauvegardée : la session ne doit pas être présentée comme stabilisée avant le nettoyage de son ancienne reprise.
+
+La suite API des brouillons vérifie aussi le contrat Studio sur le projet hébergé : droits croisés, DML interdit, chargement de la seule scène, CAS contre les métadonnées, rollback, protection des destinations entrantes, layout seul et rejeu idempotent. Aucun accès privilégié n’est utilisé pour l’écriture d’auteur testée.
+
+Le parcours auteur couvre les deux vues, propriétés, annuler/rétablir, rechargement, envoi interrompu, reprise explicite, conflit/export et navigation aller-retour projet/Studio. Les appareils mobiles utilisent des touchers natifs, avec les mêmes assertions que desktop. Un viewport réduit contrôlé vérifie que l’action d’envoi reste accessible lors de l’ouverture du clavier ; cette injection ne certifie pas les claviers des appareils physiques. La CI Linux vérifie Chromium, Firefox, WebKit et WebKit mobile. Les résultats, captures et limites figurent dans [PHASE_4_REVIEW.md](PHASE_4_REVIEW.md) et [PROGRESS.md](PROGRESS.md).
