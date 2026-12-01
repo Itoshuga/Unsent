@@ -24,7 +24,7 @@ L’ancien `.env` ne contient plus de backend local. Le script hosted:env conser
 
 ## Adresses du navigateur
 
-Ouvrir au choix localhost:3000 ou127.0.0.1:3000. Les liens de retour restent sur l’hôte qui a initié le parcours ; aucun changement d’hôte imposé vers APP_URL. Les sessions restent indépendantes entre les deux noms. Le navigateur doit ouvrir un lien PKCE standard depuis le même hôte, navigateur et profil que la demande.
+Ouvrir au choix `localhost:3000` ou `127.0.0.1:3000`. Les liens de retour restent sur l’hôte qui a initié le parcours ; aucun changement d’hôte imposé vers APP_URL. Les sessions restent indépendantes entre les deux noms. Le navigateur doit ouvrir un lien PKCE standard depuis le même hôte, navigateur et profil que la demande.
 
 Un futur domaine se déclare comme origine HTTPS exacte dans APP_URL/APP_ALLOWED_ORIGINS. Ajouter ses callbacks FR/EN exacts dans la liste Supabase, revoir `supabase config diff`, appliquer le changement autorisé puis redémarrer Next. Ne pas utiliser de joker global. Pour l’instant, seuls les deux hôtes loopback ont été demandés et autorisés sur le projet.
 
@@ -42,7 +42,7 @@ npm run test:hosted
 
 Avec un serveur de développement existant, utiliser sa même configuration hébergée. Pour une copie de recette sur un autre port : `npm run test:hosted -- --base-url http://localhost:3001`. La copie doit être construite/lancée avec APP_URL/APP_ALLOWED_ORIGINS correspondant à ce port. Une URL frontend loopback n’implique jamais un backend Supabase local.
 
-Pour limiter un contrôle : `npm run test:e2e -- -- --project=chromium` ou `npm run hosted:check -- -- --project=chromium`. Le script transmis doit rester dans un environnement de confiance : ces tests reçoivent une clé administrateur côté Node, jamais côté navigateur.
+Pour limiter un contrôle : `npm run test:e2e -- -- tests/e2e/account.spec.ts --project=chromium`. Le script transmis doit rester dans un environnement de confiance : ces tests reçoivent une clé administrateur côté Node, jamais côté navigateur.
 
 Les tests créent et nettoient uniquement leurs propres UUID synthétiques. Le nettoyage révoque les sessions connues et contrôle email/marqueur avant suppression. Une panne de nettoyage échoue explicitement ; conserver les UUID/run signalés pour investigation, sans supprimer les comptes d’un autre run ni des utilisateurs. Aucune commande db reset n’existe dans les scripts du dépôt.
 

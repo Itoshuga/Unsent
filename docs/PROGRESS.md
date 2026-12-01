@@ -14,7 +14,7 @@ Le propriétaire demande désormais **Supabase hébergé exclusivement**, y comp
 
 Les deux seules URL frontend demandées sont localhost:3000 et127.0.0.1:3000. Origines centralisées, retours d’e-mail/callbacks conservant le véritable Host, cookies suivant le protocole réel et imports d’images compatibles avec les deux. L’endpoint Auth JSON borné remplace le transport React du formulaire et gère une réponse HTML/interrompue avec message récupérable et conservation de l’adresse. La cause historique exacte du Runtime Error n’a pas été reproduite sur formulaire frais ; les défauts d’origines fixes sont corrigés et vérifiés. Voir [ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md).
 
-La nouvelle recette hébergée est en cours ; les preuves de livraison ci-dessous restent historiques et seront complétées avec son résultat. Les secrets CI sont configurés comme secret Actions chiffré et variable publique ; accès réservé à main. Aucun changement de forfait, limite Auth ou SMTP. Le Studio reste non commencé.
+La nouvelle recette compte 109 tests unitaires et 3 gardes offline verts, un build de production réussi, 3 suites API/Storage réussies sur le projet hébergé et les parcours Chromium réels réussis. Connexion/récupération/profil sont vérifiés sur les deux hôtes ; le parcours complet d’auteur avec image passe également depuis127. Les quatre URL de retour FR/EN sont conservées par Supabase avec leurs paramètres. Après ces contrôles, aucun compte de fixture ne reste. La [CI exclusivement hébergée](https://github.com/Itoshuga/Unsent/actions/runs/46669806348) est **verte** : 109 tests unitaires, 3 gardes offline, 3 suites API/Storage et **28 E2E** Chromium/Firefox/WebKit/mobile. Le contrôle SQL après CI confirme **zéro compte de fixture restant**. Les clés serveur sont absentes des 18 bundles JavaScript client contrôlés. Les commits 29c454d (Auth/origines) et 2e4cf24 (tests/CI hébergés) sont poussés sur main, toujours branche par défaut. Les preuves de livraison ci-dessous restent historiques. Les secrets CI sont configurés comme secret Actions chiffré et variable publique ; accès réservé à main. Aucun changement de forfait, limite Auth ou SMTP. Le Studio reste non commencé.
 
 ## Fonctions disponibles
 
@@ -35,7 +35,9 @@ Le client utilisateur/RLS reste utilisé pour les brouillons. Le traitement/nett
 
 Le propriétaire a choisi de configurer le SMTP plus tard. Le fournisseur d’e-mails standard reste limité à l’équipe jusque-là. **Aucune tentative sur son compte hébergé pendant la limitation** : les parcours d’authentification de cette phase utilisent exclusivement des comptes synthétiques locaux, nettoyés après vérification. La correction PKCE précédente reste documentée dans l’[ADR 0004](decisions/0004-hosted-supabase-development.md).
 
-## Vérifications
+## Vérifications historiques de la livraison phase 3
+
+Ces preuves précèdent ADR 0006 ; les commandes actives et la recette hébergée sont décrites plus haut.
 
 - **84 tests unitaires** passent : fondations/moteur conservés, commandes de brouillon, remappages/protections, reprise avant comparaison de révision, 21 tests réels Sharp et 3 tests de panne du service d’images.
 - **3 suites d’intégration** passent sur une base Supabase locale neuve : profils, transactions de brouillons et cycle de vie des images. Isolation A/B, refus des écritures directes, CAS concurrent, rollback, reçus, fichiers incomplets, Storage privé, déduplication/copie et suppression sont vérifiés.

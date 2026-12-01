@@ -29,3 +29,9 @@ La CI exécute format/lint/typage/unitaires/build sur les PR sans secret. Les in
 ## Limite des e-mails
 
 Le propriétaire a reporté le SMTP. Les tests de confirmation et récupération utilisent de véritables jetons à usage unique générés par l’API administrateur pour leurs propres comptes, sans envoi d’e-mail. Ils vérifient le backend hébergé et ses sessions, pas la délivrabilité SMTP ni le parcours complet d’inscription par formulaire/e-mail PKCE. Les régressions PKCE du callback restent vérifiées unitairement. Aucune confirmation d’adresse, protection ou limite Auth n’est désactivée pour contourner cette limite.
+
+## Validation de livraison
+
+Les trois suites API/Storage réelles passent sur le projet désigné. Chromium vérifie connexion, confirmation/récupération par jetons réels, profil et déconnexion sur les deux origines ; le parcours complet d’auteur et d’import d’image passe également depuis127. Supabase conserve bien les quatre URL de retour FR/EN avec leurs paramètres. Aucune migration supplémentaire ni modification de configuration distante n’était nécessaire.
+
+La [CI du code livré](https://github.com/Itoshuga/Unsent/actions/runs/46669806348) est verte : 109 tests unitaires, 3 contrôles offline de garde/nettoyage, 3 suites d’intégration hébergées et 28 E2E sur quatre profils navigateur. Compte de fixture restant après nettoyage : zéro. Aucun secret serveur dans les 18 bundles JavaScript client inspectés. Les anciens cas Mailpit et leurs nombres restent des preuves historiques ; aucun test de délivrabilité SMTP n’est annoncé.
