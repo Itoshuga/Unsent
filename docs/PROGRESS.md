@@ -4,42 +4,45 @@ Dernière mise à jour : 1 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 0 validée par l’utilisateur ; phase 1 — fondations techniques en cours.** L’utilisateur a explicitement demandé des commits et pushes réguliers sur `main`, qui est désormais la branche locale suivie et la branche distante par défaut. Référence principale : [AGENTS.md](../AGENTS.md).
+**Phase 1 — fondations techniques réalisées et vérifiées, en attente de validation utilisateur. Phase 2 non commencée.** La phase 0 a été validée explicitement par l’utilisateur, qui a aussi demandé de commiter et pousser progressivement sur `main`. Cette branche est la branche locale suivie et la branche distante par défaut.
 
-## Travail terminé
+## Fonctionnalités et fondations terminées
 
-- Lecture des 47 sections et audit récursif : dépôt applicatif vide, aucun commit initial, seul document de vision fourni.
-- Documentation des 17 livrables de la section 46, indexés dans [PREPRODUCTION.md](PREPRODUCTION.md).
-- Choix argumentés de stack, modèle modulaire, contrat du moteur et blocs, format versionné, modèle de données et garanties de progression/publication.
-- Stratégies desktop/mobile, direction artistique, accessibilité, tests, risques, périmètre jouable et roadmap.
-- Historique local par ensembles cohérents sur `codex/preproduction-architecture`, sans changement de l’identité Git ni push.
+- Socle Next App Router/React/TypeScript strict, runtime et dépendances exactes verrouillés, Tailwind, ESLint 10 et Prettier.
+- Interface FR/EN, tokens clair/sombre, navigation, formulaires accessibles, états d’erreur et préférences de réduction des animations.
+- Supabase local/PostgreSQL 17 sur ports dédiés ; migration de profil privé, RLS et privilèges de colonnes.
+- Inscription avec confirmation par e-mail local, connexion, récupération et changement de mot de passe, déconnexion, accès privé au compte et modification du nom.
+- Préférences de l’appareil dans IndexedDB, données validées/versionnées, écriture confirmée seulement après commit et conflit de révision explicite entre onglets.
+- Tests unitaires/composants, tests d’intégration sur la vraie API locale et E2E multi-navigateurs ; CI GitHub sans secret de production.
+- Inventaire de 366 dépendances verrouillées, variantes optionnelles incluses, revue des licences particulières documentée.
 
-Les éléments ci-dessus décrivent la clôture documentaire de phase 0. En phase 1, les outils, l’interface FR/EN, les parcours Auth locaux, le profil privé et les préférences IndexedDB sont implémentés ; leur recette d’intégration et navigateur reste en cours. Le moteur, le Studio et le Player ne sont pas commencés.
+Les 17 livrables de préproduction restent indexés dans [PREPRODUCTION.md](PREPRODUCTION.md). Le [guide de développement](DEVELOPMENT.md) permet la reprise locale ; le [bilan de recette](PHASE_1_REVIEW.md) détaille les preuves et limites.
 
-## Décisions importantes proposées
+## Vérifications réalisées
 
-1. Next/Supabase comme monolithe modulaire ; `core` indépendant des frameworks et services externes.
-2. Même graphe pour canvas/séquence ; même moteur pour Player/simulateur ; layout séparé.
-3. Transaction locale par événement avant confirmation, outbox/reçus idempotents et conflits conservés.
-4. Releases et médias immuables, partie fixée à une version, continuation additive vérifiée.
-5. Première tranche privée après phase 6 ; pas d’ouverture publique avant modération et recette de production.
+Format, lint sans avertissement, typage strict et build de production réussis. **5 tests unitaires/composants, 1 test d’intégration couvrant plusieurs cas RLS et 20 parcours E2E** passent localement. Les E2E exécutent cinq parcours sur Chromium, Firefox, WebKit et un format mobile WebKit, avec de vrais comptes synthétiques, e-mails Mailpit et transactions IndexedDB.
 
-Ces décisions restent proposées jusqu’à validation de la phase 0. Voir les [ADR](decisions/0001-modular-web-architecture.md) et les arbitrages à valider dans le dossier de synthèse.
+La [CI GitHub du jalon applicatif eb232c7](https://github.com/Itoshuga/Unsent/actions/runs/46620262145) est terminée avec succès : jobs `checks` et `integration`, installation reproductible sur Linux, audit npm, contrôle d’inventaire, base locale/RLS et recette E2E. Les mêmes fonctions avaient été vérifiées sur macOS local. Aucun test applicatif n’est désactivé pour contourner une erreur.
 
-## Vérifications de cette mission
+Contrôle visuel : accueil desktop et formulaire d’inscription à 375 px, typographie et champs lisibles, navigation et disposition cohérentes. `AGENTS.md` conserve son empreinte initiale ; aucun secret, fichier d’environnement, média tiers ou sortie de build n’est ajouté à Git.
 
-Relecture de cohérence des contrats et de la roadmap ; contrôle des liens locaux et fragments Markdown ; syntaxe des exemples JSON, références et ports de l’histoire minimale ; calcul de contraste des couleurs principales ; vérification d’absence de code applicatif, manifestes et lockfiles ; contrôle d’intégrité d’`AGENTS.md` et `git diff --check`. Historique et propreté Git vérifiés après les commits finaux.
+## Décisions importantes
 
-Aucun typage, lint, test applicatif ou build exécuté : il n’existe ni application ni infrastructure correspondante, conformément à la phase 0. Les budgets et comportements décrits devront être démontrés lors des phases prévues.
+1. Conservation du monolithe modulaire et de la séparation modèle/port/adaptateurs ; aucun moteur ou dossier futur vide créé.
+2. TypeScript 6 dans la plage supportée par le parseur, ESLint 10 avec plugins Next/TypeScript/Hooks compatibles directement. Pas d’override de peers ; voir STACK.
+3. Seul `profiles` est implémenté du modèle distant préliminaire, avec profil privé. Les préférences sont locales à l’appareil ; aucune sync de progression n’est simulée.
+4. Chargement de document complet à la bascule de langue pour mettre à jour le `lang` du layout racine ; défaut découvert puis corrigé par E2E.
+5. Ports Supabase 55320–55324 pour préserver une autre stack existante. Aucun service distant, hébergement ou base distante créé.
+6. Commits Conventional Commits en anglais et pushes sur `main`, conformément à la demande explicite ; pas de force push ni changement d’identité Git.
 
 ## Limites et problèmes connus
 
-- Les versions exactes publiées, peer dependencies, transitives et vulnérabilités ne sont pas auditées sur un lockfile absent. La consultation directe du registre depuis le shell échoue par DNS ; les sources officielles web utilisées sont citées dans les documents.
-- Appareils de référence proposés, aucun test matériel réel dans cette mission. Identité visuelle proposée sans maquette d’application réalisée.
-- Modèle SQL et interfaces non implémentés ; les futurs tests peuvent imposer des ajustements documentés avant stabilisation.
-- Budget, équipe, hébergeur/région, politiques juridiques et licence du code original restent à décider ; aucun service externe souscrit ou créé.
-- État réel du remote non inspecté ; aucun fetch/push et aucune autorisation de publication distante déduite des commits locaux.
+- Appareils physiques iOS/Android, lecteurs d’écran VoiceOver/NVDA et budgets du parc de référence restent à vérifier aux jalons prévus. L’émulation mobile ne constitue pas une recette matérielle ni une certification WCAG.
+- Profils publics, suppression de compte, modération/administration, médias, moteur, Studio, Player, publication et progression multi-appareils ne sont pas inclus dans la phase 1.
+- Les binaires transitifs Sharp/libvips, Lightning CSS et les données caniuse-lite imposent une revue des notices à la préparation d’artefacts distribués ; l’inventaire et les références sont dans LICENSES. Aucun binaire de dépendance n’est versionné.
+- Budget, équipe, hébergement/région, politiques juridiques et licence du code original restent des décisions de propriétaire avant diffusion.
+- Dans le sandbox local, Turbopack peut mémoriser une erreur de socket ; nettoyage des fichiers générés puis build avec les permissions appropriées a réussi. Le build Linux CI est également passé, sans contournement du compilateur.
 
-## Prochaine étape autorisable
+## Prochaine phase, non démarrée
 
-Présenter les conclusions et recueillir la validation de phase 0. Après autorisation explicite, exécuter uniquement la phase 1 décrite dans [ROADMAP.md](ROADMAP.md) : outils/versions, structure, tokens, tests, Auth/base locale et ports de persistance. Ne pas démarrer automatiquement ni développer le moteur avant sa propre phase.
+Après validation explicite de la phase 1 : phase 2, moteur narratif pur, état sérialisable, format/registre de blocs, événements, variables/conditions/choix, transitions, délais et tests déterministes, suivant [ROADMAP.md](ROADMAP.md) et [NARRATIVE_ENGINE.md](NARRATIVE_ENGINE.md). Les exigences fondamentales d’AGENTS.md restent inchangées.

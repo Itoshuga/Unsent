@@ -1,6 +1,6 @@
 # Stratégie de tests, accessibilité et budgets
 
-Statut : plan de vérification, aucun test applicatif exécuté ou infrastructure créée en phase 0. Les contrôles documentaires de cette mission sont consignés dans [PROGRESS.md](PROGRESS.md).
+Statut : plan de vérification, aucun test applicatif exécuté ou infrastructure créée en phase 0. Les contrôles documentaires de cette mission sont consignés dans [PROGRESS.md](PROGRESS.md). Mise à jour phase 1 : les tests réellement implémentés et leurs résultats sont décrits dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md).
 
 ## Pyramide fondée sur les risques
 

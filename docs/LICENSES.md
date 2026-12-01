@@ -1,6 +1,6 @@
 # Inventaire préliminaire des licences
 
-Consultation : 1 décembre 2026. **Aucune dépendance ni ressource tierce n’est intégrée au dépôt en phase 0.** Ce tableau décrit les candidats et non un audit des artefacts distribués. Il ne donne pas de licence au code original du projet.
+Consultation : 1 décembre 2026. Le tableau initial ci-dessous décrit les choix de phase 0. **Les dépendances de phase 1 sont désormais installées et verrouillées** ; leur inventaire effectif est précisé à la fin du document. Aucune licence n’est attribuée au code original du projet par ce fichier.
 
 | Candidat | Licence déclarée et source officielle | Statut |
 | --- | --- | --- |
@@ -33,3 +33,15 @@ Pour chaque dépendance directe et transitive : nom, version exacte, URL/tag ou 
 Pour un média : identifiant stable, auteur et provenance, preuve d’autorisation ou licence, droit d’usage commercial, droit de modification, attribution requise, restrictions et usages dans les versions. Pas d’actif temporaire sans identification explicite. Les médias téléversés par les créateurs exigent attestation de droits, signalement et retrait ; la plateforme ne s’approprie pas automatiquement ces droits.
 
 Les textes de licences complets et attributions seront ajoutés lorsque les actifs correspondants seront effectivement intégrés. Le choix de licence du code original, du nom commercial et des conditions accordées aux créations des utilisateurs nécessite une décision du propriétaire avant diffusion.
+
+## Inventaire effectif de phase 1
+
+[dependency-inventory.json](dependency-inventory.json), généré par `npm run licenses` à partir du lockfile : 366 entrées, incluant variantes optionnelles de plateformes non installées sur cette machine. Chaque entrée porte nom, version, licence déclarée, usage de développement/optionnel, URL d’artefact et intégrité. Aucun identifiant de licence manquant ; cela ne dispense pas de la revue des notices et conditions de redistribution.
+
+La majorité utilise MIT, Apache-2.0, ISC ou BSD. Trois groupes demandent une attention particulière lors de la préparation des artefacts distribués :
+
+- Les variantes natives `@img/sharp-libvips-*` et certains bundles Sharp déclarent LGPL-3.0-or-later, seule ou combinée à Apache/MIT. Elles proviennent de la chaîne d’optimisation d’images de Next. Les licences et sources de la version embarquée devront accompagner toute redistribution correspondante ; elles ne sont pas des médias téléchargés pour le jeu. Sources techniques : [Sharp](https://sharp.pixelplumbing.com/), [sources des binaires libvips](https://github.com/lovell/sharp-libvips).
+- Lightning CSS et ses variantes natives déclarent MPL-2.0 et sont utilisés dans l’outillage CSS. Ne pas supprimer leurs notices ni oublier la revue d’un éventuel code modifié lors de la distribution. Source : [licence officielle](https://github.com/parcel-bundler/lightningcss/blob/master/LICENSE).
+- `caniuse-lite` déclare CC-BY-4.0 pour ses données de compatibilité. Conserver l’attribution de ces données si elles sont redistribuées. Source : [licence officielle](https://github.com/browserslist/caniuse-lite/blob/main/LICENSE).
+
+Aucun média, police ou son tiers ajouté ; le symbole typographique et les styles sont propres au projet, la police est système. Les SDK et outils restent dans leurs licences déclarées, dont `server-only` MIT et les plugins ESLint MIT. Les fichiers `node_modules`, binaires, bases et sorties de build ne sont pas versionnés ni déployés dans cette mission. La préparation des notices exhaustives d’un binaire/appareil distribué reste une condition de diffusion, distincte du push du code source et du lockfile.

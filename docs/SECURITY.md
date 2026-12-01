@@ -1,6 +1,6 @@
 # Sécurité et exploitation responsable
 
-Statut : exigences de conception. Aucun contrôle décrit ici n’est déjà opérationnel. L’ouverture publique reste bloquée tant que permissions, modération et récupération n’ont pas été vérifiées.
+Statut : exigences de référence. En phase 1, Auth SSR vérifiée, RLS du profil privé, restrictions de colonnes, validation des formulaires, accès serveur protégé et en-têtes de base sont opérationnels et testés localement. Les contrôles concernant récits, fichiers, modération, administration et production restent à implémenter aux phases prévues. L’ouverture publique demeure conditionnée à leur recette.
 
 ## Menaces et frontières
 

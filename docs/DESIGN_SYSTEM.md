@@ -1,6 +1,6 @@
 # Direction artistique et design system initial
 
-Statut : proposition à valider, sans maquette d’application ni actifs graphiques produits. Direction : typographie lisible, matières papier/graphite, accent vert mesuré et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
+Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le Studio et le Player ne sont pas encore réalisés. Direction : typographie lisible, matières papier/graphite, accent vert mesuré et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
 
 Le Studio privilégie la précision et la densité maîtrisée, le Player la présence et le rythme, la Community la découverte par couvertures et textes. Les composants, conventions d’état et tokens restent communs ; le téléphone n’imite pas une interface de marque existante.
 

@@ -1,6 +1,6 @@
 # Dossier de préproduction — Phase 0
 
-Date : 1 décembre 2026. **Statut : livré pour validation, phase 1 non démarrée.** La vision officielle reste [AGENTS.md](../AGENTS.md), lu intégralement, sans modification de ses exigences. « Retenu » dans ce dossier signifie recommandation technique argumentée, pas approbation utilisateur ni compatibilité d’une application déjà testée.
+Date : 1 décembre 2026. **Statut : phase 0 validée par l’utilisateur, qui a autorisé la phase 1.** Ce dossier conserve l’analyse et le point d’arrêt de préproduction ; l’état courant est dans [PROGRESS.md](PROGRESS.md). La vision officielle reste [AGENTS.md](../AGENTS.md), lu intégralement, sans modification de ses exigences. Les choix étaient des propositions à la livraison initiale ; leurs versions effectivement installées sont maintenant documentées dans STACK.
 
 ## Conclusions
 

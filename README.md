@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 1, fondations techniques en cours.** La préproduction a été validée. Le moteur narratif, le Studio et le Player ne sont pas encore développés.
+**État : phase 1, fondations réalisées et vérifiées, en attente de validation.** La préproduction a été validée. Le moteur narratif, le Studio et le Player ne sont pas encore développés.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -12,7 +12,7 @@ Le [dossier de préproduction](docs/PREPRODUCTION.md) rassemble les conclusions,
 
 Le socle utilise Node 24.23.0, npm 11.21.3 et Docker pour Supabase local. Utiliser `nvm install` puis `nvm use`, `npm ci`, `npm run db:start`, `npm run local:env` et `npm run dev`. Les services du projet utilisent les ports 55320 à 55324 pour ne pas interférer avec une autre stack locale.
 
-Les parcours de compte et les préférences locales sont en cours de recette. `npm run check` vérifie format, lint, typage, tests unitaires et build. Les vérifications d’intégration et navigateur sont ajoutées avant la clôture de phase. Aucun service distant n’est nécessaire.
+Le [guide de développement](docs/DEVELOPMENT.md) décrit les commandes, les services locaux et les précautions sur les données. Le [compte rendu de phase 1](docs/PHASE_1_REVIEW.md) détaille les réalisations, tests et limites. `npm run check` vérifie format, lint, typage, tests unitaires et build ; `npm run db:test` et `npm run test:e2e` vérifient les intégrations réelles. Aucun service distant n’est nécessaire.
 
 ## Travail dans le dépôt
 

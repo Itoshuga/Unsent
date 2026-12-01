@@ -1,6 +1,6 @@
 # Modèle de données préliminaire
 
-Statut : modèle conceptuel et contraintes proposées ; aucune migration SQL, base ou table créée. PostgreSQL est la référence distante ; IndexedDB est la référence des écritures locales non encore synchronisées.
+Statut : modèle conceptuel de référence. En phase 1, seule la table applicative `profiles` et ses fonctions/triggers sont implémentés par migration dans PostgreSQL local, avec RLS ; le reste demeure proposé. Aucun projet distant créé. IndexedDB fournit les préférences locales, pas encore la progression ou la synchronisation.
 
 ## Agrégats et relations
 

@@ -1,6 +1,6 @@
 # Stack technique proposée
 
-Statut : choix de préproduction soumis à validation. Sources consultées le 1 décembre 2026 ; aucun paquet installé. La pertinence architecturale est établie, la compatibilité effective d’un ensemble verrouillé reste à vérifier en phase 1.
+Statut : préproduction validée et socle installé en phase 1. Les arbitrages de préproduction ci-dessous conservent leurs motivations ; les versions effectivement verrouillées et vérifiées sont précisées à la fin de ce document.
 
 ## Choix et introduction progressive
 
@@ -65,3 +65,21 @@ Les patchs de sécurité pourront faire évoluer cette base avant toute installa
 ## Déploiement envisagé
 
 Application Next sur runtime Node, hébergeable sans service Vercel propriétaire indispensable ; Supabase managé envisagé, région européenne à valider avant création. Développement et CI sur base locale isolée, production distincte. Les routes Studio/Player ne préchargent pas les dépendances de l’autre. Aucun hébergeur ni offre payante n’est souscrit en phase 0.
+
+## Socle éprouvé en phase 1
+
+Métadonnées npm consultées avant installation : versions publiées, engines, peer dependencies et licences ; installation sans option de contournement des conflits. Le lockfile reste la référence de toutes les versions exactes.
+
+| Ensemble | Versions installées |
+| --- | --- |
+| Runtime | Node 24.23.0, npm 11.21.3 |
+| Framework | Next 16.4.6, React et React DOM 19.3.1 |
+| Langage/lint | TypeScript 6.0.3, typescript-eslint 8.74.0, ESLint 10.16.0, Prettier 3.10.1 |
+| Styles/icônes | Tailwind/PostCSS 4.3.5, Lucide React 1.85.0 |
+| Backend | Supabase JS 2.120.0, SSR 0.12.7, CLI 3.4.0, PostgreSQL local 17 |
+| Contrats/stockage | Zod 4.6.7, idb 8.0.4 |
+| Tests | Vitest 5.1.2, Testing Library React 16.3.3, jsdom 31.0.1, Playwright 1.65.1 |
+
+TypeScript 7 est hors de la plage déclarée par typescript-eslint 8.74.0 (`<6.1`). Le preset `eslint-config-next` tirait un plugin React incompatible avec ESLint 10 ; ESLint 9 était signalé hors support. Le preset est donc remplacé par les plugins maintenus Next, TypeScript et React Hooks configurés explicitement, avec leurs règles recommandées et Core Web Vitals. Aucun override de peer ni désactivation d’une vérification pour masquer une erreur.
+
+`server-only` protège les modules de configuration et d’accès serveur ; il répond à un besoin réel de séparation des bundles. React Flow, Zustand, Motion, Howler et Realtime ne sont pas installés/activés. Les vérifications effectives et limites sont consignées dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md).

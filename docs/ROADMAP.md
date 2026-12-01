@@ -58,4 +58,4 @@ Sortie : installation reproductible, typage/lint/tests/build réussis, Auth loca
 
 ## Discipline de livraison
 
-Commits locaux Conventional Commits en anglais par changement cohérent, sous l’identité configurée ; branche `codex/` par mission, pas de force push ni réécriture. La mise à jour de `PROGRESS.md`, les limitations et les écarts aux critères font partie de chaque clôture. Les dépendances supplémentaires exigent motif, compatibilité et licence ; une nouvelle décision remplace un ADR sans effacer sa motivation historique.
+À partir de la phase 1, l’utilisateur demande explicitement des commits et pushes réguliers directement sur `main`, branche par défaut du dépôt. Conventional Commits en anglais par changement cohérent, sous l’identité configurée ; aucun force push ni réécriture. La mise à jour de `PROGRESS.md`, les limitations et les écarts aux critères font partie de chaque clôture. Les dépendances supplémentaires exigent motif, compatibilité et licence ; une nouvelle décision remplace un ADR sans effacer sa motivation historique.
