@@ -1,3 +1,4 @@
+import { activate, check } from "./activate";
 import { expect, test } from "@playwright/test";
 
 test("translates navigation, protects account access and adapts to narrow screens", async ({
@@ -13,7 +14,7 @@ test("translates navigation, protects account access and adapts to narrow screen
       .getByRole("link", { name: "Entrer dans l’histoire" })
       .first(),
   ).toHaveAttribute("href", "/fr/sign-up");
-  await page.getByRole("link", { name: "Découvrir le projet" }).click();
+  await activate(page.getByRole("link", { name: "Découvrir le projet" }));
   await expect(
     page.getByRole("heading", { name: "Un téléphone. Mille vies possibles." }),
   ).toBeVisible();
@@ -22,7 +23,7 @@ test("translates navigation, protects account access and adapts to narrow screen
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("link", { name: "EN", exact: true }).click();
+  await activate(page.getByRole("link", { name: "EN", exact: true }));
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "It all starts with a message.",
@@ -51,9 +52,11 @@ test("saves device preferences durably and rolls back an interrupted IndexedDB t
   await expect(
     page.getByRole("radio", { name: "Sombre", exact: true }),
   ).toBeEnabled();
-  await page.getByRole("radio", { name: "Sombre", exact: true }).check();
-  await page.getByRole("checkbox", { name: "Réduire les animations" }).check();
-  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await check(page.getByRole("radio", { name: "Sombre", exact: true }));
+  await check(page.getByRole("checkbox", { name: "Réduire les animations" }));
+  await activate(
+    page.getByRole("button", { name: "Enregistrer", exact: true }),
+  );
   await expect(page.getByRole("status")).toHaveText(
     "Préférences enregistrées sur cet appareil.",
   );
@@ -125,11 +128,11 @@ test("keeps concurrent preference edits from silently overwriting one another", 
   await expect(
     other.getByRole("button", { name: "Save changes" }),
   ).toBeEnabled();
-  await page.getByRole("radio", { name: "Dark", exact: true }).check();
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await check(page.getByRole("radio", { name: "Dark", exact: true }));
+  await activate(page.getByRole("button", { name: "Save changes" }));
   await expect(page.getByRole("status")).toContainText("saved");
-  await other.getByRole("radio", { name: "Light", exact: true }).check();
-  await other.getByRole("button", { name: "Save changes" }).click();
+  await check(other.getByRole("radio", { name: "Light", exact: true }));
+  await activate(other.getByRole("button", { name: "Save changes" }));
   await expect(other.getByRole("main").getByRole("alert")).toContainText(
     "another tab",
   );
@@ -177,7 +180,9 @@ test("keeps the sign-in form usable when an upstream response is HTML instead of
   await page
     .getByLabel("Mot de passe", { exact: true })
     .fill("Dummy-password-only-123");
-  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await activate(
+    page.getByRole("button", { name: "Se connecter", exact: true }),
+  );
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "momentanément indisponible",
   );

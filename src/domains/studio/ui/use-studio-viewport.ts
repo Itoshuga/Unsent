@@ -30,7 +30,7 @@ export function useStudioViewport() {
   // A keyboard shortens the visual viewport without narrowing it like pinch zoom.
   const keyboard =
     width > 0 &&
-    width < 768 &&
+    width < 1200 &&
     visibleWidth >= width * 0.9 &&
     height < layoutHeight * 0.75;
   const style: CSSProperties & { "--studio-visual-height"?: string } = keyboard

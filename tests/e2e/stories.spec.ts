@@ -1,3 +1,4 @@
+import { activate, check } from "./activate";
 import { assertStudio } from "./studio-checks";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
@@ -28,9 +29,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await page.goto("/fr/sign-in");
     await page.getByLabel("Adresse e-mail").fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-    await page
-      .getByRole("button", { name: "Se connecter", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Se connecter", exact: true }),
+    );
     await expect(page).toHaveURL(/\/fr\/account$/);
     await page.goto("/fr");
     await expect(
@@ -50,18 +51,17 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       }),
     ).toBeVisible();
     await page.getByLabel("Titre", { exact: true }).fill("Après minuit");
-    await page
-      .getByRole("button", { name: "Créer une histoire", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Créer une histoire", exact: true }),
+    );
     await expect(page).toHaveURL(/\/fr\/stories\/[a-f0-9-]+$/);
     const storyURL = page.url();
     await page
       .getByLabel("Synopsis", { exact: true })
       .fill("Une conversation que personne n’a oubliée.");
-    await page
-      .getByRole("button", { name: "Enregistrer", exact: true })
-      .first()
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Enregistrer", exact: true }).first(),
+    );
     await expect(page.getByRole("status")).toContainText("enregistrées");
     await page.reload();
     await expect(page.getByLabel("Synopsis", { exact: true })).toHaveValue(
@@ -78,17 +78,15 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await page
       .getByLabel("Titre", { exact: true })
       .fill("Après minuit, encore");
-    await page
-      .getByRole("button", { name: "Enregistrer", exact: true })
-      .first()
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Enregistrer", exact: true }).first(),
+    );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Après minuit, encore",
     );
-    await other
-      .getByRole("button", { name: "Enregistrer", exact: true })
-      .first()
-      .click();
+    await activate(
+      other.getByRole("button", { name: "Enregistrer", exact: true }).first(),
+    );
     await expect(other.getByRole("main").getByRole("alert")).toContainText(
       "autre modification",
     );
@@ -96,71 +94,77 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       "Saisie à conserver",
     );
     await other.close();
-    await page
-      .getByRole("link", { name: "Chapitres et scènes", exact: true })
-      .click();
-    await page.getByText("Nouveau chapitre", { exact: true }).click();
+    await activate(
+      page.getByRole("link", { name: "Chapitres et scènes", exact: true }),
+    );
+    await activate(page.getByText("Nouveau chapitre", { exact: true }));
     let form = page.locator(".add-entity[open] > form").last();
     await form.getByLabel("Titre", { exact: true }).fill("Le lendemain");
-    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Le lendemain", exact: true }),
     ).toBeVisible();
     let section = page.locator("section.author-section").filter({
       has: page.getByRole("heading", { name: "Le lendemain", exact: true }),
     });
-    await section.getByText("Nouvelle scène", { exact: true }).click();
+    await activate(section.getByText("Nouvelle scène", { exact: true }));
     form = section.locator(".add-entity[open] form");
     await form.getByLabel("Titre", { exact: true }).fill("Un appel");
-    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Un appel", exact: true }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Personnages", exact: true }).click();
-    await page.getByText("Nouveau personnage", { exact: true }).click();
+    await activate(
+      page.getByRole("link", { name: "Personnages", exact: true }),
+    );
+    await activate(page.getByText("Nouveau personnage", { exact: true }));
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Nom d’affichage", { exact: true }).fill("Emma");
     await form.getByLabel("Biographie").fill("Elle garde les conversations.");
-    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Emma", exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("link", { name: "Conversations", exact: true })
-      .click();
-    await page.getByText("Nouvelle conversation", { exact: true }).click();
+    await activate(
+      page.getByRole("link", { name: "Conversations", exact: true }),
+    );
+    await activate(page.getByText("Nouvelle conversation", { exact: true }));
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Titre", { exact: true }).fill("Emma et vous");
-    await form.getByLabel("Vous", { exact: true }).check();
-    await form.getByLabel("Emma", { exact: true }).check();
-    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await check(form.getByLabel("Vous", { exact: true }));
+    await check(form.getByLabel("Emma", { exact: true }));
+    await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Emma et vous", exact: true }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Personnages", exact: true }).click();
+    await activate(
+      page.getByRole("link", { name: "Personnages", exact: true }),
+    );
     section = page.locator("section.author-section").filter({
       has: page.getByRole("heading", { name: "Emma", exact: true }),
     });
-    await section.getByText("Supprimer", { exact: true }).first().click();
-    await section.getByLabel("Je confirme la suppression définitive").check();
-    await section
-      .getByRole("button", { name: "Supprimer", exact: true })
-      .click();
+    await activate(section.getByText("Supprimer", { exact: true }).first());
+    await check(section.getByLabel("Je confirme la suppression définitive"));
+    await activate(
+      section.getByRole("button", { name: "Supprimer", exact: true }),
+    );
     await expect(section.getByRole("alert")).toContainText("encore utilisé");
-    await page.getByRole("link", { name: "Variables", exact: true }).click();
-    await page.getByText("Nouvelle variable", { exact: true }).click();
+    await activate(page.getByRole("link", { name: "Variables", exact: true }));
+    await activate(page.getByText("Nouvelle variable", { exact: true }));
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Nom", { exact: true }).fill("Confiance");
     await form.getByLabel("Type de valeur").selectOption("integer");
     await form.getByLabel("Valeur initiale").fill("10");
-    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Confiance", exact: true }),
     ).toBeVisible();
     const studioURL = await assertStudio(page, context, storyURL);
-    await page.locator(".studio-project-back").click();
-    await page.getByRole("link", { name: "Images", exact: true }).click();
-    await page.getByText("Importer une image", { exact: true }).first().click();
+    await activate(page.locator(".studio-project-back"));
+    await activate(page.getByRole("link", { name: "Images", exact: true }));
+    await activate(
+      page.getByText("Importer une image", { exact: true }).first(),
+    );
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Image", { exact: true }).setInputFiles({
       name: "invalid.png",
@@ -171,9 +175,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await form
       .getByLabel("Description visuelle accessible")
       .fill("Une couleur verte");
-    await form
-      .getByRole("button", { name: "Importer une image", exact: true })
-      .click();
+    await activate(
+      form.getByRole("button", { name: "Importer une image", exact: true }),
+    );
     await expect(form.getByRole("alert")).toContainText("pas valides");
     await expect(form.getByLabel("Nom de la ressource")).toHaveValue(
       "Couverture nocturne",
@@ -188,9 +192,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       mimeType: "image/png",
       buffer: image,
     });
-    await form
-      .getByRole("button", { name: "Importer une image", exact: true })
-      .click();
+    await activate(
+      form.getByRole("button", { name: "Importer une image", exact: true }),
+    );
     await expect(
       page.getByRole("heading", { name: "Couverture nocturne", exact: true }),
     ).toBeVisible();
@@ -201,22 +205,25 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     const response = await page.request.get(imageURL!);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toContain("private");
-    await page.getByRole("link", { name: "Présentation", exact: true }).click();
+    await activate(
+      page.getByRole("link", { name: "Présentation", exact: true }),
+    );
     await page
       .getByLabel("Couverture", { exact: true })
       .selectOption({ label: "Couverture nocturne" });
-    await page
-      .getByRole("button", { name: "Enregistrer", exact: true })
-      .first()
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Enregistrer", exact: true }).first(),
+    );
     await expect(page.getByRole("status")).toBeVisible();
     await page.getByLabel("Titre de la copie").fill("Copie après minuit");
-    await page.getByRole("button", { name: "Dupliquer", exact: true }).click();
+    await activate(
+      page.getByRole("button", { name: "Dupliquer", exact: true }),
+    );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Copie après minuit",
     );
     expect(page.url().split("?")[0]).not.toBe(storyURL);
-    await page.getByRole("link", { name: "Images", exact: true }).click();
+    await activate(page.getByRole("link", { name: "Images", exact: true }));
     await expect(
       page.getByRole("img", { name: "Une couleur verte" }),
     ).toBeVisible();
@@ -225,15 +232,19 @@ test("creates and edits a private world, protects concurrent edits, imports imag
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page.getByRole("link", { name: "Présentation", exact: true }).click();
-    await page
-      .getByText("Supprimer cette histoire", { exact: true })
-      .first()
-      .click();
-    await page.getByLabel("Je confirme la suppression définitive").check();
-    await page
-      .getByRole("button", { name: "Supprimer cette histoire", exact: true })
-      .click();
+    await activate(
+      page.getByRole("link", { name: "Présentation", exact: true }),
+    );
+    await activate(
+      page.getByText("Supprimer cette histoire", { exact: true }).first(),
+    );
+    await check(page.getByLabel("Je confirme la suppression définitive"));
+    await activate(
+      page.getByRole("button", {
+        name: "Supprimer cette histoire",
+        exact: true,
+      }),
+    );
     await expect(page).toHaveURL(/\/fr\/stories$/);
     await expect(
       page.getByRole("heading", { name: "Copie après minuit", exact: true }),

@@ -1,3 +1,4 @@
+import { activate, check } from "./activate";
 import { expect, test, type Page, type BrowserContext } from "@playwright/test";
 export async function assertStudio(
   page: Page,
@@ -10,10 +11,11 @@ export async function assertStudio(
   page.on("pageerror", capture);
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto(storyURL + "?view=chapters");
-  await page
-    .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
-    .first()
-    .click();
+  await activate(
+    page
+      .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
+      .first(),
+  );
   await expect(page).toHaveURL(/\/studio\//);
   const studioURL = page.url();
   await expect(page.locator(".site-header")).toHaveCount(0);
@@ -26,11 +28,11 @@ export async function assertStudio(
     await expect(
       page.getByRole("button", { name: "Séquence", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Séquence", exact: true }).click();
+  await activate(page.getByRole("button", { name: "Séquence", exact: true }));
   if (small) {
-    await page
-      .getByRole("button", { name: "Ouvrir l’inspecteur", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Ouvrir l’inspecteur", exact: true }),
+    );
     await expect(
       page.getByRole("dialog", { name: "Propriétés", exact: true }),
     ).toBeVisible();
@@ -40,7 +42,7 @@ export async function assertStudio(
     await close.focus();
     await page.keyboard.press("Tab");
     await expect(close).toBeFocused();
-    await close.click();
+    await activate(close);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   expect(
@@ -54,7 +56,7 @@ export async function assertStudio(
         "Enregistré en ligne",
         { timeout: 15000 },
       );
-  await writer().getByLabel("Un message par ligne").check();
+  await check(writer().getByLabel("Un message par ligne"));
   await writer()
     .getByLabel("Texte du message", { exact: true })
     .fill(
@@ -84,9 +86,9 @@ export async function assertStudio(
       }),
     ).toBeInViewport({ ratio: 1 });
   }
-  await writer()
-    .getByRole("button", { name: "Ajouter les messages", exact: true })
-    .click();
+  await activate(
+    writer().getByRole("button", { name: "Ajouter les messages", exact: true }),
+  );
   if (small) {
     await page.evaluate(() => {
       const descriptor = Reflect.get(window, "__unsentViewportDescriptor") as
@@ -103,78 +105,84 @@ export async function assertStudio(
   }
   await expect(page.locator(".sequence-card")).toHaveCount(3);
   await saved();
-  await page.locator(".sequence-card-select").first().click();
+  await activate(page.locator(".sequence-card-select").first());
   await page
     .locator(".studio-right")
     .getByLabel("Texte du message", { exact: true })
     .fill("Tu es encore là, Emma ?");
-  await page
-    .locator(".studio-right")
-    .getByRole("button", { name: "Appliquer", exact: true })
-    .click();
+  await activate(
+    page
+      .locator(".studio-right")
+      .getByRole("button", { name: "Appliquer", exact: true }),
+  );
   await saved();
-  await page
-    .locator(".studio-right")
-    .getByRole("button", { name: "Fermer", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Dupliquer", exact: true }).click();
+  await activate(
+    page
+      .locator(".studio-right")
+      .getByRole("button", { name: "Fermer", exact: true }),
+  );
+  await activate(page.getByRole("button", { name: "Dupliquer", exact: true }));
   await expect(page.locator(".sequence-card")).toHaveCount(3); // the copied block is independent of the displayed path
   await expect(page.locator(".studio-statusbar")).toContainText("4 blocs");
-  await page
-    .getByRole("button", { name: "Annuler l’action", exact: true })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Annuler l’action", exact: true }),
+  );
   await expect(page.locator(".studio-statusbar")).toContainText("3 blocs");
-  await page.getByRole("button", { name: "Rétablir", exact: true }).click();
+  await activate(page.getByRole("button", { name: "Rétablir", exact: true }));
   await expect(page.locator(".studio-statusbar")).toContainText("4 blocs");
-  await page
-    .getByRole("button", { name: "Annuler l’action", exact: true })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Annuler l’action", exact: true }),
+  );
   await saved();
   await page.reload();
-  await page.getByRole("button", { name: "Séquence", exact: true }).click();
+  await activate(page.getByRole("button", { name: "Séquence", exact: true }));
   await expect(page.locator(".sequence-card")).toHaveCount(3);
   await expect(page.locator(".sequence-content").first()).toHaveText(
     "Tu es encore là, Emma ?",
   );
-  await page
-    .locator(".sequence-card")
-    .last()
-    .getByRole("button", { name: "Insérer après", exact: true })
-    .click();
-  await page
-    .locator(".studio-left .library-block")
-    .filter({ hasText: "Fin de l’histoire" })
-    .click();
+  await activate(
+    page
+      .locator(".sequence-card")
+      .last()
+      .getByRole("button", { name: "Insérer après", exact: true }),
+  );
+  await activate(
+    page
+      .locator(".studio-left .library-block")
+      .filter({ hasText: "Fin de l’histoire" }),
+  );
   await page
     .locator(".studio-right")
     .getByLabel("Identifiant de fin", { exact: true })
     .fill("night-ending");
-  await page
-    .getByRole("button", { name: "Insérer le bloc", exact: true })
-    .click();
-  await page
-    .locator(".studio-right")
-    .getByRole("button", { name: "Fermer", exact: true })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Insérer le bloc", exact: true }),
+  );
+  await activate(
+    page
+      .locator(".studio-right")
+      .getByRole("button", { name: "Fermer", exact: true }),
+  );
   await expect(page.locator(".sequence-card")).toHaveCount(4);
   await saved();
-  await page
-    .getByRole("button", { name: "Vérifications", exact: false })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Vérifications", exact: false }),
+  );
   await expect(page.locator(".studio-checks")).toContainText(
     "Aucune entrée ou connexion manquante",
   );
-  await page
-    .locator(".studio-checks")
-    .getByRole("button", { name: "Fermer", exact: true })
-    .click();
+  await activate(
+    page
+      .locator(".studio-checks")
+      .getByRole("button", { name: "Fermer", exact: true }),
+  );
   await page.screenshot({
     path: test
       .info()
       .outputPath(small ? "studio-mobile.png" : "studio-sequence.png"),
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Canvas", exact: true }).click();
+  await activate(page.getByRole("button", { name: "Canvas", exact: true }));
   await expect(page.locator(".react-flow__node")).toHaveCount(4);
   await expect(page.locator(".react-flow__node").last()).toBeInViewport();
   await expect(page.locator(".react-flow__node").first()).toHaveCSS(
@@ -195,21 +203,22 @@ export async function assertStudio(
       .outputPath(small ? "studio-canvas-mobile.png" : "studio-canvas.png"),
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Séquence", exact: true }).click();
-  await page.locator(".sequence-card-select").first().click();
+  await activate(page.getByRole("button", { name: "Séquence", exact: true }));
+  await activate(page.locator(".sequence-card-select").first());
   if (await page.locator(".studio-right").isVisible())
-    await page
-      .locator(".studio-right")
-      .getByRole("button", { name: "Fermer", exact: true })
-      .click();
+    await activate(
+      page
+        .locator(".studio-right")
+        .getByRole("button", { name: "Fermer", exact: true }),
+    );
   // A response lost before acknowledgement is replayed with the same operation.
   await page.route("**/studio/*/document", (route) => route.abort("failed"));
   await writer()
     .getByLabel("Texte du message", { exact: true })
     .fill("Message conservé hors connexion.");
-  await writer()
-    .getByRole("button", { name: "Ajouter le message", exact: true })
-    .click();
+  await activate(
+    writer().getByRole("button", { name: "Ajouter le message", exact: true }),
+  );
   await expect(
     page.getByRole("alert").filter({ hasText: "Envoi interrompu" }),
   ).toBeVisible({ timeout: 15000 });
@@ -217,19 +226,19 @@ export async function assertStudio(
   await expect(
     page.getByRole("alert").filter({ hasText: "écriture interrompue" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Reprendre cette écriture", exact: true })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Reprendre cette écriture", exact: true }),
+  );
   await expect(
     page.getByRole("alert").filter({ hasText: "Envoi interrompu" }),
   ).toBeVisible({ timeout: 15000 });
   await page.unroute("**/studio/*/document");
-  await page
-    .getByRole("button", { name: "Réessayer l’envoi", exact: true })
-    .click();
+  await activate(
+    page.getByRole("button", { name: "Réessayer l’envoi", exact: true }),
+  );
   await saved();
   await page.reload();
-  await page.getByRole("button", { name: "Séquence", exact: true }).click();
+  await activate(page.getByRole("button", { name: "Séquence", exact: true }));
   await expect(
     page
       .locator(".sequence-content")
@@ -242,10 +251,11 @@ export async function assertStudio(
     .locator(".studio-writer")
     .getByLabel("Texte du message", { exact: true })
     .fill("Écriture de l’autre onglet.");
-  await other
-    .locator(".studio-writer")
-    .getByRole("button", { name: "Ajouter le message", exact: true })
-    .click();
+  await activate(
+    other
+      .locator(".studio-writer")
+      .getByRole("button", { name: "Ajouter le message", exact: true }),
+  );
   await expect(other.getByRole("status", { name: "Sauvegarde" })).toHaveText(
     "Enregistré en ligne",
     { timeout: 15000 },
@@ -253,23 +263,27 @@ export async function assertStudio(
   await writer()
     .getByLabel("Texte du message", { exact: true })
     .fill("Ma version en conflit.");
-  await writer()
-    .getByRole("button", { name: "Ajouter le message", exact: true })
-    .click();
+  await activate(
+    writer().getByRole("button", { name: "Ajouter le message", exact: true }),
+  );
   await expect(
     page.getByRole("alert").filter({ hasText: "Le projet a changé" }),
   ).toBeVisible({ timeout: 15000 });
   const downloadPromise = page.waitForEvent("download");
-  await page
-    .getByRole("alert")
-    .getByRole("button", { name: "Exporter la scène", exact: true })
-    .click();
+  await activate(
+    page
+      .getByRole("alert")
+      .getByRole("button", { name: "Exporter la scène", exact: true }),
+  );
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^unsent-scene-/);
-  await page
-    .getByRole("button", { name: "Recharger la version en ligne", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Séquence", exact: true }).click();
+  await activate(
+    page.getByRole("button", {
+      name: "Recharger la version en ligne",
+      exact: true,
+    }),
+  );
+  await activate(page.getByRole("button", { name: "Séquence", exact: true }));
   await expect(page.locator(".studio-statusbar")).toContainText("6 blocs");
   await expect(
     page
@@ -277,13 +291,14 @@ export async function assertStudio(
       .filter({ hasText: "Ma version en conflit." }),
   ).toHaveCount(0);
   await other.close();
-  await page.locator(".studio-project-back").click();
+  await activate(page.locator(".studio-project-back"));
   await expect(page.locator(".site-header")).toBeVisible();
   await expect(page.locator("body")).not.toHaveClass("studio-body");
-  await page
-    .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
-    .first()
-    .click();
+  await activate(
+    page
+      .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
+      .first(),
+  );
   await expect(page).toHaveURL(studioURL);
   await expect(page.locator(".studio-app")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCount(0);

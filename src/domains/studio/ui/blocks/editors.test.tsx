@@ -131,12 +131,8 @@ it.each([
       );
     }
     if (type === "condition") {
-      const left = within(
-          screen.getByRole("group", { name: "À gauche", exact: true }),
-        ),
-        right = within(
-          screen.getByRole("group", { name: "À droite", exact: true }),
-        );
+      const left = within(screen.getByRole("group", { name: "À gauche" })),
+        right = within(screen.getByRole("group", { name: "À droite" }));
       await user.selectOptions(
         left.getByLabelText("Valeur", { exact: true }),
         "variable",
@@ -199,9 +195,7 @@ it.each([
       await user.clear(value);
       await user.type(value, "next-part");
     }
-    await user.click(
-      screen.getByRole("button", { name: "Insérer le bloc", exact: true }),
-    );
+    await user.click(screen.getByRole("button", { name: "Insérer le bloc" }));
     const result = (() => applied)();
     expect(result?.type).toBe(type);
     if (type === "condition")

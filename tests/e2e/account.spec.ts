@@ -1,3 +1,4 @@
+import { activate } from "./activate";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import {
@@ -33,9 +34,9 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     const origin = new URL(page.url()).origin;
     await page.getByLabel("Adresse e-mail").fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-    await page
-      .getByRole("button", { name: "Se connecter", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Se connecter", exact: true }),
+    );
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "Confirmez votre adresse",
     );
@@ -55,9 +56,9 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       "Lectrice de nuit",
     );
     await page.getByLabel("Nom d’affichage").fill("Lectrice du matin");
-    await page
-      .getByRole("button", { name: "Enregistrer", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Enregistrer", exact: true }),
+    );
     await expect(page.getByRole("status")).toContainText(
       "nom a été enregistré",
     );
@@ -76,8 +77,8 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       page.getByRole("link", { name: "Se connecter", exact: true }),
     ).toHaveCount(0);
     await page.reload();
-    await page.getByRole("link", { name: "Mon espace", exact: true }).click();
-    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await activate(page.getByRole("link", { name: "Mon espace", exact: true }));
+    await activate(page.getByRole("button", { name: "Se déconnecter" }));
     await expect(page).toHaveURL(/\/fr\/sign-in$/);
     await page.goto(confirmationLink);
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -89,24 +90,24 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     await page.goto(recoveryLink);
     await expect(page).toHaveURL(/\/fr\/reset-password$/);
     await page.getByLabel("Nouveau mot de passe").fill(newPassword);
-    await page
-      .getByRole("button", { name: "Enregistrer le mot de passe" })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Enregistrer le mot de passe" }),
+    );
     await expect(page).toHaveURL(/\/fr\/sign-in\?notice=passwordUpdated$/);
     await page.getByLabel("Adresse e-mail").fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-    await page
-      .getByRole("button", { name: "Se connecter", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Se connecter", exact: true }),
+    );
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "incorrect",
     );
     await page.getByLabel("Mot de passe", { exact: true }).fill(newPassword);
-    await page
-      .getByRole("button", { name: "Se connecter", exact: true })
-      .click();
+    await activate(
+      page.getByRole("button", { name: "Se connecter", exact: true }),
+    );
     await expect(page).toHaveURL(/\/fr\/account$/);
-    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await activate(page.getByRole("button", { name: "Se déconnecter" }));
     const alternate = new URL(origin);
     if (
       alternate.hostname === "localhost" ||
@@ -118,9 +119,9 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       await expect(page).toHaveURL(`${alternate.origin}/fr/sign-in`);
       await page.getByLabel("Adresse e-mail").fill(email);
       await page.getByLabel("Mot de passe", { exact: true }).fill(newPassword);
-      await page
-        .getByRole("button", { name: "Se connecter", exact: true })
-        .click();
+      await activate(
+        page.getByRole("button", { name: "Se connecter", exact: true }),
+      );
       await expect(page).toHaveURL(`${alternate.origin}/fr/account`);
       await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
         "Lectrice du matin",
@@ -128,9 +129,9 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       await page
         .getByLabel("Nom d’affichage")
         .fill("Lectrice des deux adresses");
-      await page
-        .getByRole("button", { name: "Enregistrer", exact: true })
-        .click();
+      await activate(
+        page.getByRole("button", { name: "Enregistrer", exact: true }),
+      );
       await expect(page.getByRole("status")).toContainText(
         "nom a été enregistré",
       );
@@ -138,7 +139,7 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
         "Lectrice des deux adresses",
       );
-      await page.getByRole("button", { name: "Se déconnecter" }).click();
+      await activate(page.getByRole("button", { name: "Se déconnecter" }));
       await expect(page).toHaveURL(`${alternate.origin}/fr/sign-in`);
     }
     await page.goto(`${origin}/fr/account`);
