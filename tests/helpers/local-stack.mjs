@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
@@ -33,4 +35,12 @@ export function localStack() {
       ),
     mailpit: "http://127.0.0.1:55324",
   };
+}
+
+export function assertLocalApplication() {
+  const env = parseEnv(readFileSync(".env.local", "utf8"));
+  if (env.NEXT_PUBLIC_SUPABASE_URL !== localStack().url)
+    throw new Error(
+      "Browser authentication tests require an application configured with the isolated local backend.",
+    );
 }

@@ -196,6 +196,49 @@ export type Database = {
           },
         ];
       };
+      media_objects: {
+        Row: {
+          bytes: number;
+          created_at: string;
+          height: number;
+          id: string;
+          owner_id: string;
+          sha256: string;
+          state: string;
+          storage_path: string | null;
+          thumbnail_bytes: number;
+          thumbnail_path: string | null;
+          width: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          bytes: number;
+          created_at?: string;
+          height: number;
+          id: string;
+          owner_id: string;
+          sha256: string;
+          state: string;
+          storage_path?: never;
+          thumbnail_bytes: number;
+          thumbnail_path?: never;
+          width: number;
+        };
+        Update: {
+          bytes?: number;
+          created_at?: string;
+          height?: number;
+          id?: string;
+          owner_id?: string;
+          sha256?: string;
+          state?: string;
+          storage_path?: never;
+          thumbnail_bytes?: number;
+          thumbnail_path?: never;
+          width?: number;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -242,6 +285,55 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      story_assets: {
+        Row: {
+          alt_text: string;
+          asset_id: string;
+          created_at: string;
+          label: string;
+          rights_basis: string;
+          source: string;
+          state: string;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alt_text: string;
+          asset_id: string;
+          created_at?: string;
+          label: string;
+          rights_basis: string;
+          source?: string;
+          state: string;
+          story_id: string;
+        };
+        Update: {
+          alt_text?: string;
+          asset_id?: string;
+          created_at?: string;
+          label?: string;
+          rights_basis?: string;
+          source?: string;
+          state?: string;
+          story_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_assets_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: false;
+            referencedRelation: "media_objects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "story_assets_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       story_drafts: {
         Row: {
@@ -332,6 +424,37 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      begin_story_image: {
+        Args: {
+          p_actor: string;
+          p_alt_text: string;
+          p_bytes: number;
+          p_command_id: string;
+          p_expected_revision: number;
+          p_height: number;
+          p_label: string;
+          p_object_id: string;
+          p_rights_basis: string;
+          p_sha256: string;
+          p_source: string;
+          p_story_id: string;
+          p_thumbnail_bytes: number;
+          p_width: number;
+        };
+        Returns: Json;
+      };
+      complete_image_removal: {
+        Args: { p_actor: string; p_asset_id: string };
+        Returns: undefined;
+      };
+      complete_story_deletion: {
+        Args: { p_actor: string; p_story_id: string };
+        Returns: undefined;
+      };
+      complete_story_image: {
+        Args: { p_actor: string; p_asset_id: string };
+        Returns: undefined;
+      };
       duplicate_story: {
         Args: {
           p_command_id: string;
@@ -356,12 +479,42 @@ export type Database = {
         }[];
       };
       load_story_draft: { Args: { p_story_id: string }; Returns: Json };
+      prepare_story_asset_removal: {
+        Args: {
+          p_asset_id: string;
+          p_command_id: string;
+          p_expected_revision: number;
+          p_story_id: string;
+        };
+        Returns: Json;
+      };
+      prepare_story_deletion: {
+        Args: {
+          p_command_id: string;
+          p_expected_revision: number;
+          p_story_id: string;
+        };
+        Returns: Json;
+      };
       save_story_draft: {
         Args: {
           p_command_id: string;
           p_create?: boolean;
           p_expected_revision: number;
           p_patch: Json;
+          p_story_id: string;
+        };
+        Returns: Json;
+      };
+      update_story_asset: {
+        Args: {
+          p_alt_text: string;
+          p_asset_id: string;
+          p_command_id: string;
+          p_expected_revision: number;
+          p_label: string;
+          p_rights_basis: string;
+          p_source: string;
           p_story_id: string;
         };
         Returns: Json;

@@ -111,7 +111,7 @@ npm run typecheck
 
 Pour une migration autorisée, après lecture du SQL et du plan : `npx supabase db push --remote=iwuzsagrzmyxnpcsapzt --skip-vault --yes`. Pour les paramètres autorisés, après revue du diff : `npx supabase config push --remote=iwuzsagrzmyxnpcsapzt --yes`. Les flags CLI v3 sont explicites ; aucun déploiement distant automatique dans la CI. Pas de seed, rôle, secret Vault ou modification destructive ajouté implicitement. Une destruction de données distante exige une autorisation distincte.
 
-Après migration, vérifier requêtes réelles, droits intercomptes et `npx supabase db advisors --remote=iwuzsagrzmyxnpcsapzt --type security`. La commande de configuration signale que `auth.rate_limit.email_sent` est un paramètre local non géré à distance ; elle ne relève pas le quota du fournisseur hébergé. Aucun Storage/Realtime/Edge Function métier n’est déployé avant sa phase.
+Après migration, vérifier requêtes réelles, droits intercomptes et `npx supabase db advisors --remote=iwuzsagrzmyxnpcsapzt --type security`. La commande de configuration signale que `auth.rate_limit.email_sent` est un paramètre local non géré à distance ; elle ne relève pas le quota du fournisseur hébergé. Le bucket Storage privé `story-images` est ajouté en phase 3 ; Realtime et Edge Functions restent désactivés côté application.
 
 ## Frontières et Git
 
@@ -120,3 +120,11 @@ Les modèles/ports métier sont purs et protégés par les restrictions d’impo
 Les préférences du navigateur sont des réglages de l’appareil, sans données narratives ni association automatique à un compte. Le cookie de thème sert seulement au rendu initial ; la valeur durable est dans IndexedDB. La progression et sa synchronisation restent à développer en phase 6, selon les contrats prévus.
 
 À la demande du propriétaire : commits Conventional Commits en anglais et pushes réguliers directement sur `main`, branche par défaut. Respecter l’identité Git configurée ; ne pas forcer le push ou réécrire l’historique. Une phase suivante nécessite toujours sa validation distincte.
+
+## Traitement privé des images (phase 3)
+
+Le client utilisateur et ses politiques RLS restent utilisés pour tous les brouillons. Le traitement d’images et son nettoyage utilisent un client serveur dédié dans `media-admin.ts`, qui exige `SUPABASE_SECRET_KEY`. Configurer ce secret uniquement sur le serveur, sans préfixe NEXT_PUBLIC. Pour le projet hébergé autorisé : `npm run hosted:env -- --replace --with-media-secret` récupère explicitement cette clé par la CLI et la conserve uniquement dans `.env.local` ignoré, permissions `0600`. Sans cette option, `hosted:env` reste limité à la clé publique. La commande ne journalise pas les valeurs. `local:env` ajoute la clé du serveur de tests local, sans secret hébergé.
+
+La route d’import vérifie origine, utilisateur, propriétaire et schéma, borne le flux HTTP puis décode le fichier. Les RPC privilégiées ne sont exécutables que par service_role et revérifient l’acteur/propriétaire fourni par ce serveur authentifié. Aucune écriture directe du navigateur dans le bucket traité. Les fichiers sont immuables ; les chemins sont générés par SQL. Le téléchargement passe par une route authentifiée, avec cache privé sans stockage et sans optimiseur public Next.
+
+Pour préserver un serveur de développement déjà lancé, une copie de recette peut utiliser `APP_URL=http://localhost:3001` et `PLAYWRIGHT_BASE_URL=http://localhost:3001`. Les parcours compte par e-mail conservent leurs callbacks locaux port 3000 ; les nouveaux parcours histoires utilisent des comptes locaux confirmés synthétiques. `assertLocalApplication()` empêche les tests de connexion E2E d’utiliser un fichier d’environnement hébergé.

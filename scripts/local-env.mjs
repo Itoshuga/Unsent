@@ -24,9 +24,9 @@ if (!url || !key || !["127.0.0.1", "localhost"].includes(new URL(url).hostname))
   throw new Error("Expected a running local Supabase stack.");
 await writeFile(
   filename,
-  `NEXT_PUBLIC_SUPABASE_URL=${url}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${key}\nAPP_URL=http://localhost:3000\n`,
+  `NEXT_PUBLIC_SUPABASE_URL=${url}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${key}\nSUPABASE_SECRET_KEY=${status.SECRET_KEY || status.SERVICE_ROLE_KEY}\nAPP_URL=${process.env.APP_URL || "http://localhost:3000"}\n`,
   { mode: 0o600 },
 );
 console.log(
-  "Local public configuration written to ignored .env.local. No privileged key was written.",
+  "Local configuration written to ignored .env.local. The media key is server-only.",
 );

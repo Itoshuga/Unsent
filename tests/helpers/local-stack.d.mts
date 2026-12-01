@@ -7,3 +7,5 @@ export function localStack(): {
   client: () => SupabaseClient;
   mailpit: string;
 };
+
+export function assertLocalApplication(): void;

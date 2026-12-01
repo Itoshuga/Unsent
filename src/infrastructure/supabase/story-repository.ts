@@ -47,6 +47,8 @@ export function storyDatabaseError(error: {
   if (error.code === "23503") return new StoryFault("referenced");
   if (error.message?.includes("limit") || error.message?.includes("quota"))
     return new StoryFault("limit");
+  if (error.message?.startsWith("media_"))
+    return new StoryFault("media_pending");
   if (error.code?.startsWith("23") || error.code?.startsWith("22"))
     return new StoryFault("invalid");
   return new StoryFault("unavailable");
