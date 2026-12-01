@@ -4,7 +4,7 @@ Dernière mise à jour : 1 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 0 — préproduction et analyse architecturale : dossier livré, en attente de validation utilisateur. Phase 1 non commencée.** Référence principale : [AGENTS.md](../AGENTS.md), sections 43 à 46 pour Git, documentation et progression des phases.
+**Phase 0 validée par l’utilisateur ; phase 1 — fondations techniques en cours.** L’utilisateur a explicitement demandé des commits et pushes réguliers sur `main`, qui est désormais la branche locale suivie et la branche distante par défaut. Référence principale : [AGENTS.md](../AGENTS.md).
 
 ## Travail terminé
 
@@ -14,7 +14,7 @@ Dernière mise à jour : 1 décembre 2026.
 - Stratégies desktop/mobile, direction artistique, accessibilité, tests, risques, périmètre jouable et roadmap.
 - Historique local par ensembles cohérents sur `codex/preproduction-architecture`, sans changement de l’identité Git ni push.
 
-Ces éléments sont des travaux de conception. **Aucune fonctionnalité applicative n’est terminée, en cours d’implémentation ou présentée comme fonctionnelle.**
+Les éléments ci-dessus décrivent la clôture documentaire de phase 0. En phase 1, les outils, l’interface FR/EN, les parcours Auth locaux, le profil privé et les préférences IndexedDB sont implémentés ; leur recette d’intégration et navigateur reste en cours. Le moteur, le Studio et le Player ne sont pas commencés.
 
 ## Décisions importantes proposées
 

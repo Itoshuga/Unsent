@@ -1,0 +1,59 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { getPublicSupabaseConfig } from "@/config/public-env";
+import { localeFromPath } from "@/i18n/locales";
+
+export async function proxy(request: NextRequest) {
+  const locale = localeFromPath(request.nextUrl.pathname);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-unsent-locale", locale);
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
+  const config = getPublicSupabaseConfig();
+  if (
+    config &&
+    request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))
+  ) {
+    const client = createServerClient(config.url, config.key, {
+      cookieOptions: {
+        httpOnly: true,
+        secure: request.nextUrl.protocol === "https:",
+        sameSite: "lax",
+        path: "/",
+      },
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookies, cacheHeaders) {
+          cookies.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
+          requestHeaders.set("cookie", request.cookies.toString());
+          response = NextResponse.next({
+            request: { headers: requestHeaders },
+          });
+          cookies.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+          Object.entries(cacheHeaders).forEach(([key, value]) =>
+            response.headers.set(key, value),
+          );
+        },
+      },
+    });
+    await client.auth.getClaims();
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  if (/^\/(fr|en)(\/|$)/.test(request.nextUrl.pathname)) {
+    response.cookies.set("unsent-locale", locale, {
+      path: "/",
+      sameSite: "lax",
+      maxAge: 31_536_000,
+    });
+  }
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)",
+  ],
+};

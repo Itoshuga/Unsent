@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 0, préproduction uniquement.** Aucune application n’est initialisée. Les propositions documentaires ne constituent pas une validation de passage à la phase suivante.
+**État : phase 1, fondations techniques en cours.** La préproduction a été validée. Le moteur narratif, le Studio et le Player ne sont pas encore développés.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -10,8 +10,10 @@ La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégrale
 
 Le [dossier de préproduction](docs/PREPRODUCTION.md) rassemble les conclusions, les 17 livrables de la première mission et les décisions à valider. L’[audit initial](docs/AUDIT.md) décrit le dépôt avant intervention ; le [suivi du projet](docs/PROGRESS.md) précise l’état actuel et le point d’arrêt. La [roadmap](docs/ROADMAP.md) définit les critères et le périmètre des phases suivantes.
 
-Il n’existe actuellement aucune commande d’installation, de lancement, de test applicatif ou de déploiement. Les outils et dépendances seront introduits seulement après validation de la phase 0.
+Le socle utilise Node 24.23.0, npm 11.21.3 et Docker pour Supabase local. Utiliser `nvm install` puis `nvm use`, `npm ci`, `npm run db:start`, `npm run local:env` et `npm run dev`. Les services du projet utilisent les ports 55320 à 55324 pour ne pas interférer avec une autre stack locale.
+
+Les parcours de compte et les préférences locales sont en cours de recette. `npm run check` vérifie format, lint, typage, tests unitaires et build. Les vérifications d’intégration et navigateur sont ajoutées avant la clôture de phase. Aucun service distant n’est nécessaire.
 
 ## Travail dans le dépôt
 
-Commits locaux cohérents, au format Conventional Commits avec messages en anglais, sous l’identité Git configurée. Aucun push sans autorisation explicite. La documentation technique est rédigée en français ; les identifiants techniques seront en anglais.
+À la demande explicite du propriétaire, les commits sont effectués et poussés progressivement sur `main`, branche par défaut du dépôt. Conventional Commits avec messages en anglais, sous l’identité Git configurée. Aucun force push. La documentation technique est rédigée en français ; les identifiants techniques sont en anglais.
