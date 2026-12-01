@@ -1,0 +1,58 @@
+# Sécurité et exploitation responsable
+
+Statut : exigences de conception. Aucun contrôle décrit ici n’est déjà opérationnel. L’ouverture publique reste bloquée tant que permissions, modération et récupération n’ont pas été vérifiées.
+
+## Menaces et frontières
+
+Les contenus et fichiers d’un créateur, commandes client et imports sont non fiables. Les menaces prioritaires : accès aux brouillons d’autrui, fuite de sauvegardes, XSS ou script de récit, médias malveillants, exposition de clés privilégiées, modification non autorisée d’une release, abus de publication et interface fictive trompeuse.
+
+Le client facilite l’usage ; le serveur contrôle identité, autorisation, taille et schéma de chaque opération ; PostgreSQL et Storage appliquent leurs propres politiques. Une route masquée et une UUID difficile à deviner ne sont jamais une permission.
+
+## Matrice de droits cible
+
+| Ressource | Visiteur | Joueur authentifié | Auteur propriétaire | Modérateur |
+| --- | --- | --- | --- | --- |
+| Profil public, catalogue listé | Lecture publique des champs prévus | Idem | Modification de son profil | Action justifiée et auditée |
+| Brouillon, layout, média privé | Aucun | Aucun sauf propriétaire | Lecture/écriture de son histoire | Pas d’accès général implicite ; revue ciblée autorisée |
+| Release prête accessible | Lecture selon visibilité/autorisation | Idem | Nouvelle release, jamais modification des octets publiés | Bloquer visibilité/actifs par action tracée |
+| Partie, événements, snapshots | Aucun | Uniquement ses propres parties | Aucun accès aux parties des lecteurs | Pas d’accès narratif privé ordinaire |
+| Favoris et préférences | Aucun | Propres données | Propres données | Accès exceptionnel contrôlé |
+| Évaluation | Lecture agrégée publiée | Une évaluation propre modifiable | Même règle | Retrait motivé |
+| Signalement | Aucun accès aux dossiers | Créer et suivre son reçu limité | Même règle | Traitement autorisé |
+| Audit admin, suspension | Aucun | Aucun | Aucun | Rôle serveur vérifié, MFA avant production |
+
+Les rôles de modération ne proviennent jamais d’un champ de profil éditable par le client. Les vues publiques sélectionnent explicitement leurs colonnes et respectent les permissions ; ne pas exposer une table privée entière par une vue privilégiée.
+
+## Authentification et politiques
+
+Proposition initiale : e-mail/mot de passe, confirmation d’adresse et récupération par lien à usage limité, fourni par Supabase Auth. OAuth et identités anonymes distantes sont différés. Vérification des URLs de retour autorisées, limitation des tentatives et procédure de suppression/révocation de compte. Les mots de passe ne transitent pas dans les logs applicatifs.
+
+Client SSR et client navigateur séparés. Vérifier les jetons côté serveur ; ne pas autoriser à partir du seul objet de session lu dans un cookie. Pour l’identité récente et les actions sensibles, relire l’utilisateur et son statut applicatif. Aucune réponse authentifiée ou contenant un `Set-Cookie` dans un cache public partagé. Source : [guide Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs).
+
+RLS activée explicitement sur toutes les tables exposées ; refus par défaut ; politiques séparées SELECT/INSERT/UPDATE/DELETE et vérification de nouvelle ligne (`WITH CHECK`). Appartenance vérifiée par acteur et histoire, pas seulement sur une ligne principale. Les opérations sensibles passent par des fonctions limitées et des permissions interdisant les écritures directes alternatives. Tester utilisateur A contre B, utilisateur suspendu, visiteur et rôle modérateur. Source : [RLS Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+Clés publiques uniquement côté client, avec RLS ; clés secrètes/service role strictement serveur, hors Git et logs. Une clé privilégiée contourne des protections et ne doit pas être utilisée pour toutes les requêtes courantes. Les environnements local, recette et production sont séparés ; secrets dans la configuration d’exploitation. Actions serveur : vérifier origine et protection CSRF adaptée, session et permissions indépendamment des contrôles de formulaire.
+
+## Contenu et fichiers
+
+Texte narratif rendu comme texte, sans HTML exécutable. Si un format enrichi est ajouté : AST autorisé, liens limités et sanitation revue ; jamais `dangerouslySetInnerHTML` sur du contenu d’auteur. Aucun `eval`, script, iframe arbitraire, composant fourni par auteur ou chargement distant de module. CSP restrictive, en-têtes contre l’encapsulation abusive, politique de référent et limites de charge ; déployer d’abord la CSP en recette et corriger les violations réelles.
+
+Les applications fictives ne réclament jamais de véritable identifiant, mot de passe, moyen de paiement ni permission réelle de contact. Pas de formulaire narratif se présentant comme un fournisseur réel. Les champs de saisie futurs ont un contexte fictif explicite, une longueur bornée et ne remontent pas les réponses libres aux statistiques de créateurs. L’appareil fictif n’a pas accès aux vrais SMS ou contacts.
+
+Uploads initiaux : JPEG/PNG/WebP pour images et formats vocaux testés sur les navigateurs cibles. Liste blanche de MIME **et** inspection effective, taille/dimensions/durée bornées, noms d’objets serveur, quarantaine, décodage/réencodage des images et suppression de métadonnées inutiles. Refuser HTML et SVG d’auteur au premier périmètre. Aucun fetch serveur vers URL arbitraire sans contrôle SSRF ; pas d’import distant automatique.
+
+Storage privé pour brouillons et variantes, accès via politiques et signatures courtes après autorisation. Les URLs expirantes ne sont pas conservées comme identités de ressource. L’accès à un objet publié vérifie la release autorisée et son état de modération. Source : [contrôle d’accès Storage Supabase](https://supabase.com/docs/guides/storage/security/access-control).
+
+## Modération et données personnelles
+
+Avant ouverture publique : règles communautaires/conditions d’utilisation, consentement de publication, classification et avertissements, signalement d’histoire/profil/média, file de traitement, retrait, suspension, voie de contestation et traitement des droits d’auteur. L’alpha reste privée avant cela. Commentaires publics et messagerie réelle entre utilisateurs ne font pas partie du premier périmètre.
+
+Avant collecte réelle : inventaire des données, finalités, durées de conservation, région/hébergeur, procédure d’export/suppression et accès administratifs à faire valider. Les textes juridiques et conditions d’âge ne sont pas improvisés dans la préproduction technique. Ne pas présenter cette documentation comme une certification de conformité.
+
+## Observabilité et reprise
+
+Logs structurés avec code d’erreur, trace de requête, type/version de bloc et identifiants techniques minimisés ; aucun token, e-mail, texte privé de message ou réponse libre. Les logs navigateur ne remplacent pas un audit serveur. Actions sensibles : acteur, motif, cible et date, avec accès limité et rétention définie.
+
+Mesurer latence de commit local, erreurs de sync, conflits, échecs de publication, rejets de droits et consommation stockage/bande passante. Pas d’analytics tiers initial ; statistiques agrégées anonymisantes à étudier en phase ultérieure. La disponibilité d’un service ou une offre commerciale ne remplace pas un test de restauration.
+
+Avant production : sauvegarde PostgreSQL et inventaire/backup d’objets, scénario de restauration en environnement isolé, contrôle des permissions après restauration. Objectifs proposés RPO ≤24 h et RTO ≤1 jour pour sinistre plateforme, à confirmer selon offre et budget ; ils sont distincts de la sauvegarde locale par événement et ne sont pas garantis aujourd’hui. Incident : suspendre l’exposition, préserver l’audit, révoquer secrets touchés, restaurer sur copie et valider avant réouverture.
