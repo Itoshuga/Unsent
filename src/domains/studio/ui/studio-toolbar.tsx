@@ -135,14 +135,14 @@ export function StudioToolbar({ editor }: { editor: StudioEditor }) {
             onClick={() => setPreferredView("sequence")}
           >
             <List size={16} />
-            {t.sequence}
+            <span>{t.sequence}</span>
           </button>
           <button
             aria-pressed={mode === "canvas"}
             onClick={() => setPreferredView("canvas")}
           >
             <Network size={16} />
-            {t.canvas}
+            <span>{t.canvas}</span>
           </button>
         </div>
         <div className="studio-toolbar-group studio-toolbar-end">

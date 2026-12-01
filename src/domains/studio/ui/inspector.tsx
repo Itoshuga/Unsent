@@ -51,7 +51,17 @@ export function Inspector({
   if (!contribution)
     return (
       <div className="inspector-empty">
-        <p className="studio-overline">{t.properties}</p>
+        <div className="studio-panel-heading">
+          <h2>{t.properties}</h2>
+          <button
+            className="studio-icon"
+            type="button"
+            aria-label={t.close}
+            onClick={onCancel}
+          >
+            <X size={18} />
+          </button>
+        </div>
         <p>{t.inspectorEmpty}</p>
       </div>
     );

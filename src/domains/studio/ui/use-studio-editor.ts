@@ -362,9 +362,11 @@ export function useStudioEditor({
     if (small && mobilePanel && e.key === "Tab") {
       const panel =
         rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
-      const items = panel?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
-      );
+      const items = Array.from(
+        panel?.querySelectorAll<HTMLElement>(
+          'button:not(:disabled),a[href],summary,input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
       if (items?.length) {
         const first = items[0]!,
           last = items[items.length - 1]!;

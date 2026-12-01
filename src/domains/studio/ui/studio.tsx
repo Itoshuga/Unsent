@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../model/schema";
+import { useStudioViewport } from "./use-studio-viewport";
 import { useStudioEditor } from "./use-studio-editor";
 import { StudioToolbar } from "./studio-toolbar";
 import { StudioAlerts } from "./studio-alerts";
@@ -13,6 +14,7 @@ export function Studio(props: {
   locale: Locale;
 }) {
   const { rootRef, ...editor } = useStudioEditor(props);
+  const viewport = useStudioViewport();
   if (editor.closed)
     return (
       <main id="content" className="studio-loading">
@@ -30,6 +32,8 @@ export function Studio(props: {
     <main
       ref={rootRef}
       id="content"
+      style={viewport.style}
+      data-keyboard={viewport.keyboard}
       className={`studio-app ${editor.leftPanel ? "has-left" : ""} ${editor.showRight ? "has-right" : ""}`}
       tabIndex={-1}
       onKeyDown={editor.keyDown}

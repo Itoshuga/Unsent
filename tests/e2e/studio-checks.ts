@@ -27,6 +27,27 @@ export async function assertStudio(
       page.getByRole("button", { name: "Séquence", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Séquence", exact: true }).click();
+  if (small) {
+    await page
+      .getByRole("button", { name: "Ouvrir l’inspecteur", exact: true })
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: "Propriétés", exact: true }),
+    ).toBeVisible();
+    const close = page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Fermer", exact: true });
+    await close.focus();
+    await page.keyboard.press("Tab");
+    await expect(close).toBeFocused();
+    await close.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   const writer = () => page.locator(".studio-writer"),
     saved = () =>
       expect(page.getByRole("status", { name: "Sauvegarde" })).toHaveText(
@@ -39,9 +60,47 @@ export async function assertStudio(
     .fill(
       "Tu es encore là ?\nJe pensais que tu dormais.\nIl faut que je te raconte.",
     );
+  if (small) {
+    await page.evaluate(() => {
+      Reflect.set(
+        window,
+        "__unsentViewportDescriptor",
+        Object.getOwnPropertyDescriptor(window, "visualViewport"),
+      );
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: { width: innerWidth, height: 260, offsetTop: 0 },
+      });
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(page.locator(".studio-app")).toHaveAttribute(
+      "data-keyboard",
+      "true",
+    );
+    await expect(
+      writer().getByRole("button", {
+        name: "Ajouter les messages",
+        exact: true,
+      }),
+    ).toBeInViewport({ ratio: 1 });
+  }
   await writer()
     .getByRole("button", { name: "Ajouter les messages", exact: true })
     .click();
+  if (small) {
+    await page.evaluate(() => {
+      const descriptor = Reflect.get(window, "__unsentViewportDescriptor") as
+        PropertyDescriptor | undefined;
+      if (descriptor)
+        Object.defineProperty(window, "visualViewport", descriptor);
+      Reflect.deleteProperty(window, "__unsentViewportDescriptor");
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(page.locator(".studio-app")).toHaveAttribute(
+      "data-keyboard",
+      "false",
+    );
+  }
   await expect(page.locator(".sequence-card")).toHaveCount(3);
   await saved();
   await page.locator(".sequence-card-select").first().click();
@@ -225,6 +284,8 @@ export async function assertStudio(
     .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
     .first()
     .click();
+  await expect(page).toHaveURL(studioURL);
+  await expect(page.locator(".studio-app")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCount(0);
   expect(errors).toEqual([]);
   page.off("pageerror", capture);

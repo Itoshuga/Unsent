@@ -1641,3 +1641,86 @@
   cursor: pointer;
   padding: 8px 0;
 }
+.inspector-empty > .studio-panel-heading {
+  padding: 0 0 15px;
+}
+
+/* The send action stays outside the scrolling fields, including in Safari. */
+.studio-app {
+  overflow: hidden;
+}
+.studio-writer {
+  overflow: hidden;
+}
+.studio-writer form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(43dvh - 37px);
+  overflow: hidden;
+}
+.writer-fields {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.writer-fields > .studio-field {
+  margin: 3px 0 5px;
+  gap: 4px;
+}
+.writer-fields > .studio-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.writer-submit {
+  flex-shrink: 0;
+  position: static;
+}
+@media (max-width: 767px) {
+  .studio-writer form {
+    max-height: calc(42dvh - 38px);
+  }
+  .writer-submit {
+    position: static;
+  }
+}
+@media (max-width: 359px) {
+  .studio-view-switch button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 5px 8px;
+  }
+  .studio-view-switch button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 767px) {
+  .studio-app[data-keyboard="true"] {
+    grid-template-rows: 0px 0px auto minmax(0, 1fr) 0px;
+  }
+  .studio-app[data-keyboard="true"]
+    > :is(.studio-topbar, .studio-toolbar, .studio-statusbar),
+  .studio-app[data-keyboard="true"] .studio-editbar {
+    display: none;
+  }
+  .studio-app[data-keyboard="true"] .studio-center {
+    grid-template-rows: 0px minmax(0, 1fr) auto;
+  }
+  .studio-app[data-keyboard="true"] .studio-writer {
+    max-height: var(--studio-visual-height);
+  }
+  .studio-app[data-keyboard="true"] .studio-writer form {
+    max-height: calc(var(--studio-visual-height) - 38px);
+  }
+  .studio-app[data-keyboard="true"] .writer-options {
+    display: none;
+  }
+}

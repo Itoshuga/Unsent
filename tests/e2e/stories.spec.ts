@@ -14,6 +14,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
 }) =>
   withHostedProject(async (stack) => {
     test.setTimeout(240_000);
+    context.setDefaultTimeout(15_000);
     stack.trackContext(context);
     const email = `author-${randomUUID()}@example.test`,
       password = `Author-${randomUUID()}`;
@@ -157,7 +158,8 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       page.getByRole("heading", { name: "Confiance", exact: true }),
     ).toBeVisible();
     const studioURL = await assertStudio(page, context, storyURL);
-    await page.goto(storyURL + "?view=assets");
+    await page.locator(".studio-project-back").click();
+    await page.getByRole("link", { name: "Images", exact: true }).click();
     await page.getByText("Importer une image", { exact: true }).first().click();
     form = page.locator(".add-entity[open] form");
     await form.getByLabel("Image", { exact: true }).setInputFiles({

@@ -55,7 +55,7 @@ const fr = {
   saving: "Enregistrement…",
   saved: "Enregistré en ligne",
   dirty: "Modifications à enregistrer",
-  offline: "Envoi interrompu · copie locale conservée",
+  offline: "Envoi interrompu · modifications conservées dans cet onglet",
   localError:
     "La copie locale est indisponible sur ce navigateur. Gardez cet onglet ouvert jusqu’à l’enregistrement en ligne.",
   conflict:
@@ -71,7 +71,7 @@ const fr = {
   confirmLeave:
     "Certaines modifications ne sont pas enregistrées en ligne. Quitter cette scène ?",
   confirmForm:
-    "Les propriétés en cours n’ont pas été appliquées. Les abandonner ?",
+    "Une saisie n’a pas encore été appliquée à la scène. L’abandonner ?",
   confirmDelete: "Supprimer les blocs sélectionnés et leurs connexions ?",
   confirmReload:
     "Recharger et abandonner les modifications de cet onglet ? Exportez-les d’abord si vous souhaitez les conserver.",
@@ -217,7 +217,7 @@ const en: Record<keyof typeof fr, string> = {
   saving: "Saving…",
   saved: "Saved online",
   dirty: "Changes to save",
-  offline: "Sending interrupted · local copy kept",
+  offline: "Sending interrupted · edits kept in this tab",
   localError:
     "Local recovery is unavailable in this browser. Keep this tab open until the online save completes.",
   conflict:
@@ -231,7 +231,7 @@ const en: Record<keyof typeof fr, string> = {
   recoverHint:
     "Resuming checks the revision before saving. No other tab will be overwritten.",
   confirmLeave: "Some changes are not saved online. Leave this scene?",
-  confirmForm: "The current properties have not been applied. Discard them?",
+  confirmForm: "Some input has not been applied to the scene. Discard it?",
   confirmDelete: "Delete the selected blocks and their connections?",
   confirmReload:
     "Reload and discard this tab’s changes? Export them first if you want to keep them.",

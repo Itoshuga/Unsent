@@ -120,110 +120,114 @@ export function QuickWriter({
             submit();
           }}
         >
-          <div className="writer-options">
-            <Field label={t.conversation}>
-              <select
-                required
-                value={conversationId}
-                onChange={(e) => {
-                  setConversation(e.target.value);
-                  const c = source.context.conversations.find(
-                    (c) => c.id === e.target.value,
-                  );
-                  const nextSender =
-                    c?.participantIds.find(
-                      (id) => id !== source.context.settings.playerCharacterId,
-                    ) ??
-                    c?.participantIds[0] ??
-                    "";
-                  setSender(nextSender);
-                  capture({
-                    conversationId: e.target.value,
-                    senderId: nextSender,
-                  });
-                }}
-              >
-                {source.context.conversations.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t.sender}>
-              <select
-                required
-                value={senderId}
-                onChange={(e) => {
-                  setSender(e.target.value);
-                  capture({ senderId: e.target.value });
-                }}
-              >
-                {source.context.characters
-                  .filter((c) => conversation?.participantIds.includes(c.id))
-                  .map((c) => (
+          <div className="writer-fields">
+            <div className="writer-options">
+              <Field label={t.conversation}>
+                <select
+                  required
+                  value={conversationId}
+                  onChange={(e) => {
+                    setConversation(e.target.value);
+                    const c = source.context.conversations.find(
+                      (c) => c.id === e.target.value,
+                    );
+                    const nextSender =
+                      c?.participantIds.find(
+                        (id) =>
+                          id !== source.context.settings.playerCharacterId,
+                      ) ??
+                      c?.participantIds[0] ??
+                      "";
+                    setSender(nextSender);
+                    capture({
+                      conversationId: e.target.value,
+                      senderId: nextSender,
+                    });
+                  }}
+                >
+                  {source.context.conversations.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.displayName}
+                      {c.title}
                     </option>
                   ))}
-              </select>
-            </Field>
-            <details className="writer-placement" open={!compact}>
-              <summary>
-                {t.insertAfter} ·{" "}
-                {placement === "auto"
-                  ? automatic && node
-                    ? blockLabel(node, source, locale)
-                    : t.independent
-                  : placement === "independent"
-                    ? t.independent
-                    : targets.find((x) => x.id === placement)?.label}
-              </summary>
-              <BlockSelect
-                label={t.insertAfter}
-                value={placement}
-                options={[
-                  {
-                    id: "auto",
-                    label: automatic
-                      ? `${t.insertAfter} · ${node ? blockLabel(node, source, locale) : ""}`
-                      : t.independent,
-                  },
-                  { id: "independent", label: t.independent },
-                  ...targets,
-                ]}
-                locale={locale}
-                onChange={(v) => {
-                  setPlacement(v);
-                  capture({}, v);
+                </select>
+              </Field>
+              <Field label={t.sender}>
+                <select
+                  required
+                  value={senderId}
+                  onChange={(e) => {
+                    setSender(e.target.value);
+                    capture({ senderId: e.target.value });
+                  }}
+                >
+                  {source.context.characters
+                    .filter((c) => conversation?.participantIds.includes(c.id))
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.displayName}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+              <details className="writer-placement" open={!compact}>
+                <summary>
+                  {t.insertAfter} ·{" "}
+                  {placement === "auto"
+                    ? automatic && node
+                      ? blockLabel(node, source, locale)
+                      : t.independent
+                    : placement === "independent"
+                      ? t.independent
+                      : targets.find((x) => x.id === placement)?.label}
+                </summary>
+                <BlockSelect
+                  label={t.insertAfter}
+                  value={placement}
+                  options={[
+                    {
+                      id: "auto",
+                      label: automatic
+                        ? `${t.insertAfter} · ${node ? blockLabel(node, source, locale) : ""}`
+                        : t.independent,
+                    },
+                    { id: "independent", label: t.independent },
+                    ...targets,
+                  ]}
+                  locale={locale}
+                  onChange={(v) => {
+                    setPlacement(v);
+                    capture({}, v);
+                  }}
+                />
+              </details>
+            </div>
+            <Field label={t.text}>
+              <textarea
+                required
+                rows={2}
+                maxLength={batch ? 400000 : 8000}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  capture({ text: e.target.value });
+                }}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !batch &&
+                    !e.nativeEvent.isComposing
+                  ) {
+                    e.preventDefault();
+                    if (e.currentTarget.form?.reportValidity()) submit();
+                  }
                 }}
               />
-            </details>
+            </Field>
+            {text && <p className="studio-hint">{t.changesHeld}</p>}
+            {batch && <p className="studio-hint">{t.batchHint}</p>}
           </div>
-          <Field label={t.text}>
-            <textarea
-              required
-              rows={2}
-              maxLength={batch ? 400000 : 8000}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                capture({ text: e.target.value });
-              }}
-              onKeyDown={(e) => {
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey &&
-                  !batch &&
-                  !e.nativeEvent.isComposing
-                ) {
-                  e.preventDefault();
-                  if (e.currentTarget.form?.reportValidity()) submit();
-                }
-              }}
-            />
-          </Field>
-          {text && <p className="studio-hint">{t.changesHeld}</p>}
           <div className="writer-submit">
             <label className="studio-check">
               <input
@@ -241,7 +245,6 @@ export function QuickWriter({
               <CornerDownLeft size={15} />
             </button>
           </div>
-          {batch && <p className="studio-hint">{t.batchHint}</p>}
         </form>
       )}
     </details>
