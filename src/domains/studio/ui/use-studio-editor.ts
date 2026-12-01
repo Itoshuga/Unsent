@@ -135,7 +135,12 @@ export function useStudioEditor({
     problems = useMemo(() => sceneProblems(document.graph), [document.graph]);
   useEffect(() => {
     const unload = (e: BeforeUnloadEvent) => {
-      if (!leavingRef.current && (session.getSnapshot().dirty || formDirty)) {
+      if (
+        !leavingRef.current &&
+        (session.getSnapshot().dirty ||
+          session.getSnapshot().localPending ||
+          formDirty)
+      ) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -167,7 +172,7 @@ export function useStudioEditor({
   function canNavigate() {
     return (
       (!formDirty || window.confirm(t.confirmForm)) &&
-      (!view.dirty || window.confirm(t.confirmLeave))
+      (!(view.dirty || view.localPending) || window.confirm(t.confirmLeave))
     );
   }
   function error(code: string | undefined) {

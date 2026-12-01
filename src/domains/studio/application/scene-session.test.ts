@@ -5,7 +5,10 @@ import { SceneSession, type SessionPorts } from "./scene-session";
 import { SceneSaveQueue } from "../model/save-queue";
 import type { SceneReceipt } from "../ports/scene-repository";
 import type { SaveScene } from "../model/schema";
-function fixture(send: SessionPorts["send"]) {
+function fixture(
+  send: SessionPorts["send"],
+  localPorts: Partial<Pick<SessionPorts, "saveLocal" | "removeLocal">> = {},
+) {
   let ordinal = 0;
   const draft = createDraft(
     {
@@ -38,6 +41,7 @@ function fixture(send: SessionPorts["send"]) {
       removeLocal: async () => {
         local = null;
       },
+      ...localPorts,
     },
   );
   return { source, session, local: () => local };
@@ -114,4 +118,33 @@ it("stops on a conflict, preserves recovery, and refuses an incoherent pending s
   const raw = JSON.parse(JSON.stringify(local()));
   raw.pending.request.expectedRevision = 100;
   expect(SceneSaveQueue.recover(raw)).toBeNull();
+});
+
+it("waits for queued recovery cleanup when undo returns to the saved document", async () => {
+  let release: (() => void) | undefined,
+    removed = false;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const { session } = fixture(
+    async () => {
+      throw Error("No remote write expected");
+    },
+    {
+      saveLocal: () => delayed,
+      removeLocal: async () => {
+        removed = true;
+      },
+    },
+  );
+  expect(add(session, "discarded").ok).toBe(true);
+  session.undo();
+  expect(session.getSnapshot().dirty).toBe(false);
+  expect(session.getSnapshot().localPending).toBe(true);
+  await Promise.resolve();
+  expect(removed).toBe(false);
+  release!();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(removed).toBe(true);
+  expect(session.getSnapshot().localPending).toBe(false);
 });

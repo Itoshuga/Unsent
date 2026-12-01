@@ -21,6 +21,7 @@ export interface SessionView {
   canRedo: boolean;
   status: "ready" | "saving" | "offline" | "conflict" | "invalid";
   localError: boolean;
+  localPending: boolean;
   version: number;
 }
 export class SceneSession {
@@ -32,6 +33,7 @@ export class SceneSession {
   private localWrites: Promise<void> = Promise.resolve();
   private status: SessionView["status"] = "ready";
   private localError = false;
+  private pendingLocalWrites = 0;
   private view: SessionView;
   readonly sessionId: string;
   constructor(
@@ -54,6 +56,7 @@ export class SceneSession {
       canRedo: this.history.canRedo,
       status: this.status,
       localError: this.localError,
+      localPending: this.pendingLocalWrites > 0,
       version,
     };
   }
@@ -87,6 +90,7 @@ export class SceneSession {
     };
     const data = JSON.parse(JSON.stringify(raw)) as RecoveryRecord;
     const dirty = this.queue.dirty;
+    this.pendingLocalWrites++;
     this.localWrites = this.localWrites
       .then(() =>
         this.closed
@@ -100,6 +104,10 @@ export class SceneSession {
           this.localError = true;
           this.publish();
         }
+      })
+      .finally(() => {
+        this.pendingLocalWrites--;
+        this.publish();
       });
     return this.localWrites;
   }

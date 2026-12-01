@@ -9,15 +9,16 @@ export function SaveIndicator({
   view: SessionView;
   locale: Locale;
 }) {
+  const busy =
+    view.status === "saving" || (view.localPending && view.status === "ready");
   const t = studioCopy(locale),
-    Icon =
-      view.status === "saving"
-        ? LoaderCircle
-        : view.status === "offline"
-          ? CloudOff
-          : view.dirty
-            ? CloudUpload
-            : CloudCheck;
+    Icon = busy
+      ? LoaderCircle
+      : view.status === "offline"
+        ? CloudOff
+        : view.dirty
+          ? CloudUpload
+          : CloudCheck;
   const label =
     view.status === "conflict"
       ? t.conflict
@@ -25,7 +26,7 @@ export function SaveIndicator({
         ? t.invalid
         : view.status === "offline"
           ? t.offline
-          : view.status === "saving"
+          : busy
             ? t.saving
             : view.dirty
               ? t.dirty
@@ -33,12 +34,12 @@ export function SaveIndicator({
   return (
     <span
       className="studio-save-status"
-      data-state={view.status}
+      data-state={busy ? "saving" : view.status}
       title={label}
       role="status"
       aria-label={t.status}
     >
-      <Icon className={view.status === "saving" ? "is-saving" : ""} size={16} />
+      <Icon className={busy ? "is-saving" : ""} size={16} />
       <span>{label}</span>
     </span>
   );
