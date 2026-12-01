@@ -1,0 +1,48 @@
+# Direction artistique et design system initial
+
+Statut : proposition à valider, sans maquette d’application ni actifs graphiques produits. Direction : typographie lisible, matières papier/graphite, accent vert mesuré et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
+
+Le Studio privilégie la précision et la densité maîtrisée, le Player la présence et le rythme, la Community la découverte par couvertures et textes. Les composants, conventions d’état et tokens restent communs ; le téléphone n’imite pas une interface de marque existante.
+
+## Tokens de couleur proposés
+
+| Rôle sémantique | Sombre | Clair |
+| --- | --- | --- |
+| `background` | `#101315` | `#F6F3ED` |
+| `surface` | `#191D21` | `#FFFDF8` |
+| `text.primary` | `#F3EFE7` | `#202825` |
+| `text.secondary` | `#B3B8B8` | `#59665E` |
+| `accent` / focus | `#B8E889` | `#386B34` |
+| `on.accent` | `#172014` | `#FFFDF8` |
+| `separator.subtle` | `#354038` | `#D6DBD1` |
+| `danger.text` | `#EF9B93` | `#A12F2B` |
+| `warning.text` | `#E9C36F` | `#795400` |
+| `info.text` | `#93B7E5` | `#245C91` |
+
+Les séparateurs subtils ne constituent pas seuls une limite de contrôle. Les boutons/champs ont un contour ou fond distinct avec contraste vérifié, plus libellé/forme. Le succès associe icône et texte, pas seulement le vert. Les auteurs choisissent des thèmes bornés à tokens sémantiques ; toute couleur de conversation personnalisée est corrigée ou signalée si le texte n’est pas lisible.
+
+Calcul sRGB effectué en préproduction sur les combinaisons prévues : texte primaire/surface 14,78:1 sombre et 14,84:1 clair ; secondaire/surface 8,45:1 et 5,92:1 ; texte sur accent 11,92:1 et 6,22:1. Les ratios ne certifient pas des composants encore inexistants. Cible : WCAG 2.2 AA, texte normal ≥4,5:1 et grands textes/éléments non textuels concernés ≥3:1 ; recette clavier et aides techniques requise. Source : [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+## Typographie, échelle et surfaces
+
+Police système sans sérif (`system-ui`) au socle pour qualité native, temps de chargement et absence d’actif externe ; une police de marque pourra être choisie avec licence. Texte narratif et saisie mobile à 16 px minimum par défaut, interligne 1,5 ; métadonnées 14 px, UI dense 14–16 px, titres 20/28/36 px. Les très petits libellés ne portent aucune information indispensable. Toutes les tailles autorisent zoom et agrandissement.
+
+Espacements sur base de 4 px : 4/8/12/16/24/32/48. Cibles tactiles visées de 44×44 px ; contrôles desktop plus compacts uniquement si usage précis et alternative tactile. Formulaires toujours avec étiquette visible ; placeholder non substitutif.
+
+Rayons : 4 px pour contrôles denses, 8 px pour panneaux/dialogues, bulles 12–16 px avec silhouette propre au téléphone. Pas de pilule systématique ni de cartes imbriquées. Élévations : base sans ombre, un niveau pour panneau flottant, un pour dialogue ; les plans s’expriment par espacement, fond et ombre discrète. Z-index sémantiques `base/panel/menu/dialog/toast`, pas des nombres aléatoires.
+
+Icônes Lucide 16/20/24 px, trait constant, libellé ou nom accessible ; les icônes de navigation essentielles restent compréhensibles sans survol. Symboles, marque et visuels du téléphone originaux à concevoir plus tard, sans recopie d’OS réel.
+
+## Interactions et mouvement
+
+États définis pour repos, survol, pression, focus visible, sélection, désactivation, chargement, erreur et succès. Focus de 2 px avec décalage, jamais retiré sans alternative. Désactivation explique la condition manquante si elle n’est pas évidente. La sélection du canvas associe contour et statut textuel.
+
+Durées indicatives : 120–160 ms pour contrôle, 180–220 ms pour panneau, 200–280 ms pour transition narrative. Préférer opacité et translation légère ; pas de mouvement décoratif en boucle. `prefers-reduced-motion` et réglage interne réduisent/suppriment les mouvements sans changer les événements de l’histoire. Aucun clignotement nécessaire à la compréhension.
+
+## États de contenu et composants à construire en phase 1
+
+Tokens CSS et thèmes, bouton, bouton icône, lien, champ/textarea/select, checkbox/radio, dialogue, panneau/tiroir, onglets, message de statut et notification accessible. Construire uniquement les composants nécessaires aux écrans de fondation ; les primitives complexes peuvent justifier une dépendance accessible après revue, jamais tout un kit par défaut.
+
+Chargement conserve la structure et annonce l’activité ; un état vide explique l’action utile ; une erreur conserve les saisies, indique le problème et propose une récupération ; un succès important reste consultable au-delà d’un toast temporaire. Aucune fausse couverture, note ou statistique pour remplir un écran vide.
+
+Recette visuelle : thèmes clair/sombre, largeur 320 px jusqu’au grand desktop, zoom texte 200 %, navigation clavier et textes FR/EN longs. Les seuils de disposition sont ceux de [STUDIO.md](STUDIO.md) et [PLAYER.md](PLAYER.md). La validation artistique initiale n’équivaut pas à une identité commerciale définitive.
