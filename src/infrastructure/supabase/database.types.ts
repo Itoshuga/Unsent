@@ -7,13 +7,195 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1";
-  };
   public: {
     Tables: {
+      draft_chapters: {
+        Row: {
+          chapter_id: string;
+          position: number;
+          story_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          position: number;
+          story_id: string;
+          title: string;
+        };
+        Update: {
+          chapter_id?: string;
+          position?: number;
+          story_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_chapters_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "story_drafts";
+            referencedColumns: ["story_id"];
+          },
+        ];
+      };
+      draft_characters: {
+        Row: {
+          character_id: string;
+          definition: NonNullable<Json>;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          definition: NonNullable<Json>;
+          story_id: string;
+        };
+        Update: {
+          character_id?: string;
+          definition?: NonNullable<Json>;
+          story_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_characters_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "story_drafts";
+            referencedColumns: ["story_id"];
+          },
+        ];
+      };
+      draft_conversation_members: {
+        Row: {
+          character_id: string;
+          conversation_id: string;
+          position: number;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          conversation_id: string;
+          position: number;
+          story_id: string;
+        };
+        Update: {
+          character_id?: string;
+          conversation_id?: string;
+          position?: number;
+          story_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_conversation_members_story_id_character_id_fkey";
+            columns: ["story_id", "character_id"];
+            isOneToOne: false;
+            referencedRelation: "draft_characters";
+            referencedColumns: ["story_id", "character_id"];
+          },
+          {
+            foreignKeyName: "draft_conversation_members_story_id_conversation_id_fkey";
+            columns: ["story_id", "conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "draft_conversations";
+            referencedColumns: ["story_id", "conversation_id"];
+          },
+        ];
+      };
+      draft_conversations: {
+        Row: {
+          conversation_id: string;
+          kind: string;
+          story_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          kind: string;
+          story_id: string;
+          title: string;
+        };
+        Update: {
+          conversation_id?: string;
+          kind?: string;
+          story_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_conversations_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "story_drafts";
+            referencedColumns: ["story_id"];
+          },
+        ];
+      };
+      draft_scenes: {
+        Row: {
+          chapter_id: string;
+          graph: NonNullable<Json>;
+          position: number;
+          scene_id: string;
+          story_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          graph: NonNullable<Json>;
+          position: number;
+          scene_id: string;
+          story_id: string;
+          title: string;
+        };
+        Update: {
+          chapter_id?: string;
+          graph?: NonNullable<Json>;
+          position?: number;
+          scene_id?: string;
+          story_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_scenes_story_id_chapter_id_fkey";
+            columns: ["story_id", "chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "draft_chapters";
+            referencedColumns: ["story_id", "chapter_id"];
+          },
+        ];
+      };
+      draft_variables: {
+        Row: {
+          definition: NonNullable<Json>;
+          story_id: string;
+          variable_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          definition: NonNullable<Json>;
+          story_id: string;
+          variable_key: string;
+        };
+        Update: {
+          definition?: NonNullable<Json>;
+          story_id?: string;
+          variable_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_variables_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "story_drafts";
+            referencedColumns: ["story_id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -36,12 +218,154 @@ export type Database = {
         };
         Relationships: [];
       };
+      stories: {
+        Row: {
+          created_at: string;
+          id: string;
+          owner_id: string;
+          state: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id: string;
+          owner_id: string;
+          state?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          state?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      story_drafts: {
+        Row: {
+          draft_version: number;
+          entry_scene_id: string | null;
+          metadata: NonNullable<Json>;
+          player_character_id: string;
+          revision: number;
+          settings: NonNullable<Json>;
+          story_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          draft_version?: number;
+          entry_scene_id?: string | null;
+          metadata: NonNullable<Json>;
+          player_character_id?: never;
+          revision?: number;
+          settings: NonNullable<Json>;
+          story_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          draft_version?: number;
+          entry_scene_id?: string | null;
+          metadata?: NonNullable<Json>;
+          player_character_id?: never;
+          revision?: number;
+          settings?: NonNullable<Json>;
+          story_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "draft_entry_scene_fk";
+            columns: ["story_id", "entry_scene_id"];
+            isOneToOne: false;
+            referencedRelation: "draft_scenes";
+            referencedColumns: ["story_id", "scene_id"];
+          },
+          {
+            foreignKeyName: "draft_player_fk";
+            columns: ["story_id", "player_character_id"];
+            isOneToOne: false;
+            referencedRelation: "draft_characters";
+            referencedColumns: ["story_id", "character_id"];
+          },
+          {
+            foreignKeyName: "story_drafts_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: true;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      story_write_receipts: {
+        Row: {
+          command_id: string;
+          created_at: string;
+          owner_id: string;
+          request_hash: string;
+          result: NonNullable<Json>;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          command_id: string;
+          created_at?: string;
+          owner_id: string;
+          request_hash: string;
+          result: NonNullable<Json>;
+          story_id: string;
+        };
+        Update: {
+          command_id?: string;
+          created_at?: string;
+          owner_id?: string;
+          request_hash?: string;
+          result?: NonNullable<Json>;
+          story_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      duplicate_story: {
+        Args: {
+          p_command_id: string;
+          p_expected_revision: number;
+          p_new_story_id: string;
+          p_story_id: string;
+          p_title: string;
+        };
+        Returns: Json;
+      };
+      list_owned_stories: {
+        Args: { p_before?: string; p_before_id?: string; p_limit?: number };
+        Returns: {
+          chapter_count: number;
+          cover_asset_id: string;
+          id: string;
+          language: string;
+          revision: number;
+          state: string;
+          title: string;
+          updated_at: string;
+        }[];
+      };
+      load_story_draft: { Args: { p_story_id: string }; Returns: Json };
+      save_story_draft: {
+        Args: {
+          p_command_id: string;
+          p_create?: boolean;
+          p_expected_revision: number;
+          p_patch: Json;
+          p_story_id: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;
