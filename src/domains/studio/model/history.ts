@@ -1,0 +1,47 @@
+import type { SceneDocument } from "./schema";
+export function fingerprint(value: unknown): string {
+  return JSON.stringify(value);
+}
+/** Immutable snapshots share definitions; the serialized budget bounds retained history. */
+export class SceneHistory {
+  private past: SceneDocument[] = [];
+  private future: SceneDocument[] = [];
+  constructor(
+    public present: SceneDocument,
+    private readonly maxBytes = 16 * 1024 * 1024,
+  ) {}
+  get canUndo() {
+    return this.past.length > 0;
+  }
+  get canRedo() {
+    return this.future.length > 0;
+  }
+  push(next: SceneDocument) {
+    if (fingerprint(next) === fingerprint(this.present)) return false;
+    this.past.push(this.present);
+    this.present = next;
+    this.future = [];
+    let bytes = this.past.reduce((n, s) => n + fingerprint(s).length * 2, 0);
+    while (
+      this.past.length > 1 &&
+      (bytes > this.maxBytes || this.past.length > 100)
+    ) {
+      bytes -= fingerprint(this.past.shift()).length * 2;
+    }
+    return true;
+  }
+  undo() {
+    const next = this.past.pop();
+    if (!next) return false;
+    this.future.push(this.present);
+    this.present = next;
+    return true;
+  }
+  redo() {
+    const next = this.future.pop();
+    if (!next) return false;
+    this.past.push(this.present);
+    this.present = next;
+    return true;
+  }
+}

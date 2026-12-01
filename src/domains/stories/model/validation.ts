@@ -1,4 +1,4 @@
-import { builtinRegistry } from "@/core/blocks/builtins";
+import { validateDraftGraph } from "./graph-validation";
 import {
   diagnostic,
   type Diagnostic,
@@ -96,61 +96,10 @@ export function validateDraft(input: unknown): Result<Draft> {
     )
       issues.push(diagnostic("draft.variable_owner_missing"));
   }
-  for (const { chapter, scene } of scenes) {
-    const graph = scene.graph;
-    const ids = new Set(graph.blocks.map(({ id }) => id));
-    unique(
-      graph.blocks.map(({ id }) => id),
-      "draft.duplicate_id",
+  for (const { chapter, scene } of scenes)
+    issues.push(
+      ...validateDraftGraph(scene.graph, chapter.id, scene.id, story),
     );
-    unique(
-      graph.edges.map(({ id }) => id),
-      "draft.duplicate_id",
-    );
-    if (
-      graph.sceneId !== scene.id ||
-      (graph.entryBlockId && !ids.has(graph.entryBlockId))
-    )
-      issues.push(diagnostic("draft.graph_invalid"));
-    const outputs = new Set<string>();
-    const edgePorts = new Map<string, string[]>();
-    for (const edge of graph.edges) {
-      const ports = edgePorts.get(edge.fromBlockId) ?? [];
-      ports.push(edge.fromPortId);
-      edgePorts.set(edge.fromBlockId, ports);
-      const key = `${edge.fromBlockId}:${edge.fromPortId}`;
-      if (
-        !ids.has(edge.fromBlockId) ||
-        !ids.has(edge.toBlockId) ||
-        outputs.has(key)
-      )
-        issues.push(diagnostic("draft.graph_invalid"));
-      outputs.add(key);
-    }
-    for (const block of graph.blocks) {
-      const address = {
-        chapterId: chapter.id,
-        sceneId: scene.id,
-        blockId: block.id,
-      };
-      const prepared = builtinRegistry.prepare(block);
-      if (!prepared.ok)
-        issues.push(
-          ...prepared.diagnostics.map((issue) => ({ ...issue, address })),
-        );
-      else {
-        issues.push(
-          ...prepared.value
-            .validate({ address, story })
-            .map((issue) => ({ ...issue, address })),
-        );
-        const ports = new Set(prepared.value.ports.map(({ id }) => id));
-        for (const port of edgePorts.get(block.id) ?? [])
-          if (!ports.has(port))
-            issues.push(diagnostic("draft.graph_invalid", [], address));
-      }
-    }
-  }
   return issues.length
     ? { ok: false, diagnostics: issues }
     : { ok: true, value: draft };

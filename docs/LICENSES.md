@@ -51,3 +51,7 @@ Aucun média, police ou son tiers ajouté ; le symbole typographique et les styl
 ### Logo fourni par le propriétaire
 
 `public/brand/unseen.svg` provient du fichier Unseen.svg transmis par le propriétaire le 1 décembre 2026, avec demande explicite d’intégration au projet. Les tracés sont repris dans `BrandMark`. Aucune licence tierce n’est inventée ; l’autorisation d’intégration ne remplace pas la vérification des droits par le propriétaire avant diffusion commerciale.
+
+### Studio — phase 4
+
+`@xyflow/react` **13.0.3** (MIT), version exacte, est ajouté pour représenter le canvas. Ses contraintes Node ≥20 / React ≥18 couvrent Node 24 et React 19 du projet ; les signatures v13 et la couche CSS sont vérifiées dans la documentation officielle. Aucun composant Pro. Les nouvelles transitives incluent `@xyflow/system` (MIT), `zustand` (MIT), `classcat` (MIT) et `react-compiler-runtime` (MIT). Zustand reste une transitive de React Flow, sans second store métier. L’inventaire passe à **386 paquets verrouillés, aucun identifiant de licence manquant**.
