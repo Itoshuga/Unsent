@@ -11,10 +11,31 @@ export async function GET(
   const { locale } = await params;
   if (!isLocale(locale)) return new NextResponse(null, { status: 404 });
   const tokenHash = request.nextUrl.searchParams.get("token_hash");
+  const code = request.nextUrl.searchParams.get("code");
   const type = request.nextUrl.searchParams.get("type");
   const origin = getAppOrigin();
   const failure = () =>
     NextResponse.redirect(new URL(`/${locale}/sign-in?notice=expired`, origin));
+  if (request.nextUrl.searchParams.has("error") || (code && tokenHash))
+    return failure();
+  if (code) {
+    if (code.length > 2048) return failure();
+    const client = await createServerSupabase();
+    if (!client) return failure();
+    // Standard Supabase emails return a PKCE code. The verifier is an HTTP-only
+    // cookie from the initiating browser. Only two fixed internal destinations
+    // are allowed; arbitrary `next` URLs (including external URLs) are ignored.
+    const { data, error } = await client.auth.exchangeCodeForSession(code);
+    if (error || !data.session) return failure();
+    const flow =
+      request.nextUrl.searchParams.get("next") ===
+      authDestination(locale, "recovery")
+        ? "recovery"
+        : "signup";
+    return NextResponse.redirect(
+      new URL(authDestination(locale, flow), origin),
+    );
+  }
   if (
     !tokenHash ||
     tokenHash.length > 512 ||
@@ -28,6 +49,6 @@ export async function GET(
     type,
   });
   if (error) return failure();
-  // The destination is derived from the verified flow, never a user-supplied URL.
+  // Custom token_hash emails remain supported for a future SMTP provider.
   return NextResponse.redirect(new URL(authDestination(locale, type), origin));
 }

@@ -26,6 +26,10 @@
     "db:reset": "supabase db reset --local",
     "db:test": "node --test tests/integration/database.test.mjs",
     "local:env": "node scripts/local-env.mjs",
+    "hosted:env": "node scripts/hosted-env.mjs",
+    "hosted:check": "node scripts/check-hosted-auth.mjs",
+    "supabase:link": "supabase link --project-ref iwuzsagrzmyxnpcsapzt",
+    "db:remote:plan": "supabase db push --remote=iwuzsagrzmyxnpcsapzt --dry-run --skip-vault",
     "licenses": "node scripts/dependency-inventory.mjs"
   },
   "dependencies": {

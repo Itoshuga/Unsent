@@ -24,7 +24,7 @@ async function localEmailLink(email: string, subject: string) {
         const messages = messagesSchema.parse(await response.json()).messages;
         id = messages.find(
           (message) =>
-            message.Subject.includes(subject) &&
+            message.Subject.toLowerCase().includes(subject.toLowerCase()) &&
             message.To.some((to) => to.Address === email),
         )?.ID;
         return !!id;
@@ -36,15 +36,19 @@ async function localEmailLink(email: string, subject: string) {
   const message = messageSchema.parse(await response.json());
   const href = [...message.HTML.matchAll(/href="([^"]+)"/g)]
     .map((match) => match[1]?.replaceAll("&amp;", "&"))
-    .find((value) => value?.includes("/auth/confirm"));
-  if (!href || new URL(href).origin !== "http://localhost:3000")
+    .find((value) => value?.includes("/auth/v1/verify"));
+  if (
+    !href ||
+    new URL(href).origin !== stack.url ||
+    new URL(href).searchParams.get("redirect_to")?.split("?")[0] !==
+      "http://localhost:3000/fr/auth/confirm"
+  )
     throw new Error("Expected a local confirmation link.");
   return href;
 }
 
 test("registers, confirms email, edits a private profile, signs in and recovers a password", async ({
   page,
-  context,
 }) => {
   const email = `account-${randomUUID()}@example.test`;
   const password = `First-${randomUUID()}`;
@@ -59,7 +63,7 @@ test("registers, confirms email, edits a private profile, signs in and recovers 
     await expect(page.getByRole("status")).toContainText(
       "confirmer votre inscription",
     );
-    const confirmationLink = await localEmailLink(email, "Confirmez");
+    const confirmationLink = await localEmailLink(email, "Confirm");
     await page.goto("/fr/sign-in");
     await page.getByLabel("Adresse e-mail").fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
@@ -99,8 +103,7 @@ test("registers, confirms email, edits a private profile, signs in and recovers 
     await expect(page.getByRole("status")).toContainText(
       "lien de récupération",
     );
-    const recoveryLink = await localEmailLink(email, "récupération");
-    await context.clearCookies();
+    const recoveryLink = await localEmailLink(email, "Reset");
     await page.goto(recoveryLink);
     await expect(page).toHaveURL(/\/fr\/reset-password$/);
     await page.getByLabel("Nouveau mot de passe").fill(newPassword);

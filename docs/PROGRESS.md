@@ -6,6 +6,8 @@ Dernière mise à jour : 1 décembre 2026.
 
 **Phase 2 — moteur narratif terminé et vérifié, en attente de validation utilisateur. Phase 3 non commencée.** La demande « Continue avec l’étape suivante » a autorisé cette phase après les fondations. L’utilisateur demande des commits/pushes progressifs directement sur `main`, branche locale suivie et branche distante par défaut confirmée.
 
+**Complément autorisé : liaison Supabase hébergée.** À la demande du propriétaire, l’application utilise désormais le projet existant `iwuzsagrzmyxnpcsapzt` en ligne. Migration des profils appliquée, RLS et Auth contrôlés, configuration publique dans `.env.local` ignoré. Les liens standards PKCE sont maintenant pris en charge ; pas de changement de forfait ni de fournisseur SMTP. Deux comptes synthétiques ont vérifié Auth/API/RLS et connexion/profil/déconnexion dans Chromium, puis ont été supprimés. 42 tests unitaires passent ; recette CI des e-mails standards en cours. Les preuves locales antérieures restent historiques ; le développement applicatif cible le backend hébergé, les tests automatisés conservent une base locale isolée. La phase 3 n’est pas commencée.
+
 ## Réalisations
 
 - Phases 0/1 : préproduction, socle Next/React/TypeScript strict, design system initial FR/EN, authentification/profil privé Supabase local, préférences transactionnelles IndexedDB et infrastructure de tests/CI. Les preuves et limites restent dans [PHASE_1_REVIEW.md](PHASE_1_REVIEW.md).
