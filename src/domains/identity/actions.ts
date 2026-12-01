@@ -8,7 +8,6 @@ import { isLocale, type Locale } from "@/i18n/locales";
 import {
   authErrorCode,
   authDestination,
-  displayNameSchema,
   emailSchema,
   passwordSchema,
   signInSchema,
@@ -144,29 +143,4 @@ export async function signOut(locale: Locale) {
   if (error) redirect(`/${locale}/account?notice=signOutFailed`);
   revalidatePath("/", "layout");
   redirect(`/${locale}/sign-in`);
-}
-
-export async function updateProfile(
-  _previous: FormState,
-  form: FormData,
-): Promise<FormState> {
-  const parsed = displayNameSchema.safeParse(form.get("displayName"));
-  if (!parsed.success)
-    return { status: "error", error: "invalid_name", field: "displayName" };
-  const client = await createServerSupabase();
-  if (!client) return { status: "error", error: "unavailable" };
-  const {
-    data: { user },
-    error,
-  } = await client.auth.getUser();
-  if (!user || error) return { status: "error", error: "invalid_session" };
-  const { error: updateError } = await client
-    .from("profiles")
-    .update({ display_name: parsed.data })
-    .eq("user_id", user.id)
-    .select("user_id")
-    .single();
-  if (updateError) return { status: "error", error: "save_failed" };
-  revalidatePath("/", "layout");
-  return { status: "success", message: "saved", displayName: parsed.data };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { displayNameSchema } from "@/domains/profiles/model/profile";
 
 export const authModes = [
   "sign-in",
@@ -17,11 +18,6 @@ export const passwordSchema = z
   .string()
   .min(12, { error: "invalid_password" })
   .max(128, { error: "invalid_password" });
-export const displayNameSchema = z
-  .string()
-  .trim()
-  .min(1, { error: "invalid_name" })
-  .max(60, { error: "invalid_name" });
 export const signInSchema = z.object({
   email: emailSchema,
   password: z

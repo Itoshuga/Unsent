@@ -27,5 +27,5 @@ await writeFile(
   ) + "\n",
 );
 console.log(
-  `Inventoried ${rows.length} locked packages. ${rows.filter((p) => p.license === "REVIEW_REQUIRED").length} require license review.`,
+  `Inventoried ${rows.length} locked packages. ${rows.filter((p) => p.license === "REVIEW_REQUIRED").length} have missing license identifiers. Conditional licenses still require review before distribution.`,
 );

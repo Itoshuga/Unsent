@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
-import { initialFormState } from "@/domains/identity/model/auth";
-import { updateProfile } from "@/domains/identity/actions";
+import { initialProfileState } from "./model/profile";
+import { updateProfile } from "./actions";
 import { Button } from "@/ui/button";
 import { Field } from "@/ui/field";
 
@@ -18,7 +18,7 @@ export function ProfileForm({
   const t = getDictionary(locale);
   const [state, action, pending] = useActionState(
     updateProfile,
-    initialFormState,
+    initialProfileState,
   );
   return (
     <form action={action} className="form-stack" aria-busy={pending}>

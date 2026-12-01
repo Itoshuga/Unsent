@@ -65,7 +65,11 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form onSubmit={save} className="form-stack" aria-busy={!ready || saving}>
+    <form
+      onSubmit={save}
+      className="form-stack"
+      aria-busy={(!ready && status !== "unavailable") || saving}
+    >
       {!ready && status !== "unavailable" && (
         <p role="status">{t.preferences.loading}</p>
       )}
