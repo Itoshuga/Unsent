@@ -4,11 +4,13 @@ Dernière mise à jour : 2 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 5 — Smartphone virtuel et Player livré pour validation.** La demande de poursuivre autorise cette phase après le Studio. Le [bilan de phase 5](PHASE_5_REVIEW.md) décrit le Player privé, l’aperçu commun, la reprise locale et les limites. Aucun début de publication, synchronisation distante de parties ou communauté.
+**Phase 6 — Persistance et publication, recette finale en cours.** La demande de poursuivre autorise cette phase. Le [bilan de phase 6](PHASE_6_REVIEW.md) décrit les releases figées, les parties synchronisées, les conflits explicites et la publication progressive. Le Player privé de phase 5 et la simulation restent disponibles ; aucun catalogue communautaire n’est commencé.
 
-Quatre jalons sont poussés : `fb10e8b` (images narratives et variables de simulation protégées), `aa0909b` (copies figées, coordinateur et persistance locale), `1cab2e4` (téléphone et simulation) et `72b8a61` (choix visibles, modules d’applications et commandes restaurables). Leurs CI sont vertes. Le commit de clôture ne modifie que la documentation et les captures. `main` reste la branche par défaut ; `AGENTS.md` est inchangé.
+La phase a été réalisée dans une copie Git isolée pour préserver le Studio de l’autre agent. Ses commits `693538e` et `2225b9e` ont été intégrés sans modification des fichiers du domaine Studio. Les jalons de phase 6 sont `d29268f` (schéma, contrats et transactions), `cdf320c` (parcours de publication et reprise), `dfbf841` (intégration du Studio) et `b9fe090` (état acquitté, conflits et récupération), poussés sur main. `AGENTS.md` est inchangé.
 
-Depuis **Mes histoires → projet → Présentation**, **Tester dans le Player** ouvre la lecture privée. **Simulation**, dans la barre inférieure du Studio, ouvre le même téléphone avec les commandes de test. La phase 6 nécessite une nouvelle demande après livraison du bilan.
+Depuis **Mes histoires → projet → Publication**, choisir et vérifier les chapitres puis publier une copie privée ou jouable par lien par les membres connectés. **Mes parties**, dans l’en-tête, retrouve les sauvegardes. Une partie reste liée à sa release ; l’ajout de chapitres compatibles nécessite une confirmation et conserve l’ancienne partie. **La phase 7 attend une nouvelle demande après le bilan.**
+
+Contrôles de code, build, 153 tests unitaires et trois gardes passent. Les quatre suites API/Storage passent. La recette globale intégrant le Studio et la vérification CI de 72 parcours sont en cours. Les preuves historiques des phases précédentes restent ci-dessous.
 
 ## Refonte de l’accueil après la phase 5
 
@@ -20,13 +22,13 @@ Le sélecteur est ensuite modernisé : déclencheur à dimensions fixes, menu fl
 
 Cet ajustement passe format/lint/typages, les 135 tests unitaires, le build et 30 E2E ciblés Chromium/Firefox/Safari mobile sur la version de production. Le header et son menu restent dans le cadre aux neuf largeurs vérifiées de 320 à 1440 px en FR/EN. Captures et détails dans le bilan ; aucune nouvelle dépendance ni évolution du backend.
 
-Les sections expliquent simplement le jeu, le Studio et le parcours de création, avec des illustrations originales. FR/EN, clair/sombre et navigation compacte sont vérifiés. **Aucune phase 6 n’est commencée.** Le [bilan de la refonte](HOME_REVIEW.md) rassemble décisions, captures et recette ; le logo et les médias fournis sont inventoriés dans [LICENSES.md](LICENSES.md).
+Les sections expliquent simplement le jeu, le Studio et le parcours de création, avec des illustrations originales. FR/EN, clair/sombre et navigation compacte sont vérifiés. Ce jalon précédait la phase 6. Le [bilan de la refonte](HOME_REVIEW.md) rassemble décisions, captures et recette ; le logo et les médias fournis sont inventoriés dans [LICENSES.md](LICENSES.md).
 
 Médias `0e4f415` et interface/tests `7b1474f` poussés sur main. Contrôles de code et build valides, 135 tests unitaires, trois gardes, trois suites API/Storage et 36 E2E locaux Chromium/Firefox/Safari mobile réussis. La [CI du code `7b1474f`](https://github.com/Itoshuga/Unsent/actions/runs/46851123415) est **verte**, avec **48 E2E Chromium/Firefox/WebKit desktop/mobile**. Le contrôle en lecture seule après les recettes confirme zéro compte synthétique restant. La prévisualisation temporaire est arrêtée et sa copie d’environnement supprimée ; le serveur 3000 est préservé sur ses deux hôtes. Aucun changement de dépendances, de schéma, de backend ou de configuration d’origines.
 
 ## Refonte de Mes histoires
 
-À la demande du propriétaire, `/[locale]/stories` devient une bibliothèque de cartes avec couvertures privées, recherche par titre et tri. La création s’ouvre dans un dialogue court avec réglages avancés repliés, conservation de la saisie et retour du focus. États vide, sans résultat et chargement sont repris ; la recherche reste limitée à la page chargée et l’indique quand la bibliothèque est paginée. Les accès privés, actions serveur, curseurs et reprises de suppression sont conservés. Le [bilan de la bibliothèque](LIBRARY_REVIEW.md) décrit les décisions et la recette. Aucun changement de backend ni début de phase 6.
+À la demande du propriétaire, `/[locale]/stories` devient une bibliothèque de cartes avec couvertures privées, recherche par titre et tri. La création s’ouvre dans un dialogue court avec réglages avancés repliés, conservation de la saisie et retour du focus. États vide, sans résultat et chargement sont repris ; la recherche reste limitée à la page chargée et l’indique quand la bibliothèque est paginée. Les accès privés, actions serveur, curseurs et reprises de suppression sont conservés. Le [bilan de la bibliothèque](LIBRARY_REVIEW.md) décrit les décisions et la recette. Ce jalon ne modifiait pas le backend et précédait la phase 6.
 
 Format/lint/typages, 135 tests unitaires et build passent. Les trois parcours bibliothèque Chromium/Firefox/Safari mobile sont validés sur le build de production ; le parcours auteur complet Chromium, y compris couverture privée, Studio/Player, duplication et suppression, passe aussi. Contrôle visuel sur sept largeurs de 320 à 1440 px en FR/EN et clair/sombre, sans débordement de page ou de dialogue. Les comptes de recette et leurs sessions sont nettoyés ; le serveur de développement est préservé.
 
@@ -56,6 +58,7 @@ Le contrôle des 25 bundles client du dernier build ne trouve aucune des clés s
 
 ## Fonctions disponibles
 
+- Publication versionnée par chapitres, accès privé ou par lien, médias épinglés et historique immuable. Parties publiées synchronisées, conflits explicites, archives/export/import et continuation additive confirmée.
 - Accueil cinématographique FR/EN avec le logo et la vidéo fournis, thèmes clair/sombre, en-tête compact et actions adaptées à la session. Un membre retrouve ses histoires et ses préférences sans nouvelle proposition d’inscription.
 - Authentification, récupération, sessions, profil et préférences. Les origines `http://localhost:3000` et `http://127.0.0.1:3000` sont prises en charge ; les retours d’e-mail conservent l’origine réelle.
 - Histoires privées, métadonnées, chapitres/scènes, personnages, conversations, variables, duplication et suppression protégée. Images privées avec traitement Sharp, miniatures, droits, déduplication et reprise des opérations incomplètes.
@@ -83,7 +86,7 @@ La CI réserve les identifiants privilégiés au job de confiance sur main ; les
 
 ## Backend hébergé et sécurité
 
-Backend exclusif : **iwuzsagrzmyxnpcsapzt**. Quatre migrations appliquées : fondation des identités, gestion des brouillons, images privées et `20261201150013_studio_scene_editing.sql`. Types régénérés depuis le schéma hébergé ; plan distant sans migration en attente. Les **13 tables publiques ont la RLS activée**. Le bucket `story-images` reste privé.
+Backend exclusif : **iwuzsagrzmyxnpcsapzt**. Sept migrations appliquées : les quatre fondations identités/brouillons/images/Studio, puis `20261202125009_published_releases_and_progression.sql`, `20261202130327_release_access_and_deletion_guards.sql` et `20261202130535_narrow_server_actor_checks.sql`. Types régénérés depuis le schéma hébergé ; plan distant sans migration en attente. Les **19 tables publiques ont la RLS activée**. Le bucket `story-images` reste privé.
 
 L’[ADR 0007](decisions/0007-studio-editing-and-scene-persistence.md) décrit le contrat Studio. Les écritures d’auteur utilisent le JWT utilisateur, des transactions et la révision commune du brouillon. Une position seule n’écrit pas le JSON narratif. Le traitement des images reste strictement serveur ; `.env.local` est ignoré et protégé en 0600. Aucune clé privilégiée ne part au navigateur.
 
@@ -99,4 +102,4 @@ Les budgets de performance sur appareils réels, la réconciliation périodique 
 
 ## Point d’arrêt
 
-Livrer le bilan et attendre la validation du propriétaire. **Phase 6 — Persistance et publication : non commencée.** La [roadmap](ROADMAP.md) définit le périmètre de la prochaine phase.
+Livrer le bilan et attendre la validation du propriétaire. **Phase 7 — Communauté : non commencée.** La [roadmap](ROADMAP.md) définit le périmètre de la prochaine phase.

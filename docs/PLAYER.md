@@ -1,6 +1,6 @@
 # Player et smartphone fictif
 
-Statut : premier Player privé et aperçu commun livrés en phase 5 pour validation. [Bilan et limites](PHASE_5_REVIEW.md), [ADR 0008](decisions/0008-private-player-and-isolated-simulation.md). Les paragraphes concernant vocaux, releases, synchronisation et retrait modéré décrivent la cible des prochaines phases, pas des fonctionnalités déclarées livrées. Le téléphone constitue l’environnement de jeu ; la messagerie est une application de cet environnement.
+Statut : Player privé et aperçu commun livrés en phase 5, complétés par la lecture publiée et sa synchronisation en [phase 6](PHASE_6_REVIEW.md). [Bilan et limites](PHASE_5_REVIEW.md), [ADR 0008](decisions/0008-private-player-and-isolated-simulation.md). Les paragraphes concernant les vocaux et les fonctions d’exploitation non décrites dans les bilans restent la cible des prochaines phases. Le téléphone constitue l’environnement de jeu ; la messagerie est une application de cet environnement.
 
 ## Conteneur et applications
 

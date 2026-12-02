@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 5 — Smartphone virtuel et Player livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil FR/EN avec le logo fourni, une introduction vidéo et des actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; le Player privé et la simulation commune sont implémentés ; publication et synchronisation des parties attendent la phase 6.
+**État : phase 6 — Persistance et publication, recette finale en cours.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil FR/EN avec le logo fourni, une introduction vidéo et des actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; le Player privé et la simulation commune sont implémentés ; publication versionnée et synchronisation des parties sont implémentées ; la communauté attend la phase 7.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -30,6 +30,8 @@ Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : h
 
 La [refonte de l’édition dans le Studio](docs/STUDIO_REVIEW.md) ajoute les blocs directement au double-clic, par dépôt ou par toucher sur écran compact. Les propriétés s’enregistrent automatiquement, dans le bloc, le panneau droit ou une fenêtre selon la préférence du compte. Personnages et conversations peuvent se créer sur place pour renseigner les messages. Les blocs inachevés restent sauvegardables et sont signalés avant toute lecture.
 
-Le [bilan de phase 5](docs/PHASE_5_REVIEW.md) présente le téléphone, les choix, les images privées, les réglages et la reprise sur cet appareil. Depuis un projet : **Tester dans le Player**. Dans le Studio : **Simulation**, puis choix du point de départ. Le backend reste Supabase en ligne ; IndexedDB conserve uniquement les copies et sessions locales prévues par l’architecture. La publication et la reprise interappareils ne sont pas encore disponibles.
+Le [bilan de phase 5](docs/PHASE_5_REVIEW.md) présente le téléphone, les choix, les images privées, les réglages et la reprise sur cet appareil. Depuis un projet : **Tester dans le Player**. Dans le Studio : **Simulation**, puis choix du point de départ. Le backend reste Supabase en ligne ; IndexedDB conserve uniquement les copies et sessions locales prévues par l’architecture. La phase 6 ajoute la publication et la reprise interappareils pour les parties publiées.
 
 Le [bilan de la refonte de l’accueil](docs/HOME_REVIEW.md) présente la vidéo de fond en boucle avec texte et overlay immédiats, le sélecteur FR/EN et le bouton cyclique clair/sombre/système de l’en-tête. Les actions restent adaptées à la session. Cette finition précède la phase 6.
+
+Le [bilan de phase 6](docs/PHASE_6_REVIEW.md) décrit la publication de chapitres depuis **Mes histoires → projet → Publication**, la reprise dans **Mes parties**, les conflits entre appareils et l’export/import de sauvegardes. Les versions sont figées ; une mise à jour compatible se fait explicitement, en conservant la partie d’origine. La lecture par lien exige un compte connecté ; aucun catalogue communautaire n’est encore exposé.

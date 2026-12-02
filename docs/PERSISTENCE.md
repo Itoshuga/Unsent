@@ -1,6 +1,6 @@
 # Sauvegarde locale et synchronisation
 
-Statut : stratégie proposée. Objectif : chaque événement confirmé est durable localement, puis synchronisé par une file fiable. La fermeture d’un onglet ne doit pas constituer le mécanisme de sauvegarde.
+Statut : persistance et synchronisation des parties publiées implémentées en phase 6 ; [bilan et limites](PHASE_6_REVIEW.md). Les paragraphes ci-dessous décrivent la cible générale ; la tranche actuelle utilise des lots par transaction, des checkpoints toutes les cinquante écritures et un échantillonnage distant des seules observations d’horloge de dix secondes. Objectif : chaque événement confirmé est durable localement, puis synchronisé par une file fiable. La fermeture d’un onglet ne doit pas constituer le mécanisme de sauvegarde.
 
 ## Stockage local et transaction d’un événement
 

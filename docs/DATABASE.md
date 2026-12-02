@@ -110,3 +110,22 @@ Les configurations détaillées passent par le registre et les schémas côté a
 ## Session locale de phase 5
 
 Aucune migration PostgreSQL nouvelle. IndexedDB `unsent-player` possède trois stores : `runs` (contrôle moteur, téléphone et version CAS), `sources` (copie figée) et `messages` (nouveaux messages, clé session/séquence). Leur transaction est commune. Les clés séparent propriétaire/histoire/mode, et un recommencement remplace source et messages atomiquement. La source n’est pas écrite à chaque message ; le contrôle ne contient pas les tableaux de conversations. Ce stockage n’est pas encore la base distante de parties prévue pour la phase 6.
+
+## Releases et parties publiées — phase 6
+
+Six tables s’ajoutent aux fondations précédentes :
+
+| Table | Responsabilité | Accès navigateur |
+| --- | --- | --- |
+| `story_releases` | Source immuable, hash, révision, numéro, continuations ; visibilité séparée du contenu | Lecture des versions autorisées |
+| `release_assets` | Références des objets image immuables, sans copie des fichiers | Lecture via release autorisée |
+| `player_runs` | Propriétaire, release, parent, tête de synchronisation et contrôle compact | Lecture du propriétaire |
+| `player_messages` | Messages append-only, unicité `(run_id, sequence)` | Lecture du propriétaire |
+| `player_batches` | Reçus et événements, unicité du batch et de la tête par partie | Lecture du propriétaire |
+| `player_checkpoints` | Contrôles périodiques et avant reprise de chapitre | Lecture du propriétaire |
+
+Toutes ont RLS et des grants explicites. Le navigateur n’a aucun DML direct. `commit_story_release` et `commit_player_batch` sont réservées au rôle serveur et restent `security invoker`. Les handlers vérifient `auth.getUser()`, origine, limites, schémas et propriété avant l’appel. Une confirmation de lot et son journal sont atomiques. Les migrations évitent d’accorder au rôle serveur un accès général à `auth.users` : identité vérifiée par Auth côté application, propriété et clés étrangères côté SQL.
+
+Un trigger bloque les changements de contenu d’une release même avec un client serveur. Les références empêchent la suppression physique d’un objet épinglé ; un autre trigger empêche son passage en état `deleting`. Un récit ayant des releases ne peut pas commencer sa suppression ordinaire. Le retrait d’accès s’effectue par la visibilité, sans réécriture du manifeste. La stratégie légale et les purges définitives restent au jalon d’exploitation.
+
+Le [bilan de phase 6](PHASE_6_REVIEW.md) précise les bornes, les checkpoints et le protocole de conflit. La génération de types est effectuée depuis le schéma hébergé ; Docker et une base locale ne sont jamais requis.

@@ -1,6 +1,6 @@
 # Publication, versions et extensions de chapitres
 
-Statut : stratégie proposée. Un brouillon mutable et une release publiée ne partagent aucun graphe mutable ni pointeur de ressource remplaçable.
+Statut : première tranche implémentée en phase 6 ; [bilan et limites](PHASE_6_REVIEW.md). Les sections ci-dessous conservent la stratégie cible. L’accès initial est privé ou par lien pour les membres connectés ; le catalogue et les grants de testeurs sont différés. Un brouillon mutable et une release publiée ne partagent aucun graphe mutable ni pointeur de ressource remplaçable.
 
 ## Cycle de publication atomique
 
