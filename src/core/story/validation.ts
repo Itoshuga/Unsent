@@ -19,6 +19,8 @@ export function indexStory(story: StoryDocument): StoryIndex {
     characters: new Map(story.characters.map((item) => [item.id, item])),
     conversations: new Map(story.conversations.map((item) => [item.id, item])),
     variables: story.variables,
+    assets: new Map(story.assets.map((a) => [a.id, a])),
+
     sceneChapters: new Map(
       story.chapters.flatMap((chapter) =>
         chapter.scenes.map((scene) => [scene.id, chapter.id] as const),

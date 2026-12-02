@@ -57,6 +57,20 @@ function fixture(): StudioScene {
           participantIds: [player.id, "emma"],
         },
       ],
+      assets: [
+        {
+          id: "53ce3c27-c993-42a3-89a9-c360f857c123",
+          label: "Photo du quai",
+          altText: "Le quai vide",
+          rightsBasis: "original",
+          source: "",
+          mimeType: "image/webp",
+          state: "ready",
+          width: 320,
+          height: 240,
+          bytes: 1000,
+        },
+      ],
       variables: [
         {
           id: "trust",
@@ -75,6 +89,7 @@ function fixture(): StudioScene {
 }
 it.each([
   "message.text",
+  "message.image",
   "choice",
   "condition",
   "variable.set",
@@ -119,6 +134,11 @@ it.each([
       await user.type(
         screen.getByLabelText("Texte du message", { exact: true }),
         "Hello Emma",
+      );
+    if (type === "message.image")
+      await user.selectOptions(
+        screen.getByLabelText("Image privée", { exact: true }),
+        "53ce3c27-c993-42a3-89a9-c360f857c123",
       );
     if (type === "choice") {
       await user.type(

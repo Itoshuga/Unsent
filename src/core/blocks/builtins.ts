@@ -8,8 +8,11 @@ import { transitionBlock } from "./transition/definition";
 import { endingBlock } from "./end/definition";
 import { chapterWaitBlock } from "./chapter-wait/definition";
 
+import { imageBlock } from "./image/definition";
+
 export const builtinModules = Object.freeze([
   messageBlock,
+  imageBlock,
   choiceBlock,
   conditionBlock,
   assignmentBlock,

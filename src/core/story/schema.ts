@@ -102,6 +102,7 @@ export interface StoryIndex {
   readonly characters: ReadonlyMap<string, Character>;
   readonly conversations: ReadonlyMap<string, Conversation>;
   readonly variables: StoryDocument["variables"];
+  readonly assets: ReadonlyMap<string, StoryDocument["assets"][number]>;
   readonly sceneChapters: ReadonlyMap<string, string>;
   readonly blocksByScene: ReadonlyMap<string, ReadonlySet<string>>;
 }

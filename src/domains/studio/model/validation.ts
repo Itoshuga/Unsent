@@ -19,6 +19,12 @@ export function sceneIndex(
     characters: new Map(source.context.characters.map((c) => [c.id, c])),
     conversations: new Map(source.context.conversations.map((c) => [c.id, c])),
     variables: source.context.variables,
+    assets: new Map(
+      source.context.assets
+        .filter((a) => a.state === "ready")
+        .map((a) => [a.id, a]),
+    ),
+
     sceneChapters: new Map(scenes.map((s) => [s.id, s.chapterId])),
     blocksByScene: new Map(
       scenes.map((s) => [

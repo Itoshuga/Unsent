@@ -51,6 +51,10 @@ export function validateDraft(input: unknown): Result<Draft> {
     characters: new Map(draft.characters.map((item) => [item.id, item])),
     conversations: new Map(draft.conversations.map((item) => [item.id, item])),
     variables: draft.variables,
+    assets: new Map(
+      draft.assets.filter((a) => a.state === "ready").map((a) => [a.id, a]),
+    ),
+
     sceneChapters: new Map(
       scenes.map(({ chapter, scene }) => [scene.id, chapter.id]),
     ),

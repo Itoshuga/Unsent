@@ -49,6 +49,7 @@ export function reduceEvent(
               sequence: event.sequence,
               senderId: payload.senderId,
               text: payload.text,
+              ...(payload.attachment ? { attachment: payload.attachment } : {}),
             },
           ],
         },

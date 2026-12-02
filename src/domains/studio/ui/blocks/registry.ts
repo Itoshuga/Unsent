@@ -6,8 +6,10 @@ import { delayEditor } from "./delay/editor";
 import { transitionEditor } from "./transition/editor";
 import { endEditor } from "./end/editor";
 import { chapterWaitEditor } from "./chapter-wait/editor";
+import { imageEditor } from "./image/editor";
 export const blockContributions = [
   messageEditor,
+  imageEditor,
   choiceEditor,
   conditionEditor,
   variableEditor,

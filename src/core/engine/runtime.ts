@@ -115,7 +115,26 @@ function observedClock(state: NarrativeState, clock: Clock): Clock {
     activeTimeMs: clock.activeTimeMs,
   };
 }
-function guard(state: NarrativeState, command: Command, clock: Clock): void {
+function guard(
+  state: NarrativeState,
+  command: Command,
+  clock: Clock,
+  guardContent: NarrativeContent,
+): void {
+  if (command.type === "simulation.variable") {
+    if (state.mode !== "simulation" || state.status !== "paused")
+      throw new NarrativeFault("simulation.variable_forbidden");
+    validateEffect(
+      {
+        type: "variable.changed",
+        reference: command.reference,
+        value: command.value,
+      },
+      state,
+      guardContent,
+    );
+    return;
+  }
   if (command.type === "advance") {
     if (state.status !== "running")
       throw new NarrativeFault("command.invalid_status");
@@ -163,6 +182,13 @@ function validateEffect(
         ?.participantIds.includes(effect.senderId)
     )
       throw new NarrativeFault("message.invalid_participant");
+    if (
+      effect.attachment &&
+      !content.index.assets
+        .get(effect.attachment.assetId)
+        ?.mimeType.startsWith("image/")
+    )
+      throw new NarrativeFault("asset.image_missing");
   } else if (effect.type === "variable.changed") {
     readVariable(state.variables, effect.reference, state.cursor.sceneId);
     const definition = content.story.variables.find(
@@ -224,7 +250,7 @@ export function decide(
   let clock: Clock;
   try {
     clock = observedClock(state, command.clock);
-    guard(state, command, clock);
+    guard(state, command, clock, content);
   } catch (error) {
     return reject(
       error instanceof NarrativeFault ? error.code : "command.invalid",
@@ -335,7 +361,13 @@ export function decide(
   }
   try {
     emit({ type: "clock.updated", clock });
-    if (command.type === "pause") emit({ type: "run.paused" });
+    if (command.type === "simulation.variable")
+      emit({
+        type: "variable.changed",
+        reference: command.reference,
+        value: command.value,
+      });
+    else if (command.type === "pause") emit({ type: "run.paused" });
     else if (command.type === "resume") emit({ type: "run.resumed" });
     else if (command.type === "choose" || command.type === "wake") {
       const wait = current.wait!;

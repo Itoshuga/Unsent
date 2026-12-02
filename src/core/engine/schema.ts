@@ -45,12 +45,18 @@ const primitiveSchema = z.union([
   z.number().finite(),
   z.string().max(8000),
 ]);
+export const attachmentSchema = z.strictObject({
+  kind: z.literal("image"),
+  assetId: identifierSchema,
+  altText: z.string().min(1).max(500),
+});
 export const effectSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("message.added"),
     conversationId: identifierSchema,
     senderId: identifierSchema,
     text: z.string().min(1).max(8000),
+    attachment: attachmentSchema.optional(),
   }),
   z.strictObject({
     type: z.literal("variable.changed"),
@@ -108,6 +114,12 @@ export const commandSchema = z.discriminatedUnion("type", [
     type: z.literal("wake"),
     waitId: z.string().min(1).max(1024),
   }),
+  z.strictObject({
+    ...commandBase,
+    type: z.literal("simulation.variable"),
+    reference: referenceSchema,
+    value: primitiveSchema,
+  }),
   z.strictObject({ ...commandBase, type: z.literal("pause") }),
   z.strictObject({ ...commandBase, type: z.literal("resume") }),
 ]);
@@ -118,6 +130,7 @@ export const messageSchema = z.strictObject({
   sequence: safeInteger.positive(),
   senderId: identifierSchema,
   text: z.string().min(1).max(8000),
+  attachment: attachmentSchema.optional(),
 });
 export const stateSchema = z.strictObject({
   stateVersion: z.literal(1),

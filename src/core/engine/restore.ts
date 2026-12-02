@@ -131,6 +131,10 @@ export function restoreState(
       const [runId, commandId, ordinal, extra] = message.id.split(":");
       const receipt = commandId ? state.receipts[commandId] : undefined;
       if (
+        (message.attachment &&
+          !content.index.assets
+            .get(message.attachment.assetId)
+            ?.mimeType.startsWith("image/")) ||
         !definition.participantIds.includes(message.senderId) ||
         runId !== state.runId ||
         !receipt ||

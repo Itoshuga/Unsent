@@ -14,6 +14,13 @@ export type BlockEffect =
       readonly conversationId: string;
       readonly senderId: string;
       readonly text: string;
+      readonly attachment?:
+        | {
+            readonly kind: "image";
+            readonly assetId: string;
+            readonly altText: string;
+          }
+        | undefined;
     }
   | {
       readonly type: "variable.changed";
