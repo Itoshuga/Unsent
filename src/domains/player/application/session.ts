@@ -111,7 +111,7 @@ export class PlayerSession {
     this.pendingEvents = events;
     this.publish({ busy: true });
     try {
-      await this.repository.commit(this.view.run.version, next);
+      await this.repository.commit(this.view.run.version, next, events);
       if (this.closed) return false;
       this.pending = null;
       this.pendingEvents = [];

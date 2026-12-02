@@ -1,0 +1,185 @@
+.publication-page {
+  max-width: 1100px;
+  padding-block: 40px 90px;
+}
+.publication-page > header {
+  margin: 40px 0;
+}
+.publication-page h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+}
+.publication-page .muted {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.publication-form {
+  max-width: 760px;
+  display: grid;
+  gap: 24px;
+}
+.publication-form > p {
+  margin: 0;
+  line-height: 1.7;
+}
+.publication-form fieldset {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  display: grid;
+  gap: 14px;
+}
+.publication-form label,
+.publication-release label {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+}
+.publication-form .publication-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+.publication-form input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+.publication-form select,
+.publication-release select {
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+}
+.publication-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 12px;
+}
+.publication-diagnostics {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.8;
+}
+.publication-history {
+  margin-top: 64px;
+  border-top: 1px solid var(--separator);
+  padding-top: 30px;
+}
+.publication-release,
+.saved-game-list > article {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 30px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--separator);
+}
+.publication-release h3,
+.saved-game-list h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+.publication-release p,
+.saved-game-list p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.publication-release form {
+  min-width: 250px;
+  display: grid;
+  gap: 12px;
+}
+.progress-sync {
+  margin: 20px auto;
+  width: min(100%, 480px);
+  padding: 18px;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.progress-sync p {
+  margin: 0 0 10px;
+}
+.progress-sync div {
+  display: grid;
+  gap: 8px;
+}
+.progress-sync button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-border);
+  background: var(--background);
+  color: var(--text);
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 4px 8px 4px 0;
+}
+.progress-sync [data-sync-status="conflict"] {
+  font-weight: 600;
+}
+.progress-import {
+  margin: 32px 0;
+  padding: 18px;
+  border-top: 1px solid var(--separator);
+  line-height: 1.6;
+}
+.progress-import summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.progress-import label {
+  display: grid;
+  gap: 12px;
+}
+.progress-import input {
+  max-width: 100%;
+  min-height: 44px;
+}
+.progress-update {
+  padding-block: 20px;
+  max-width: 600px;
+}
+.saved-game-list {
+  margin-top: 40px;
+}
+.saved-game-list .button {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  .publication-page {
+    padding-block: 28px 60px;
+  }
+  .publication-release,
+  .saved-game-list > article {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .publication-release form {
+    min-width: 0;
+    width: 100%;
+  }
+  .publication-form fieldset {
+    padding: 16px;
+  }
+  .publication-actions .button {
+    flex: 1;
+  }
+  .progress-sync {
+    width: calc(100% - 24px);
+  }
+}

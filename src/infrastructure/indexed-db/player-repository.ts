@@ -1,8 +1,12 @@
+import {
+  controlOf,
+  messagesAfter,
+  type OutboxBatch,
+} from "@/domains/progression/model/checkpoint";
+import type { NarrativeEvent } from "@/core";
+import { canonicalJson } from "@/core/shared/json";
 import { openDB, type DBSchema } from "idb";
-import type {
-  LocalRun,
-  RunRepository,
-} from "@/domains/player/ports/run-repository";
+import type { LocalRun } from "@/domains/player/ports/run-repository";
 import {
   playerSourceSchema,
   preparePlayer,
@@ -15,6 +19,12 @@ type Stored = Omit<LocalRun, "state" | "source"> & {
   state: Omit<NarrativeState, "conversations">;
 };
 interface PlayerDB extends DBSchema {
+  outbox: { key: string; value: OutboxBatch; indexes: { run: string } };
+  sync: {
+    key: string;
+    value: { head: number; version: number; clockTime?: number };
+  };
+  archives: { key: string; value: LocalRun; indexes: { owner: string } };
   sources: { key: string; value: LocalRun["source"] };
   runs: { key: string; value: Stored; indexes: { owner: string } };
   messages: {
@@ -24,8 +34,16 @@ interface PlayerDB extends DBSchema {
   };
 }
 const open = () =>
-  openDB<PlayerDB>("unsent-player", 1, {
-    upgrade(db) {
+  openDB<PlayerDB>("unsent-player", 2, {
+    upgrade(db, oldVersion) {
+      if (oldVersion < 2) {
+        const outbox = db.createObjectStore("outbox", { keyPath: "id" });
+        outbox.createIndex("run", "key");
+        db.createObjectStore("sync");
+        const archives = db.createObjectStore("archives", { keyPath: "key" });
+        archives.createIndex("owner", "ownerId");
+      }
+      if (oldVersion >= 1) return;
       db.createObjectStore("sources");
       const runs = db.createObjectStore("runs", { keyPath: "key" });
       runs.createIndex("owner", "ownerId");
@@ -38,10 +56,8 @@ const open = () =>
       (event.target as IDBDatabase).close();
     },
   });
-export const playerRepository: RunRepository & {
-  clearOwner(ownerId: string): Promise<void>;
-} = {
-  async load(key) {
+export const playerRepository = {
+  async load(key: string): Promise<LocalRun | null> {
     const db = await open();
     try {
       const tx = db.transaction(["runs", "messages", "sources"], "readonly"),
@@ -82,10 +98,17 @@ export const playerRepository: RunRepository & {
       db.close();
     }
   },
-  async commit(expected, next) {
+  async commit(
+    expected: number | null,
+    next: LocalRun,
+    events: readonly NarrativeEvent[] = [],
+  ) {
     const db = await open();
     try {
-      const tx = db.transaction(["runs", "messages", "sources"], "readwrite");
+      const tx = db.transaction(
+        ["runs", "messages", "sources", "outbox", "sync"],
+        "readwrite",
+      );
       try {
         const previous = await tx.objectStore("runs").get(next.key);
         if ((previous?.version ?? null) !== expected) {
@@ -115,6 +138,41 @@ export const playerRepository: RunRepository & {
               await tx
                 .objectStore("messages")
                 .add({ key: next.key, conversationId, message });
+        if (next.published) {
+          const info = await tx.objectStore("sync").get(next.key),
+            pending = await tx
+              .objectStore("outbox")
+              .index("run")
+              .getAll(next.key);
+          const latestClock = pending.reduce(
+            (last, b) => Math.max(last, b.control.observedClock.wallTimeMs),
+            info?.clockTime ?? 0,
+          );
+          const meaningful =
+            !previous ||
+            next.state.lastSequence !== previous.state.lastSequence ||
+            canonicalJson(next.phone) !== canonicalJson(previous.phone);
+          // Clock observations remain durable locally every two seconds. Sampling
+          // their upload avoids an ever-growing queue on high-latency networks.
+          if (
+            meaningful ||
+            next.observedClock.wallTimeMs - latestClock >= 10000
+          ) {
+            const batch: OutboxBatch = {
+              id: crypto.randomUUID(),
+              key: next.key,
+              runId: next.state.runId,
+              releaseId: next.releaseId,
+              parentId: next.parentRunId ?? null,
+              control: controlOf(next),
+              messages: messagesAfter(next, previous?.state.lastSequence ?? 0),
+              events,
+              localVersion: next.version,
+              expectedHead: (info?.head ?? -1) + pending.length,
+            };
+            await tx.objectStore("outbox").add(batch);
+          }
+        }
         await tx.done;
       } catch (error) {
         try {
@@ -129,7 +187,7 @@ export const playerRepository: RunRepository & {
       db.close();
     }
   },
-  async remove(key, expected) {
+  async remove(key: string, expected: number) {
     const db = await open();
     try {
       const tx = db.transaction(["runs", "messages", "sources"], "readwrite");
@@ -151,14 +209,147 @@ export const playerRepository: RunRepository & {
       db.close();
     }
   },
-  async clearOwner(ownerId) {
+  async pending(key: string) {
     const db = await open();
     try {
-      const tx = db.transaction(["runs", "messages", "sources"], "readwrite");
+      return (await db.getAllFromIndex("outbox", "run", key)).sort(
+        (a, b) => a.localVersion - b.localVersion,
+      );
+    } finally {
+      db.close();
+    }
+  },
+  async syncInfo(key: string) {
+    const db = await open();
+    try {
+      return (await db.get("sync", key)) ?? { head: -1, version: -1 };
+    } finally {
+      db.close();
+    }
+  },
+  async acknowledge(batch: OutboxBatch, head: number) {
+    const db = await open();
+    try {
+      const tx = db.transaction(["outbox", "sync"], "readwrite");
+      const pending = await tx.objectStore("outbox").get(batch.id);
+      if (pending) {
+        const info = await tx.objectStore("sync").get(batch.key);
+        if (
+          (info?.head ?? -1) !== batch.expectedHead ||
+          head !== batch.expectedHead + 1
+        ) {
+          tx.abort();
+          await tx.done.catch(() => undefined);
+          throw Error("conflict");
+        }
+        await tx
+          .objectStore("sync")
+          .put(
+            {
+              head,
+              version: batch.localVersion,
+              clockTime: batch.control.observedClock.wallTimeMs,
+            },
+            batch.key,
+          );
+        await tx.objectStore("outbox").delete(batch.id);
+      }
+      await tx.done;
+    } finally {
+      db.close();
+    }
+  },
+  async listPublished(ownerId: string) {
+    const db = await open();
+    try {
+      return (await db.getAllFromIndex("runs", "owner", ownerId))
+        .filter((r) => r.published)
+        .map((r) => ({
+          key: r.key,
+          runId: r.state.runId,
+          releaseId: r.releaseId,
+          updatedAt: r.updatedAt,
+        }));
+    } finally {
+      db.close();
+    }
+  },
+  async adopt(next: LocalRun, head: number, expected: number | null) {
+    const archive = expected === null ? null : await this.load(next.key);
+    const db = await open();
+    try {
+      const tx = db.transaction(
+        ["runs", "sources", "messages", "outbox", "sync", "archives"],
+        "readwrite",
+      );
+      const previous = await tx.objectStore("runs").get(next.key);
+      if ((previous?.version ?? null) !== expected) {
+        tx.abort();
+        await tx.done.catch(() => undefined);
+        throw Error("conflict");
+      }
+      if (archive)
+        await tx.objectStore("archives").put({
+          ...archive,
+          key: archive.key + ":archive:" + crypto.randomUUID(),
+        });
+      for (const k of await tx
+        .objectStore("messages")
+        .index("run")
+        .getAllKeys(next.key))
+        await tx.objectStore("messages").delete(k);
+      for (const k of await tx
+        .objectStore("outbox")
+        .index("run")
+        .getAllKeys(next.key))
+        await tx.objectStore("outbox").delete(k);
+      const { conversations, ...state } = next.state;
+      void conversations;
+      const { source, ...control } = next;
+      await tx.objectStore("runs").put({ ...control, state });
+      await tx.objectStore("sources").put(source, next.key);
+      for (const row of messagesAfter(next, 0))
+        await tx.objectStore("messages").add({ key: next.key, ...row });
+      await tx
+        .objectStore("sync")
+        .put(
+          {
+            head,
+            version: next.version,
+            clockTime: next.observedClock.wallTimeMs,
+          },
+          next.key,
+        );
+      await tx.done;
+    } finally {
+      db.close();
+    }
+  },
+  async archives(ownerId: string) {
+    const db = await open();
+    try {
+      return await db.getAllFromIndex("archives", "owner", ownerId);
+    } finally {
+      db.close();
+    }
+  },
+  async clearOwner(ownerId: string) {
+    const db = await open();
+    try {
+      const tx = db.transaction(
+        ["runs", "messages", "sources", "outbox", "sync"],
+        "readwrite",
+      );
       for (const run of await tx
         .objectStore("runs")
         .index("owner")
         .getAll(ownerId)) {
+        if (
+          run.published &&
+          (await tx.objectStore("outbox").index("run").count(run.key)) > 0
+        )
+          continue;
+        await tx.objectStore("sync").delete(run.key);
         for (const k of await tx
           .objectStore("messages")
           .index("run")

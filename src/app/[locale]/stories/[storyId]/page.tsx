@@ -85,6 +85,12 @@ export default async function StoryPage({
         <div className="project-heading-actions">
           <Link
             className="project-button"
+            href={`/${locale}/stories/${storyId}/publication`}
+          >
+            {locale === "fr" ? "Publication" : "Publishing"}
+          </Link>
+          <Link
+            className="project-button"
             href={`/${locale}/stories/${storyId}/player`}
           >
             <Play size={15} aria-hidden="true" />

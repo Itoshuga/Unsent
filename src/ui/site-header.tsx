@@ -37,6 +37,11 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
               {l.label}
             </Link>
           ))}
+          {user && (
+            <Link href={`/${locale}/progression`}>
+              {locale === "fr" ? "Mes parties" : "My games"}
+            </Link>
+          )}
         </nav>
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.common.language} />
@@ -57,6 +62,11 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
               {user && (
                 <Link href={`/${locale}/stories`}>
                   {storyCopy(locale).title}
+                </Link>
+              )}
+              {user && (
+                <Link href={`/${locale}/progression`}>
+                  {locale === "fr" ? "Mes parties" : "My games"}
                 </Link>
               )}
               <Link href={`/${locale}/preferences`}>

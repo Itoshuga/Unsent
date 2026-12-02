@@ -1,7 +1,8 @@
 "use client";
 /* Private processed images retain their authenticated endpoint; no public Storage URL. */
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from "react";
+import { PublishedMediaContext } from "@/domains/progression/ui/media-context";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/locales";
 import type { PlayerSource } from "../model/source";
 import { playerCopy } from "./copy";
@@ -22,7 +23,10 @@ export function MessageImage({
     dialog = useRef<HTMLDialogElement>(null),
     t = playerCopy(locale),
     asset = source.assets.find((a) => a.id === assetId),
-    url = `/${locale}/stories/${source.story.storyId}/assets/${assetId}/file`;
+    releaseId = useContext(PublishedMediaContext),
+    url = releaseId
+      ? `/${locale}/releases/${releaseId}/assets/${assetId}`
+      : `/${locale}/stories/${source.story.storyId}/assets/${assetId}/file`;
   useEffect(() => {
     if (open) dialog.current?.showModal();
     else dialog.current?.close();

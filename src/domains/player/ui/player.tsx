@@ -1,4 +1,5 @@
 "use client";
+import { SyncControls } from "@/domains/progression/ui/sync-controls";
 import { useEffect, useRef, useState } from "react";
 import { House, ChevronLeft, Pause, Play, RotateCcw } from "lucide-react";
 import type { LocalRun } from "../ports/run-repository";
@@ -274,6 +275,7 @@ export function Player({
           {busy ? t.saving : t.local}
         </footer>
       </div>
+      {run.published && <SyncControls run={run} locale={locale} />}
       {audioError && <p role="status">{t.soundBlocked}</p>}
       <p className="player-announcement" aria-live="polite">
         {view.events

@@ -252,7 +252,7 @@ export async function assertPlayer(
         messages: number;
         controlHasMessages: boolean;
       }>((resolve, reject) => {
-        const request = indexedDB.open("unsent-player", 1);
+        const request = indexedDB.open("unsent-player");
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result,
