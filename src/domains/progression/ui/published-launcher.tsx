@@ -60,7 +60,9 @@ export function PublishedLauncher({
       if (!id) {
         let remote: z.infer<typeof remoteList>["runs"] = [];
         try {
-          remote = remoteList.parse(await cloudRequest(locale, "")).runs;
+          remote = remoteList.parse(
+            await cloudRequest(locale, `?releaseId=${release.id}`),
+          ).runs;
         } catch {
           /* A loaded local game remains available without the network. */
         }

@@ -246,6 +246,10 @@ test("publishes a pinned version, restores another device, preserves divergent o
             )
           ).status(),
         ).toBe(404);
+        const empty = await actorContext.request.get(
+          `/fr/progression/api?releaseId=${randomUUID()}`,
+        );
+        expect((await empty.json()).runs).toEqual([]);
         const runId = new URL(first.url()).searchParams.get("run")!;
         expect(runId).toBeTruthy();
         // A second isolated browser profile downloads the saved checkpoint from Supabase.
@@ -307,6 +311,13 @@ test("publishes a pinned version, restores another device, preserves divergent o
         await expect(
           second.locator('[data-sync-status="conflict"]'),
         ).toBeVisible({ timeout: 30000 });
+
+        await expect(
+          second.getByRole("button", {
+            name: "Conserver ma progression dans une autre partie",
+            exact: true,
+          }),
+        ).toBeInViewport();
         await second.screenshot({
           path: test.info().outputPath("conflict.png"),
           fullPage: true,

@@ -259,7 +259,13 @@ function ReleaseRow({
             { timeZone: "Europe/Paris" },
           )}{" "}
           · {r.source.story.chapters.length}{" "}
-          {publicationCopy(locale).chapters.toLowerCase()}
+          {locale === "fr"
+            ? r.source.story.chapters.length === 1
+              ? "chapitre"
+              : "chapitres"
+            : r.source.story.chapters.length === 1
+              ? "chapter"
+              : "chapters"}
         </p>
         <Link href={`/${locale}/releases/${r.id}`}>{t.play}</Link>
       </div>

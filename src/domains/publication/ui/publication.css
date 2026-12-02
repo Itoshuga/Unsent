@@ -183,3 +183,56 @@
     width: calc(100% - 24px);
   }
 }
+
+.publication-history > h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  margin-bottom: 16px;
+}
+.phone-cloud-save {
+  flex-shrink: 0;
+  border-top: 1px solid #304038;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--phone-bg);
+}
+.phone-cloud-save .progress-sync {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--phone-bg);
+  color: var(--phone-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.phone-cloud-save .progress-sync > p {
+  margin: 0;
+  flex: 1 1 170px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.phone-cloud-save .progress-sync > div {
+  width: 100%;
+  gap: 6px;
+}
+.phone-cloud-save .progress-sync button {
+  margin: 0;
+  background: var(--phone-panel);
+  color: var(--phone-text);
+  border-color: #3a5143;
+  font-size: 12px;
+  text-align: left;
+  justify-content: center;
+  line-height: 1.4;
+}
+.phone-cloud-save .progress-sync [data-sync-status="conflict"] {
+  color: var(--phone-accent);
+}
+.phone-cloud-save .progress-sync :focus-visible {
+  outline-color: var(--phone-accent);
+}

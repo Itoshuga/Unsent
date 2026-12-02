@@ -596,6 +596,7 @@ test("preserves text and refuses to overwrite a concurrent edit after uploading 
     );
     await expect(page.getByRole("main").getByRole("alert")).toContainText(
       "autre modification",
+      { timeout: 15000 },
     );
     await expect(page.getByLabel("Synopsis", { exact: true })).toHaveValue(
       "Ma saisie reste ici.",

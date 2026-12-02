@@ -26,7 +26,7 @@ const fr = {
   back: "Retour aux parties",
   saves: "Mes parties synchronisées",
   local: "Sur cet appareil",
-  cloud: "Sur Supabase",
+  cloud: "En ligne",
   noRuns: "Aucune partie publiée commencée.",
   update: "Continuer avec les nouveaux chapitres",
   updateSync:
@@ -73,7 +73,7 @@ const en: typeof fr = {
   back: "Back to saved games",
   saves: "My synchronised games",
   local: "On this device",
-  cloud: "On Supabase",
+  cloud: "Online",
   noRuns: "No published games started yet.",
   update: "Continue with new chapters",
   updateSync: "Resume and synchronise this game before adding new chapters.",

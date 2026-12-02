@@ -276,11 +276,16 @@ export function Player({
             {state.error && <code>{state.error.code}</code>}
           </div>
         )}
-        <footer className="phone-save" role="status" aria-label={t.local}>
-          {busy ? t.saving : t.local}
-        </footer>
+        {run.published ? (
+          <div className="phone-cloud-save">
+            <SyncControls run={run} locale={locale} />
+          </div>
+        ) : (
+          <footer className="phone-save" role="status" aria-label={t.local}>
+            {busy ? t.saving : t.local}
+          </footer>
+        )}
       </div>
-      {run.published && <SyncControls run={run} locale={locale} />}
       {audioError && <p role="status">{t.soundBlocked}</p>}
       <p className="player-announcement" aria-live="polite">
         {view.events

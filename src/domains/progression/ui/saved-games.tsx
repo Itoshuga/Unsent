@@ -115,6 +115,13 @@ export function SavedGames({
           ))}
         </details>
       )}
+      {remote.length >= 100 && (
+        <p className="muted">
+          {locale === "fr"
+            ? "Les 100 parties distantes les plus récentes sont affichées. Chaque lien de version publiée permet aussi de reprendre sa dernière partie."
+            : "The 100 most recent remote games are shown. Each published version link also lets you resume its latest game."}
+        </p>
+      )}
       <p className="muted">{t.signOutNote}</p>
     </>
   );

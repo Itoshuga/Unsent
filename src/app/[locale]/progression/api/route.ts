@@ -31,12 +31,17 @@ export async function GET(
     const { client, user } = await member(),
       runId = new URL(request.url).searchParams.get("runId");
     if (!runId) {
-      const { data, error } = await client
+      const releaseId = new URL(request.url).searchParams.get("releaseId");
+      if (releaseId && !z.uuid().safeParse(releaseId).success)
+        throw Error("invalid");
+      let query = client
         .from("player_runs")
         .select("id,release_id,head,updated_at")
         .eq("owner_id", user.id)
         .order("updated_at", { ascending: false })
         .limit(100);
+      if (releaseId) query = query.eq("release_id", releaseId);
+      const { data, error } = await query;
       if (error) databaseFailure(error);
       return reply({ runs: data });
     }
