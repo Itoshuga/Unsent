@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { useState } from "react";
+import { configureBlock } from "../../model/block-editing";
+import { blockContribution } from "./registry";
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,7 +9,7 @@ import { createDraft } from "@/domains/stories/model/create";
 import { studioSceneFromDraft } from "../../model/from-draft";
 import { applyStudioCommand } from "../../model/commands";
 import type { StudioScene } from "../../model/schema";
-import type { NarrativeBlock } from "@/core/story/schema";
+import type { DraftBlock as NarrativeBlock } from "@/domains/stories/model/schema";
 import { Inspector } from "../inspector";
 afterEach(cleanup);
 function fixture(): StudioScene {
@@ -103,33 +106,62 @@ it.each([
     const user = userEvent.setup(),
       source = fixture();
     let applied: NarrativeBlock | undefined;
-    render(
-      <Inspector
-        locale="fr"
-        source={source}
-        document={{ graph: source.scene.graph, layout: source.layout }}
-        block={undefined}
-        creation={{ id: "created", type, position: { x: 0, y: 0 } }}
-        onDirty={() => undefined}
-        onCancel={() => undefined}
-        onCommand={() => undefined}
-        onInsert={() => undefined}
-        onApply={(block) => {
-          const result = applyStudioCommand(
-            { graph: source.scene.graph, layout: source.layout },
-            {
-              type: "block.add",
-              block,
-              position: { id: block.id, x: 0, y: 0 },
+    function Harness() {
+      const [document, setDocument] = useState(() => {
+        const block = configureBlock(
+          { id: "created", type, version: 1, config: {} },
+          blockContribution(type)!.defaults(source),
+          source,
+          source.scene.graph,
+        );
+        const added = applyStudioCommand(
+          { graph: source.scene.graph, layout: source.layout },
+          { type: "block.add", block, position: { id: block.id, x: 0, y: 0 } },
+          source,
+          () => "edge",
+        );
+        if (!added.ok) throw Error("fixture");
+        return added.value;
+      });
+      applied = document.graph.blocks.find((b) => b.id === "created");
+      return (
+        <Inspector
+          locale="fr"
+          source={source}
+          document={document}
+          block={applied}
+          onCancel={() => undefined}
+          onCommand={() => undefined}
+          onInsert={() => undefined}
+          editing={{
+            activeId: "created",
+            onClose: () => undefined,
+            onFocus: () => undefined,
+            onImagePending: () => undefined,
+            uploadImage: async () => {
+              throw Error("No upload expected");
             },
-            source,
-            () => "edge",
-          );
-          if (result.ok) applied = block;
-          return result.ok;
-        }}
-      />,
-    );
+            importingImage: false,
+            openResources: () => undefined,
+            onChange: (id, value) => {
+              const before = document.graph.blocks.find((b) => b.id === id)!;
+              const result = applyStudioCommand(
+                document,
+                {
+                  type: "block.update",
+                  block: configureBlock(before, value, source, document.graph),
+                },
+                source,
+                () => "edge",
+              );
+              expect(result.ok).toBe(true);
+              if (result.ok) setDocument(result.value);
+            },
+          }}
+        />
+      );
+    }
+    render(<Harness />);
     if (type === "message.text")
       await user.type(
         screen.getByLabelText("Texte du message", { exact: true }),
@@ -215,9 +247,12 @@ it.each([
       await user.clear(value);
       await user.type(value, "next-part");
     }
-    await user.click(screen.getByRole("button", { name: "Insérer le bloc" }));
+    expect(
+      screen.queryByRole("button", { name: "Insérer le bloc" }),
+    ).toBeNull();
     const result = (() => applied)();
     expect(result?.type).toBe(type);
+    expect(result?.draft).toBeUndefined();
     if (type === "condition")
       expect(result?.config).toMatchObject({
         expression: {

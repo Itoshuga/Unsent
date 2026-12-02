@@ -1,64 +1,47 @@
-import { useState } from "react";
 import { X, Plus, Unplug } from "lucide-react";
-import type { JsonValue } from "@/core/shared/json";
-import type { NarrativeBlock } from "@/core/story/schema";
+import type { DraftBlock } from "@/domains/stories/model/schema";
 import type { StudioScene, SceneDocument } from "../model/schema";
 import { ports, type StudioCommand } from "../model/commands";
 import type { Locale } from "@/i18n/locales";
 import { studioCopy } from "./copy";
+import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import { blockContribution } from "./blocks/registry";
 import { blockLabel, portLabel } from "./labels";
 import { Field } from "./blocks/shared";
 import { BlockSelect } from "./block-select";
-import type { ImageUploadHandler } from "./blocks/shared";
-export interface BlockDraft {
-  id: string;
-  type: string;
-  position: { x: number; y: number };
-  after?: { blockId: string; portId: string } | undefined;
-}
+import { BlockFields, type BlockEditing } from "./block-fields";
 export function Inspector({
   block,
-  creation,
   source,
   document,
   locale,
-  onApply,
-  onDirty,
+  editing,
   onCancel,
   onCommand,
   onInsert,
-  uploadImage,
-  importingImage = false,
+  header = true,
 }: {
-  block: NarrativeBlock | undefined;
-  creation: BlockDraft | null;
+  header?: boolean;
+  block: DraftBlock | undefined;
   source: StudioScene;
   document: SceneDocument;
   locale: Locale;
-  onApply: (block: NarrativeBlock) => boolean;
-  onDirty: (value: JsonValue | null) => void;
+  editing: BlockEditing;
   onCancel: () => void;
   onCommand: (command: StudioCommand) => void;
   onInsert: (blockId: string, portId: string) => void;
-  uploadImage?: ImageUploadHandler;
-  importingImage?: boolean;
 }) {
   const t = studioCopy(locale),
-    type = creation?.type ?? block?.type ?? "",
-    contribution = blockContribution(type);
-  const [config, setConfig] = useState<JsonValue>(() =>
-    block
-      ? (JSON.parse(JSON.stringify(block.config)) as JsonValue)
-      : (contribution?.defaults(source) ?? {}),
-  );
-  const [dirty, setDirty] = useState(false);
-  const [imagePending, setImagePending] = useState(false);
-  if (!contribution)
-    return (
-      <div className="inspector-empty">
+    w = studioPreferencesCopy(locale),
+    contribution = blockContribution(block?.type ?? "");
+  return (
+    <>
+      {header && (
         <div className="studio-panel-heading">
-          <h2>{t.properties}</h2>
+          <div>
+            <p className="studio-overline">{w.editor}</p>
+            <h2>{contribution?.title(locale) ?? t.properties}</h2>
+          </div>
           <button
             className="studio-icon"
             type="button"
@@ -68,75 +51,18 @@ export function Inspector({
             <X size={18} />
           </button>
         </div>
-        <p>{t.inspectorEmpty}</p>
-      </div>
-    );
-  const Editor = contribution.Editor,
-    Icon = contribution.icon;
-  return (
-    <>
-      <div className="studio-panel-heading">
-        <div>
-          <p className="studio-overline">
-            {creation ? t.newBlock : t.properties}
-          </p>
-          <h2>
-            <Icon size={18} />
-            {contribution.title(locale)}
-          </h2>
-        </div>
-        <button
-          type="button"
-          className="studio-icon"
-          aria-label={t.close}
-          onClick={onCancel}
-        >
-          <X size={18} />
-        </button>
-      </div>
-      <form
-        className="studio-properties"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (
-            onApply({
-              id: creation?.id ?? block!.id,
-              type,
-              version: block?.version ?? 1,
-              config,
-            })
-          ) {
-            setDirty(false);
-            onDirty(null);
-          }
-        }}
-      >
-        <fieldset className="studio-editor-fields" disabled={importingImage}>
-          <Editor
-            config={config}
-            onChange={(value) => {
-              setConfig(value);
-              setDirty(true);
-              onDirty(value);
-            }}
-            source={source}
-            locale={locale}
-            uploadImage={uploadImage}
-            onImagePending={setImagePending}
-          />
-        </fieldset>
-        <div className="studio-form-actions">
-          <button
-            className="studio-primary"
-            type="submit"
-            disabled={imagePending || importingImage || (!creation && !dirty)}
-          >
-            {creation ? t.create : t.apply}
-          </button>
-          {dirty && <span className="studio-hint">{t.changesHeld}</span>}
-        </div>
-      </form>
-      {block && !creation && (
+      )}
+      {block ? (
+        <BlockFields
+          block={block}
+          source={source}
+          locale={locale}
+          editing={editing}
+        />
+      ) : (
+        <p className="studio-hint">{t.inspectorEmpty}</p>
+      )}
+      {block && (
         <details className="studio-block-identity">
           <summary>{t.block} · ID</summary>
           <Field label={`${t.block} ID`}>
@@ -148,7 +74,7 @@ export function Inspector({
           </Field>
         </details>
       )}
-      {block && !creation && (
+      {block && (
         <section className="studio-connections">
           <h3>{t.connections}</h3>
           <button

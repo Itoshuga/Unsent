@@ -35,5 +35,6 @@ export const chapterWaitEditor: BlockContribution = {
     ),
   defaults: () => ({ continuationId: crypto.randomUUID() }),
   Editor,
-  summary: (c) => text(record(c).continuationId),
+  summary: (_c, _s, l) =>
+    say(l, "Mettre ce chemin en attente.", "Pause this story path."),
 };

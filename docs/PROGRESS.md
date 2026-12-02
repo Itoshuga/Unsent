@@ -36,6 +36,16 @@ Les six onglets de `/[locale]/stories/[storyId]` ont une navigation cohérente, 
 
 Format/lint/typages et build passent, ainsi que 140 tests unitaires. Les 12 parcours E2E ciblés sur Chromium, Firefox et Safari mobile valident bibliothèque, onglets, images compressées, conflits, Studio/Player et suppression. Les six onglets et les dialogues sont vérifiés sur sept largeurs de 320 à 1440 px, avec captures FR/EN et clair/sombre. Le bilan documente aussi la limite du pilote de clic WebKit desktop sur cet hôte macOS ; aucune validation souris de ce profil n’est revendiquée.
 
+## Refonte de l’édition dans le Studio
+
+Les blocs s’ajoutent immédiatement au double-clic, au clavier ou par dépôt sur le canvas et la séquence ; sur écran compact, une activation simple suffit. Les propriétés s’éditent directement dans le bloc avec autosauvegarde et historique groupé. Une préférence du compte choisit entre bloc, panneau droit et fenêtre dédiée. La bibliothèque est filtrable et la rédaction rapide est repliée au départ. Le [bilan du Studio](STUDIO_REVIEW.md) rassemble les parcours, les captures et les limites.
+
+Le problème de conversation/expéditeur est traité : les sélecteurs restent stables, indiquent les prérequis manquants et proposent la création de personnages/conversations dans le Studio sans perdre le message. Les blocs inachevés sont explicitement sauvegardables mais refusés par le Player ; ports et références renseignées restent validés. Les transactions de ressources adoptent la nouvelle révision sans écraser les modifications locales et se rejouent après une réponse perdue sans doublon. L’[ADR 0009](decisions/0009-direct-block-editing.md) décrit le contrat ; aucun changement de schéma, de dépendances ou de permissions.
+
+Format/lint/typages et build passent, avec 153 tests unitaires, trois gardes et trois suites API/Storage. Les 14 E2E ciblés Chromium/Firefox/Safari mobile sont validés ; le cas de glisser-déposer desktop est exclu du profil tactile et complété par le parcours d’ajout au toucher. La recette vérifie aussi connexions natives, positions distantes, choix d’expéditeur, historique, préférences après rechargement et protection de la route de ressources. Sept largeurs de 320 à 1440 px, les deux langues et les thèmes sont contrôlés. La limite du pilote WebKit desktop est conservée dans le bilan. Aucune phase 6 n’est commencée.
+
+Socle `6b26cc8` et interface `693538e` committés localement, sans push ni déploiement. Prévisualisation 3100 arrêtée ; serveur utilisateur 3000 préservé et vérifié sur ses deux hôtes.
+
 ## Vérification de phase 5
 
 135 tests unitaires et trois gardes offline passent, avec format/lint/typages et build de production. Les cas ajoutés vérifient image et restauration, variables de simulation protégées, commit avant présentation, réessai exact après panne, CAS et horloges. Les formulaires comprennent désormais neuf types de blocs, testés contre les commandes métier réelles.
@@ -49,9 +59,9 @@ Le contrôle des 25 bundles client du dernier build ne trouve aucune des clés s
 - Accueil cinématographique FR/EN avec le logo et la vidéo fournis, thèmes clair/sombre, en-tête compact et actions adaptées à la session. Un membre retrouve ses histoires et ses préférences sans nouvelle proposition d’inscription.
 - Authentification, récupération, sessions, profil et préférences. Les origines `http://localhost:3000` et `http://127.0.0.1:3000` sont prises en charge ; les retours d’e-mail conservent l’origine réelle.
 - Histoires privées, métadonnées, chapitres/scènes, personnages, conversations, variables, duplication et suppression protégée. Images privées avec traitement Sharp, miniatures, droits, déduplication et reprise des opérations incomplètes.
-- Studio par scène : canvas, bibliothèque des huit blocs du moteur, inspecteur, conditions par formulaires, connexions, sélection, déplacement, recherche, disposition et mini-carte. Les configurations des autres scènes ne sont pas chargées dans le canvas.
+- Studio par scène : canvas, bibliothèque filtrable de neuf types de blocs, édition directe ou dans l’emplacement choisi sur le compte, conditions par formulaires, connexions, sélection, déplacement, recherche, disposition et mini-carte. Les configurations des autres scènes ne sont pas chargées dans le canvas.
 - Séquence et rédaction rapide : insertion entre deux blocs, lot de cinquante messages, navigation explicite des branches, copier/coller, duplication et historique commun aux deux vues.
-- Autosauvegarde hébergée par révision, envoi idempotent, reprise locale explicite et conflit sans écrasement silencieux. Les saisies non appliquées restent signalées et exportables ; elles ne sont pas annoncées comme sauvegardées.
+- Autosauvegarde hébergée par révision, envoi idempotent, reprise locale explicite et conflit sans écrasement silencieux. Les propriétés des blocs sont enregistrées directement ; les fichiers en attente d’import et les lots non insérés dans la rédaction rapide restent signalés comme non appliqués.
 
 ## Vérification de phase 4
 

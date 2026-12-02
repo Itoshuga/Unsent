@@ -45,6 +45,8 @@ const fr = {
   reload: "Recharger",
   incompatible:
     "Cette copie locale est illisible ou incompatible. Elle n’a pas été effacée.",
+  incomplete:
+    "Complétez la configuration des blocs signalés dans le Studio avant de lancer la lecture.",
   invalid:
     "Cette partie ne peut pas démarrer. Corrigez les références ou connexions indiquées dans le Studio.",
   textSize: "Taille du texte",
@@ -133,6 +135,7 @@ const en: typeof fr = {
   reload: "Reload",
   incompatible:
     "This local copy is unreadable or incompatible. It was not deleted.",
+  incomplete: "Complete the flagged blocks in Studio before starting playback.",
   invalid:
     "This run cannot start. Fix the indicated references or connections in the Studio.",
   textSize: "Text size",

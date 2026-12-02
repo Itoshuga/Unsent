@@ -323,20 +323,19 @@ test("edits every project tab, imports a compressed cover in place, explains var
     await activate(page.locator(".project-heading-actions .is-primary"));
     await expect(page.locator(".studio-app")).toBeVisible();
     await activate(page.getByRole("button", { name: "Séquence", exact: true }));
-    const libraryToggle = page.getByRole("button", {
-      name: "Ajouter un bloc",
-      exact: true,
-    });
+    const libraryToggle = page.locator(".studio-add-button");
     if (
       !(await page.locator(".studio-left .library-block").first().isVisible())
     )
       await activate(libraryToggle);
-    await activate(
-      page
-        .locator(".studio-left .library-block")
-        .filter({ hasText: "Message image" }),
+    const imageBlock = page
+      .locator(".studio-left .library-block")
+      .filter({ hasText: "Message image" });
+    if (test.info().project.use.isMobile) await activate(imageBlock);
+    else await imageBlock.dblclick();
+    const inspector = page.locator(
+      ".sequence-inline-editor .studio-block-editor",
     );
-    const inspector = page.locator(".studio-right");
     const narrativeImage = await sharp({
       create: { width: 800, height: 600, channels: 3, background: "#7b9cad" },
     })
@@ -362,9 +361,6 @@ test("edits every project tab, imports a compressed cover in place, explains var
     await expect(inspector.getByLabel("Légende", { exact: true })).toHaveValue(
       "narrative",
     );
-    await activate(
-      inspector.getByRole("button", { name: "Insérer le bloc", exact: true }),
-    );
     await expect(page.getByRole("status", { name: "Sauvegarde" })).toHaveText(
       "Enregistré en ligne",
     );
@@ -378,7 +374,9 @@ test("edits every project tab, imports a compressed cover in place, explains var
       ),
     ).toBe(true);
     await activate(
-      inspector.getByRole("button", { name: "Fermer", exact: true }),
+      page
+        .locator(".sequence-inline-editor")
+        .getByRole("button", { name: "Fermer", exact: true }),
     );
     await activate(page.locator(".studio-project-back"));
     await activate(page.getByRole("link", { name: "Paramètres", exact: true }));

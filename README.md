@@ -28,6 +28,8 @@ Le backend est désormais exclusivement hébergé ; `npm run test:hosted` exécu
 
 Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : huit blocs éditables, connexions, historique commun, rédaction rapide, autosauvegarde hébergée et reprise locale explicite. Les conditions se construisent par formulaires ; aucun code n’est demandé à l’auteur. Le Player et la simulation de phase 5 sont décrits dans leur bilan.
 
+La [refonte de l’édition dans le Studio](docs/STUDIO_REVIEW.md) ajoute les blocs directement au double-clic, par dépôt ou par toucher sur écran compact. Les propriétés s’enregistrent automatiquement, dans le bloc, le panneau droit ou une fenêtre selon la préférence du compte. Personnages et conversations peuvent se créer sur place pour renseigner les messages. Les blocs inachevés restent sauvegardables et sont signalés avant toute lecture.
+
 Le [bilan de phase 5](docs/PHASE_5_REVIEW.md) présente le téléphone, les choix, les images privées, les réglages et la reprise sur cet appareil. Depuis un projet : **Tester dans le Player**. Dans le Studio : **Simulation**, puis choix du point de départ. Le backend reste Supabase en ligne ; IndexedDB conserve uniquement les copies et sessions locales prévues par l’architecture. La publication et la reprise interappareils ne sont pas encore disponibles.
 
 Le [bilan de la refonte de l’accueil](docs/HOME_REVIEW.md) présente la vidéo de fond en boucle avec texte et overlay immédiats, le sélecteur FR/EN et le bouton cyclique clair/sombre/système de l’en-tête. Les actions restent adaptées à la session. Cette finition précède la phase 6.

@@ -97,7 +97,7 @@ export function QuickWriter({
     }
   }
   return (
-    <details className="studio-writer" open>
+    <details className="studio-writer">
       <summary>
         <MessageSquare size={16} />
         {t.write}

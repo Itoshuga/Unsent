@@ -29,22 +29,18 @@ export async function assertStudio(
       page.getByRole("button", { name: "Séquence", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
   await activate(page.getByRole("button", { name: "Séquence", exact: true }));
-  if (small) {
-    await activate(
-      page.getByRole("button", { name: "Ouvrir l’inspecteur", exact: true }),
-    );
+  await activate(page.locator(".studio-preferences-menu summary"));
+  await page
+    .getByLabel("Configurer les blocs", { exact: true })
+    .selectOption("sidebar");
+  await expect(
+    page.getByLabel("Configurer les blocs", { exact: true }),
+  ).toBeEnabled();
+  await activate(page.locator(".studio-preferences-menu summary"));
+  if (small)
     await expect(
-      page.getByRole("dialog", { name: "Propriétés", exact: true }),
-    ).toBeVisible();
-    const close = page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Fermer", exact: true });
-    await close.focus();
-    await page.keyboard.press("Tab");
-    await expect(close).toBeFocused();
-    await activate(close);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  }
+      page.getByRole("button", { name: "Ouvrir l’inspecteur", exact: true }),
+    ).toBeDisabled();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -56,6 +52,7 @@ export async function assertStudio(
         "Enregistré en ligne",
         { timeout: 15000 },
       );
+  await activate(writer().locator(":scope > summary"));
   await check(writer().getByLabel("Un message par ligne"));
   await writer()
     .getByLabel("Texte du message", { exact: true })
@@ -110,11 +107,6 @@ export async function assertStudio(
     .locator(".studio-right")
     .getByLabel("Texte du message", { exact: true })
     .fill("Tu es encore là, Emma ?");
-  await activate(
-    page
-      .locator(".studio-right")
-      .getByRole("button", { name: "Appliquer", exact: true }),
-  );
   await saved();
   await activate(
     page
@@ -146,18 +138,15 @@ export async function assertStudio(
       .last()
       .getByRole("button", { name: "Insérer après", exact: true }),
   );
-  await activate(
-    page
-      .locator(".studio-left .library-block")
-      .filter({ hasText: "Fin de l’histoire" }),
-  );
+  const ending = page
+    .locator(".studio-left .library-block")
+    .filter({ hasText: "Fin de l’histoire" });
+  if (small) await activate(ending);
+  else await ending.dblclick();
   await page
     .locator(".studio-right")
     .getByLabel("Identifiant de fin", { exact: true })
     .fill("night-ending");
-  await activate(
-    page.getByRole("button", { name: "Insérer le bloc", exact: true }),
-  );
   await activate(
     page
       .locator(".studio-right")
@@ -211,6 +200,8 @@ export async function assertStudio(
         .locator(".studio-right")
         .getByRole("button", { name: "Fermer", exact: true }),
     );
+  if ((await writer().getAttribute("open")) === null)
+    await activate(writer().locator(":scope > summary"));
   // A response lost before acknowledgement is replayed with the same operation.
   await page.route("**/studio/*/document", (route) => route.abort("failed"));
   await writer()
@@ -244,9 +235,12 @@ export async function assertStudio(
       .locator(".sequence-content")
       .filter({ hasText: "Message conservé hors connexion." }),
   ).toBeVisible();
+  if ((await writer().getAttribute("open")) === null)
+    await activate(writer().locator(":scope > summary"));
   const other = await context.newPage();
   other.on("dialog", (d) => d.accept());
   await other.goto(studioURL);
+  await activate(other.locator(".studio-writer > summary"));
   await other
     .locator(".studio-writer")
     .getByLabel("Texte du message", { exact: true })
