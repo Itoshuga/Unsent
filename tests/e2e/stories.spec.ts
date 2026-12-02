@@ -35,6 +35,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       page.getByRole("button", { name: "Se connecter", exact: true }),
     );
     await expect(page).toHaveURL(/\/fr\/account$/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr");
     await expect(
       page.getByRole("link", { name: "Retrouver mes histoires" }).first(),
@@ -46,6 +47,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await expect(
       page.getByRole("link", { name: "Mon espace", exact: true }),
     ).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/fr/stories");
     await expect(
       page.getByRole("heading", {

@@ -4,48 +4,71 @@ import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { BrandMark } from "./brand-mark";
+import { SiteMenu } from "./site-menu";
 import { getCurrentUser } from "@/domains/identity/current-user";
 import { storyCopy } from "@/domains/stories/ui/copy";
 import { homeCopy } from "@/domains/home/copy";
-
 export async function SiteHeader({ locale }: { locale: Locale }) {
-  const t = getDictionary(locale);
-  const home = homeCopy(locale);
-  const user = await getCurrentUser();
+  const t = getDictionary(locale),
+    home = homeCopy(locale),
+    user = await getCurrentUser();
+  const links = [
+    { href: `/${locale}#univers`, label: home.conceptLink },
+    { href: `/${locale}#studio`, label: home.studioLink },
+    { href: `/${locale}#projet`, label: home.projectLink },
+  ];
   return (
-    <header className={`site-header shell${user ? " signed-in" : ""}`}>
-      <Link
-        href={`/${locale}`}
-        className="wordmark"
-        aria-label={`Unsent · ${t.common.home}`}
-      >
-        <BrandMark className="brand-mark" />
-        <span>unsent</span>
-      </Link>
-      <nav className="header-navigation" aria-label={home.navigation}>
-        <Link className="header-concept" href={`/${locale}#univers`}>
-          {home.conceptLink}
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link
+          href={`/${locale}`}
+          className="wordmark"
+          aria-label={`Unsent · ${t.common.home}`}
+        >
+          <BrandMark className="brand-mark" />
+          <span>unsent</span>
         </Link>
-        {user && (
-          <Link className="header-stories" href={`/${locale}/stories`}>
-            {storyCopy(locale).title}
+        <nav className="header-primary-navigation" aria-label={home.navigation}>
+          {links.map((l) => (
+            <Link key={l.href} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <LanguageSwitcher locale={locale} label={t.common.language} />
+          <Link
+            href={`/${locale}/preferences`}
+            className="header-preferences"
+            aria-label={t.common.preferences}
+          >
+            <SlidersHorizontal size={18} aria-hidden="true" />
           </Link>
-        )}
-        <LanguageSwitcher locale={locale} label={t.common.language} />
-        <Link
-          href={`/${locale}/preferences`}
-          className="icon-button"
-          aria-label={t.common.preferences}
-        >
-          <SlidersHorizontal size={20} aria-hidden="true" />
-        </Link>
-        <Link
-          className="header-account"
-          href={`/${locale}/${user ? "account" : "sign-in"}`}
-        >
-          {user ? home.enter : home.signIn}
-        </Link>
-      </nav>
+          <Link
+            className="header-account"
+            href={`/${locale}/${user ? "account" : "sign-in"}`}
+          >
+            {user ? home.enter : home.signIn}
+          </Link>
+          <SiteMenu label={home.menuTitle}>
+            <nav aria-label={home.navigation}>
+              {links.map((l) => (
+                <Link key={l.href} href={l.href}>
+                  {l.label}
+                </Link>
+              ))}
+              {user && (
+                <Link href={`/${locale}/stories`}>
+                  {storyCopy(locale).title}
+                </Link>
+              )}
+              <Link href={`/${locale}/preferences`}>
+                {t.common.preferences}
+              </Link>
+            </nav>
+          </SiteMenu>
+        </div>
+      </div>
     </header>
   );
 }

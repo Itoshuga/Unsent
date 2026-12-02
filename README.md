@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 5 — Smartphone virtuel et Player livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; le Player privé et la simulation commune sont implémentés ; publication et synchronisation des parties attendent la phase 6.
+**État : phase 5 — Smartphone virtuel et Player livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil FR/EN avec le logo fourni, une introduction vidéo et des actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; le Player privé et la simulation commune sont implémentés ; publication et synchronisation des parties attendent la phase 6.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 

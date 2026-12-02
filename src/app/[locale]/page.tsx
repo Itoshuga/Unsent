@@ -1,10 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  MessageSquare,
+  GitBranch,
+  Bookmark,
+  PenLine,
+  Network,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
 import { isLocale } from "@/i18n/locales";
 import { getCurrentUser } from "@/domains/identity/current-user";
 import { homeCopy } from "@/domains/home/copy";
-import { BrandMark } from "@/ui/brand-mark";
-
+import { HomeHero } from "@/domains/home/hero";
+import {
+  PhoneIllustration,
+  StudioIllustration,
+} from "@/domains/home/feature-illustrations";
 export default async function HomePage({
   params,
 }: {
@@ -12,86 +24,105 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = homeCopy(locale);
-  const user = await getCurrentUser();
+  const t = homeCopy(locale),
+    user = await getCurrentUser();
   return (
-    <main id="content" className="landing">
-      <section className="landing-hero shell" aria-labelledby="home-title">
-        <div className="landing-copy">
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1 id="home-title">
-            {t.title} <em>{t.titleAccent}</em>
-          </h1>
-          <p className="landing-intro">{t.intro}</p>
-          <p className="landing-description">{t.description}</p>
-          {user && <p className="welcome-note">{t.return}</p>}
-          <div className="actions">
-            <Link
-              className="button button-primary"
-              href={`/${locale}/${user ? "stories" : "sign-up"}`}
-            >
-              {user ? t.continue : t.create}
-            </Link>
-            <Link
-              className="landing-text-link"
-              href={user ? `/${locale}/preferences` : "#univers"}
-            >
-              {user ? t.preferences : t.discover}
-            </Link>
-          </div>
-          <p className="landing-development">{t.development}</p>
-        </div>
-        <figure className="fiction-art">
-          <div className="fiction-stage" aria-hidden="true">
-            <span className="fiction-brand">unsent</span>
-            <BrandMark className="fiction-emblem" />
-            <span className="fiction-message">{t.message}</span>
-            <span className="fiction-reply">{t.reply}</span>
-          </div>
-          <figcaption>
-            <span>{t.fragment}</span>
-            <p>{t.caption}</p>
-          </figcaption>
-        </figure>
-      </section>
+    <main id="content" className="home-page">
+      <HomeHero locale={locale} connected={!!user} />
       <section
         id="univers"
-        className="landing-world"
+        className="home-concept home-shell"
         aria-labelledby="world-title"
       >
-        <div className="shell world-layout">
-          <h2 id="world-title">{t.concept}</h2>
-          <div className="world-description">
-            <p className="world-lead">{t.conceptIntro}</p>
-            <p>{t.conceptText}</p>
-          </div>
-          <div className="world-pillars">
-            <article>
-              <h3>{t.playTitle}</h3>
-              <p>{t.playText}</p>
-            </article>
-            <article>
-              <h3>{t.writeTitle}</h3>
-              <p>{t.writeText}</p>
-            </article>
-          </div>
+        <p className="home-eyebrow">{t.conceptEyebrow}</p>
+        <h2 id="world-title">{t.concept}</h2>
+        <p>{t.conceptIntro}</p>
+      </section>
+      <section className="home-feature home-shell" aria-labelledby="play-title">
+        <PhoneIllustration t={t} />
+        <div className="home-feature-copy">
+          <p className="home-eyebrow">{t.playEyebrow}</p>
+          <h2 id="play-title">{t.playTitle}</h2>
+          <p>{t.playText}</p>
+          <ul>
+            {[
+              { Icon: MessageSquare, text: t.playFeature1 },
+              { Icon: GitBranch, text: t.playFeature2 },
+              { Icon: Bookmark, text: t.playFeature3 },
+            ].map(({ Icon, text }) => (
+              <li key={text}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section
-        className="shell landing-invitation"
+        id="studio"
+        className="home-studio-section"
+        aria-labelledby="write-title"
+      >
+        <div className="home-feature home-feature-reverse home-shell">
+          <div className="home-feature-copy">
+            <p className="home-eyebrow">{t.writeEyebrow}</p>
+            <h2 id="write-title">{t.writeTitle}</h2>
+            <p>{t.writeText}</p>
+            <ul>
+              {[
+                { Icon: PenLine, text: t.writeFeature1 },
+                { Icon: Network, text: t.writeFeature2 },
+                { Icon: Smartphone, text: t.writeFeature3 },
+              ].map(({ Icon, text }) => (
+                <li key={text}>
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <StudioIllustration t={t} />
+        </div>
+      </section>
+      <section
+        className="home-journey home-shell"
+        aria-labelledby="journey-title"
+      >
+        <div className="home-section-heading">
+          <p className="home-eyebrow">{t.journeyEyebrow}</p>
+          <h2 id="journey-title">{t.journeyTitle}</h2>
+        </div>
+        <div className="home-journey-steps">
+          {[
+            { Icon: Sparkles, title: t.journey1Title, text: t.journey1Text },
+            { Icon: GitBranch, title: t.journey2Title, text: t.journey2Text },
+            { Icon: Smartphone, title: t.journey3Title, text: t.journey3Text },
+          ].map(({ Icon, title, text }) => (
+            <article key={title}>
+              <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section
+        id="projet"
+        className="home-invitation"
         aria-labelledby="invitation-title"
       >
-        <div>
-          <p className="eyebrow">{t.development}</p>
-          <h2 id="invitation-title">{t.statusTitle}</h2>
-          <p>{user ? t.statusConnected : t.statusText}</p>
+        <div className="home-shell">
+          <p className="home-eyebrow">{t.projectEyebrow}</p>
+          <h2 id="invitation-title">{t.projectTitle}</h2>
+          <p>{user ? t.projectConnected : t.projectText}</p>
+          <Link
+            className="home-button home-button-lime"
+            href={`/${locale}/${user ? "stories#new-story" : "sign-up"}`}
+          >
+            {user ? t.projectActionConnected : t.projectAction}
+          </Link>
+          <span className="home-invitation-note">{t.projectNote}</span>
         </div>
-        <Link
-          className="button button-primary"
-          href={`/${locale}/${user ? "stories" : "sign-up"}`}
-        >
-          {user ? t.continue : t.create}
-        </Link>
       </section>
     </main>
   );

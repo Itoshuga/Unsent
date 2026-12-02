@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 test("translates navigation, protects account access and adapts to narrow screens", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Tout commence par un message.",
@@ -111,6 +112,15 @@ test("saves device preferences durably and rolls back an interrupted IndexedDB t
   await expect(
     page.getByRole("checkbox", { name: "Réduire les animations" }),
   ).toBeChecked();
+  await page.goto("/fr");
+  await expect(page.locator(".home-hero")).toHaveAttribute(
+    "data-phase",
+    "complete",
+  );
+  await expect(page.locator(".home-hero video")).not.toHaveAttribute("src");
+  await expect(
+    page.getByRole("link", { name: "Entrer dans l’histoire", exact: true }),
+  ).toBeVisible();
 });
 
 test("keeps concurrent preference edits from silently overwriting one another", async ({

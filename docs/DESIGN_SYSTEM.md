@@ -64,3 +64,13 @@ Les surfaces végétales et graphite ont des tokens dédiés dans `studio.css`, 
 ## Smartphone de phase 5
 
 Écran graphite, typographie claire et accent végétal, sans imitation de téléphone de marque ni indicateur matériel inventé. Sur ordinateur le cadre reste discret ; sur mobile il disparaît au profit de l’écran utile. Texte narratif à 16 px, option agrandie, choix natifs, focus visibles et mouvements réduits. Le son original est une synthèse courte facultative. Les listes et contacts utilisent les données d’auteur, avec états vides réels.
+
+## Refonte de l’accueil — décembre 2026
+
+Le hero devient un film plein cadre, avec la vidéo transmise par le propriétaire. Une lecture muette unique précède le titre centré et ses deux actions ; la dernière image réelle demeure ensuite en fond. Le cadrage utilise `object-fit: cover`, sans déformer le média. L’accent végétal et l’italique Georgia prolongent l’identité existante. Les images du téléphone et du Studio sont des illustrations originales, sans faux contrôles interactifs.
+
+L’en-tête pose le logo à gauche, trois liens de présentation au centre sur grand écran et la langue, les préférences et le compte à droite. Sur écran compact, un menu natif donne accès aux mêmes destinations ; la connexion ou l’espace personnel reste visible. Sur les autres pages, l’en-tête conserve une surface de lecture ordinaire. Le Player et le Studio restent en plein écran.
+
+La commande pause/reprise et le passage de l’introduction restent disponibles pendant le film. La reprise explicite relance la vidéo depuis son début. Le système de mouvements réduits, le réglage interne et l’économie de données évitent la lecture automatique et affichent directement le contenu final. Le blocage de l’autoplay, une erreur média ou JavaScript désactivé conservent les liens utiles. Aucun texte narratif essentiel ne dépend du visionnage.
+
+Les sections sous le hero présentent successivement le principe du téléphone narratif, l’expérience de jeu, la création dans le Studio, les trois étapes de rédaction et l’état du projet. Les actions d’inscription disparaissent lorsque `auth.getUser()` confirme une session : accès aux histoires, aux préférences et à la création d’un brouillon. Aucune publication ou découverte communautaire n’est annoncée comme disponible. La provenance des dérivés vidéo figure dans [LICENSES.md](LICENSES.md).

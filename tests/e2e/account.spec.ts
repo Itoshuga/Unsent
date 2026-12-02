@@ -66,6 +66,7 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
       "Lectrice du matin",
     );
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr");
     await expect(
       page.getByRole("link", { name: "Retrouver mes histoires" }).first(),
@@ -78,6 +79,7 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     ).toHaveCount(0);
     await page.reload();
     await activate(page.getByRole("link", { name: "Mon espace", exact: true }));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await activate(page.getByRole("button", { name: "Se déconnecter" }));
     await expect(page).toHaveURL(/\/fr\/sign-in$/);
     await page.goto(confirmationLink);

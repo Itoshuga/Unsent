@@ -13,15 +13,17 @@ export function AppChrome({
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const studio = isStudioRoute(usePathname());
+  const path = usePathname();
+  const studio = isStudioRoute(path);
+  const home = /^\/(fr|en)\/?$/.test(path);
   useLayoutEffect(() => {
     document.body.classList.toggle("studio-body", studio);
   }, [studio]);
   return (
-    <>
+    <div className={`site-frame${home ? " is-home" : ""}`}>
       {!studio && header}
       {children}
       {!studio && footer}
-    </>
+    </div>
   );
 }
