@@ -16,6 +16,8 @@ Depuis **Mes histoires → projet → Présentation**, **Tester dans le Player**
 
 L’en-tête propose un sélecteur de langue FR/EN et une seule icône cyclique clair → sombre → système. Le thème est sauvegardé dans les préférences IndexedDB et le cookie existants, sans effacer le réglage de mouvements réduits. Le sélecteur de langue conserve le chemin, les paramètres et l’ancre lors de son activation avec JavaScript ; les liens natifs restent utilisables sans JavaScript.
 
+Le sélecteur est ensuite modernisé : déclencheur à dimensions fixes, menu flottant sous le bouton, codes de langues et indication active. La marge globale qui le déplaçait à l’ouverture est neutralisée. Stabilité mesurée sur huit largeurs dans Chromium/Firefox/WebKit ; 15 E2E d’accueil, format/lint/typages et build réussis.
+
 Cet ajustement passe format/lint/typages, les 135 tests unitaires, le build et 30 E2E ciblés Chromium/Firefox/Safari mobile sur la version de production. Le header et son menu restent dans le cadre aux neuf largeurs vérifiées de 320 à 1440 px en FR/EN. Captures et détails dans le bilan ; aucune nouvelle dépendance ni évolution du backend.
 
 Les sections expliquent simplement le jeu, le Studio et le parcours de création, avec des illustrations originales. FR/EN, clair/sombre et navigation compacte sont vérifiés. **Aucune phase 6 n’est commencée.** Le [bilan de la refonte](HOME_REVIEW.md) rassemble décisions, captures et recette ; le logo et les médias fournis sont inventoriés dans [LICENSES.md](LICENSES.md).

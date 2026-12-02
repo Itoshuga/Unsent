@@ -16,6 +16,12 @@ Le cadrage du header et du menu de langues est contrôlé en FR/EN à 320, 375, 
 - [Hero immédiat sur mobile](reviews/home-2026-12/home-immediate-mobile.png)
 - [Sélecteur de langue sur mobile](reviews/home-2026-12/language-selector-mobile.png)
 
+### Finition du sélecteur de langue
+
+Le déclencheur adopte une surface discrète, un contour et un chevron animé ; le menu flottant affiche les codes FR/EN, les noms et la langue active. L’animation concerne uniquement le menu sous le bouton et respecte les mouvements réduits. La marge globale de 16 px appliquée aux résumés ouverts est neutralisée pour ce composant : elle faisait remonter le déclencheur de 8 px. Ses dimensions restent maintenant fixes à l’ouverture comme à la fermeture.
+
+Format, lint, typages et build passent, ainsi que les 15 E2E d’accueil Chromium/Firefox/Safari mobile. Les positions du bouton, de son texte, des commandes et du header restent identiques avant/après ouverture et fermeture sur Chromium, Firefox et WebKit, aux huit largeurs 320, 375, 480, 600, 768, 834, 1101 et 1440 px, sur l’accueil FR et une page interne EN. Le menu reste sous le bouton et dans le viewport.
+
 Les sections suivantes conservent les preuves historiques de la refonte initiale, dont les anciennes commandes vidéo et captures.
 
 ## Résultat initial

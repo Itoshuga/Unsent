@@ -55,7 +55,10 @@ export function LanguageSwitcher({
                 if (details.current) details.current.open = false;
               }}
             >
-              {localeNames[language]}
+              <span className="language-option-code" aria-hidden="true">
+                {language.toUpperCase()}
+              </span>
+              <span>{localeNames[language]}</span>
               {language === locale && <Check size={14} aria-hidden="true" />}
             </a>
           );
