@@ -30,18 +30,24 @@ export class SceneHistory {
     }
     return true;
   }
-  undo() {
-    const next = this.past.pop();
-    if (!next) return false;
-    this.future.push(this.present);
-    this.present = next;
-    return true;
+  private restore(
+    from: SceneDocument[],
+    to: SceneDocument[],
+    valid: (document: SceneDocument) => boolean,
+  ) {
+    while (from.length) {
+      const next = from.pop()!;
+      if (!valid(next)) continue;
+      to.push(this.present);
+      this.present = next;
+      return true;
+    }
+    return false;
   }
-  redo() {
-    const next = this.future.pop();
-    if (!next) return false;
-    this.past.push(this.present);
-    this.present = next;
-    return true;
+  undo(valid: (document: SceneDocument) => boolean = () => true) {
+    return this.restore(this.past, this.future, valid);
+  }
+  redo(valid: (document: SceneDocument) => boolean = () => true) {
+    return this.restore(this.future, this.past, valid);
   }
 }

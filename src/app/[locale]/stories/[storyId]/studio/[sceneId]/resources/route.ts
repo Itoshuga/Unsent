@@ -11,6 +11,7 @@ import {
 } from "@/infrastructure/supabase/story-command-identity";
 import { studioMediaSnapshot } from "@/domains/studio/model/media-snapshot";
 import { commandSchema } from "@/domains/stories/model/schema";
+import { isStudioProjectCommand } from "@/domains/studio/model/project-commands";
 import { editDraft } from "@/domains/stories/application/edit-draft";
 import { StoryFault } from "@/domains/stories/model/faults";
 const fingerprint = z.string().regex(/^[0-9a-f]{64}$/);
@@ -80,11 +81,7 @@ export async function POST(
     );
     if (!parsed.success) throw new StoryFault("invalid");
     const input = parsed.data;
-    if (
-      input.command.type !== "character.save" &&
-      input.command.type !== "conversation.save"
-    )
-      throw new StoryFault("invalid");
+    if (!isStudioProjectCommand(input.command)) throw new StoryFault("invalid");
     const stories = createStoryRepository(client),
       scenes = createSceneRepository(client);
     const hash = intentHash({
@@ -94,15 +91,12 @@ export async function POST(
       ...input,
     });
     let receipt = await stories.receipt(input.commandId, storyId, hash);
-    const before = await scenes.load(storyId, sceneId);
-    if (!before) throw new StoryFault("not_found");
-    if (
-      intentHash({ graph: before.scene.graph, layout: before.layout }) !==
-      input.documentFingerprint
-    )
-      throw new StoryFault("conflict");
     if (!receipt) {
+      const before = await scenes.load(storyId, sceneId);
+      if (!before) throw new StoryFault("not_found");
       if (
+        intentHash({ graph: before.scene.graph, layout: before.layout }) !==
+          input.documentFingerprint ||
         before.context.revision !== input.expectedRevision ||
         intentHash(JSON.parse(studioMediaSnapshot(before))) !==
           input.fingerprint
@@ -122,11 +116,16 @@ export async function POST(
     }
     const source = await scenes.load(storyId, sceneId);
     if (
-      !source ||
-      source.context.revision !== receipt.revision ||
-      intentHash({ graph: source.scene.graph, layout: source.layout }) !==
-        input.documentFingerprint
-    )
+      !source &&
+      (input.command.type === "chapter.delete" ||
+        input.command.type === "scene.delete")
+    ) {
+      const current = await stories.load(storyId);
+      if (!current || current.revision !== receipt.revision)
+        throw new StoryFault("conflict");
+      return reply({ source: null });
+    }
+    if (!source || source.context.revision !== receipt.revision)
       throw new StoryFault("conflict");
     return reply({ source });
   } catch (error) {

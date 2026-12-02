@@ -101,6 +101,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     type: z.literal("chapter.rename"),
     id: identifierSchema,
     title: z.string().trim().min(1).max(200),
+    beforeId: identifierSchema.nullable().optional(),
   }),
   z.strictObject({
     type: z.literal("chapter.move"),
@@ -114,6 +115,11 @@ export const commandSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("chapter.delete"), id: identifierSchema }),
   z.strictObject({
+    type: z.literal("chapter.place"),
+    id: identifierSchema,
+    beforeId: identifierSchema.nullable(),
+  }),
+  z.strictObject({
     type: z.literal("scene.create"),
     chapterId: identifierSchema,
     title: z.string().trim().min(1).max(200),
@@ -123,6 +129,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     id: identifierSchema,
     chapterId: identifierSchema,
     title: z.string().trim().min(1).max(200),
+    beforeId: identifierSchema.nullable().optional(),
   }),
   z.strictObject({
     type: z.literal("scene.move"),
@@ -135,6 +142,12 @@ export const commandSchema = z.discriminatedUnion("type", [
     title: z.string().trim().min(1).max(200),
   }),
   z.strictObject({ type: z.literal("scene.delete"), id: identifierSchema }),
+  z.strictObject({
+    type: z.literal("scene.place"),
+    id: identifierSchema,
+    chapterId: identifierSchema,
+    beforeId: identifierSchema.nullable(),
+  }),
   z.strictObject({
     type: z.literal("character.save"),
     character: draftCharacterSchema,

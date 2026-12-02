@@ -332,3 +332,41 @@ it("adopts new characters without losing edits made while the resource transacti
   await session.flush();
   expect(requests[1]?.expectedRevision).toBe(2);
 });
+
+it("retains the active scene title and skips undo snapshots that would break a new incoming transition", async () => {
+  const { session, source } = fixture(async (request) => ({
+    storyId: source.context.storyId,
+    sceneId: source.scene.id,
+    revision: request.expectedRevision + 1,
+    intentHash: "a".repeat(64),
+  }));
+  add(session, "target");
+  add(session, "extra");
+  await session.changeResources(
+    async (revision, current, base) => ({
+      ...current,
+      scene: { ...current.scene, title: "Quai", graph: base.graph },
+      layout: base.layout,
+      incomingBlockIds: ["target"],
+      context: { ...current.context, revision: revision + 1 },
+    }),
+    true,
+  );
+  expect(session.source.scene.title).toBe("Quai");
+  session.undo();
+  expect(
+    session.getSnapshot().document.graph.blocks.map((block) => block.id),
+  ).toEqual(["target"]);
+  session.undo();
+  expect(session.getSnapshot()).toMatchObject({
+    canUndo: false,
+    canRedo: true,
+  });
+  expect(
+    session.getSnapshot().document.graph.blocks.map((block) => block.id),
+  ).toEqual(["target"]);
+  session.redo();
+  expect(
+    session.getSnapshot().document.graph.blocks.map((block) => block.id),
+  ).toEqual(["target", "extra"]);
+});

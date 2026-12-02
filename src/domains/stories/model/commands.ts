@@ -28,6 +28,19 @@ function move<T>(items: T[], index: number, direction: "up" | "down"): void {
   items[index] = items[target]!;
   items[target] = item;
 }
+function place<T extends { id: string }>(
+  item: T,
+  from: T[],
+  to: T[],
+  beforeId: string | null,
+) {
+  const next = beforeId
+    ? requireItem(to.find((row) => row.id === beforeId))
+    : undefined;
+  if (next === item) return;
+  from.splice(from.indexOf(item), 1);
+  to.splice(next ? to.indexOf(next) : to.length, 0, item);
+}
 
 export function applyDraftCommand(
   input: Draft,
@@ -64,8 +77,13 @@ export function applyDraftCommand(
         draft.chapters.push({ id: id(), title: command.title, scenes: [] });
         break;
       case "chapter.rename":
-        chapter(command.id).title = command.title;
+      case "chapter.place": {
+        const item = chapter(command.id);
+        if (command.type === "chapter.rename") item.title = command.title;
+        if (command.beforeId !== undefined)
+          place(item, draft.chapters, draft.chapters, command.beforeId);
         break;
+      }
       case "chapter.move":
         move(
           draft.chapters,
@@ -102,16 +120,20 @@ export function applyDraftCommand(
         });
         break;
       }
+      case "scene.place":
       case "scene.update": {
         const current = scene(command.id);
         const target = chapter(command.chapterId);
-        current.scene.title = command.title;
-        if (current.chapter.id !== target.id) {
-          current.chapter.scenes.splice(
-            current.chapter.scenes.indexOf(current.scene),
-            1,
+        if (command.type === "scene.update")
+          current.scene.title = command.title;
+        if (current.chapter !== target || command.beforeId !== undefined)
+          place(
+            current.scene,
+            current.chapter.scenes,
+            target.scenes,
+            command.beforeId ?? null,
           );
-          target.scenes.push(current.scene);
+        if (current.chapter.id !== target.id) {
           retargetMovedScene(draft, current.scene, target.id);
         }
         break;

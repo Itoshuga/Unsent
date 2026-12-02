@@ -120,6 +120,48 @@ describe("chapter and scene operations", () => {
     expect(draft.chapters).toHaveLength(1);
     expect(draft.entrySceneId).toBe("station");
   });
+  it("places chapters and scenes at a stable anchor and rejects anchors outside the destination", () => {
+    const original = run(fixture(), {
+      type: "chapter.create",
+      title: "Terminus",
+    });
+    const other = original.chapters[1]!.id;
+    const draft = run(original, {
+      type: "scene.create",
+      chapterId: other,
+      title: "Fin",
+    });
+    const anchor = draft.chapters[1]!.scenes[0]!.id;
+    const move = {
+      type: "scene.place",
+      id: "station",
+      chapterId: other,
+      beforeId: anchor,
+    };
+    const moved = run(draft, move);
+    expect(moved.chapters[1]!.scenes.map((scene) => scene.id)).toEqual([
+      "station",
+      anchor,
+    ]);
+    expect(moved.entrySceneId).toBe(draft.entrySceneId);
+    expect(moved.chapters[1]!.scenes[0]!.graph).toEqual(
+      draft.chapters[0]!.scenes[0]!.graph,
+    );
+    expect(run(moved, move)).toEqual(moved);
+    expect(
+      applyDraftCommand(draft, { ...move, chapterId: "chapter-1" }, ids()).ok,
+    ).toBe(false);
+    expect(draft.chapters[0]!.scenes[0]!.id).toBe("station");
+    const reordered = run(moved, {
+      type: "chapter.place",
+      id: other,
+      beforeId: "chapter-1",
+    });
+    expect(reordered.chapters.map((chapter) => chapter.id)).toEqual([
+      other,
+      "chapter-1",
+    ]);
+  });
   it("duplicates a chapter with remapped scenes, blocks, edges and scene variables", () => {
     const input = draftSchema.parse(fixture());
     input.variables.push({

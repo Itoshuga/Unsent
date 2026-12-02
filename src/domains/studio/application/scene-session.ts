@@ -174,21 +174,23 @@ export class SceneSession {
     if (result.ok) this.accept(result.value);
     return result;
   }
-  undo() {
+  private restoreHistory(direction: "undo" | "redo") {
     this.finishEdit();
-    if (this.history.undo()) {
+    if (
+      this.history[direction](
+        (doc) => validateSceneDocument(doc, this.source).ok,
+      )
+    ) {
       this.queue.edit(this.history.present);
       void this.checkpoint();
-      this.publish();
     }
+    this.publish();
+  }
+  undo() {
+    this.restoreHistory("undo");
   }
   redo() {
-    this.finishEdit();
-    if (this.history.redo()) {
-      this.queue.edit(this.history.present);
-      void this.checkpoint();
-      this.publish();
-    }
+    this.restoreHistory("redo");
   }
   restore(record: RecoveryRecord) {
     if (
@@ -215,21 +217,26 @@ export class SceneSession {
       canonicalJson(record.document) === canonicalJson(this.queue.base)
     );
   }
+  async flushPendingEdits() {
+    await this.flush();
+    // In-flight saves acknowledge their own snapshot. Send edits made since it started.
+    if (this.status === "ready" && this.queue.dirty) await this.flush();
+    await this.localWrites;
+    return !this.closed && !this.queue.dirty && this.status === "ready";
+  }
   private async resourceTransaction<T>(
     operation: (
       revision: number,
       source: StudioScene,
       document: SceneDocument,
-    ) => Promise<{ context: StudioContext; value: T }>,
+    ) => Promise<{
+      context: StudioContext | null;
+      source?: StudioScene;
+      value: T;
+    }>,
   ): Promise<T> {
     if (this.closed || this.resourceInFlight) throw new Error("unavailable");
-    await this.flush();
-    if (
-      this.closed ||
-      this.resourceInFlight ||
-      this.queue.pending ||
-      this.status !== "ready"
-    )
+    if (!(await this.flushPendingEdits()) || this.resourceInFlight)
       throw new Error(this.status === "conflict" ? "conflict" : "unavailable");
     const baseRevision = this.queue.revision,
       base = this.queue.base;
@@ -238,6 +245,11 @@ export class SceneSession {
     this.publish();
     try {
       const result = await operation(baseRevision, this.source, base);
+      if (result.context === null) {
+        if (this.queue.dirty) throw new Error("conflict");
+        this.close();
+        return result.value;
+      }
       if (
         this.closed ||
         !Number.isSafeInteger(result.context.revision) ||
@@ -245,8 +257,20 @@ export class SceneSession {
         result.context.storyId !== this.source.context.storyId
       )
         throw new Error("invalid");
-      this._source = { ...this.source, context: result.context };
-      // Keep local edits, the acknowledged server base and undo history intact.
+      if (result.source) {
+        const next = {
+          graph: result.source.scene.graph,
+          layout: result.source.layout,
+        };
+        if (canonicalJson(next) !== canonicalJson(base)) {
+          if (this.queue.dirty) throw new Error("conflict");
+          this.history = new SceneHistory(next);
+          this.queue = new SceneSaveQueue(next, result.context.revision);
+        }
+        this._source = result.source;
+      } else {
+        this._source = { ...this.source, context: result.context };
+      }
       this.queue.revision = result.context.revision;
       this.status = "ready";
       await this.checkpoint();
@@ -285,22 +309,29 @@ export class SceneSession {
       };
     });
   }
-  changeResources(
+  changeResources<T extends StudioScene | null>(
     change: (
       revision: number,
       source: StudioScene,
       document: SceneDocument,
-    ) => Promise<StudioScene>,
+    ) => Promise<T>,
+    structure = false,
   ) {
     return this.resourceTransaction(async (revision, source, document) => {
       const result = await change(revision, source, document);
+      if (!result) {
+        if (!structure) throw new Error("conflict");
+        return { context: null, value: result };
+      }
       if (
         result.scene.id !== source.scene.id ||
-        canonicalJson(result.scene.graph) !== canonicalJson(document.graph) ||
+        (!structure &&
+          canonicalJson(result.scene.graph) !==
+            canonicalJson(document.graph)) ||
         canonicalJson(result.layout) !== canonicalJson(document.layout)
       )
         throw new Error("conflict");
-      return { context: result.context, value: result };
+      return { context: result.context, source: result, value: result };
     });
   }
   flush = (): Promise<void> => {
