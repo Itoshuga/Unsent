@@ -1,241 +1,162 @@
-import { useState, useRef } from "react";
-import { StudioDialog } from "./studio-dialog";
-import type { StudioEditor } from "./use-studio-editor";
+import { useRef, useState } from "react";
+import { Check, MessagesSquare, UserRound } from "lucide-react";
 import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import { storyCopy } from "@/domains/stories/ui/copy";
 import { say } from "./copy";
-import { Field } from "./blocks/shared";
-export function StudioResourcesDialog({ editor }: { editor: StudioEditor }) {
-  const { locale, currentSource, resourceCommand } = editor,
-    t = studioPreferencesCopy(locale),
-    common = storyCopy(locale),
-    source = currentSource.context;
-  const [name, setName] = useState(""),
-    [title, setTitle] = useState(""),
-    [kind, setKind] = useState<"private" | "group">("private"),
-    [participants, setParticipants] = useState<string[]>([
-      source.settings.playerCharacterId,
-    ]);
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [notice, setNotice] = useState("");
-  const characterId = useRef<string>(crypto.randomUUID()),
-    conversationId = useRef<string>(crypto.randomUUID());
-  const report = (e: unknown) =>
-    setError(
-      e instanceof Error && Object.hasOwn(common.errors, e.message)
-        ? common.errors[e.message as keyof typeof common.errors]
-        : common.errors.unavailable,
-    );
-  async function addCharacter() {
-    const newId = characterId.current;
-    setBusy(true);
+import { CharacterDirectory, CharacterForm } from "./resource-directory";
+import { ResourceConversations } from "./resource-conversations";
+import { StudioDialog } from "./studio-dialog";
+import type { StudioEditor } from "./use-studio-editor";
+import type { StudioResourceCommand } from "./resource-commands";
+import "./resource-directory.css";
+
+export type ResourceTab = "characters" | "conversations";
+type ResourceEditor = Pick<
+  StudioEditor,
+  "locale" | "currentSource" | "resourceCommand" | "closeResources"
+>;
+
+export function StudioResourcesDialog({
+  editor,
+  initialTab = "conversations",
+}: {
+  editor: ResourceEditor;
+  initialTab?: ResourceTab;
+}) {
+  const { locale, resourceCommand } = editor;
+  const source = editor.currentSource.context;
+  const t = storyCopy(locale);
+  const [tab, setTab] = useState(initialTab);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const characterId = useRef<string | null>(null);
+  const characterForm = { locale, name, onChange: setName, busy };
+  function resetFeedback() {
     setError("");
     setNotice("");
+  }
+  async function save(command: StudioResourceCommand, message: string) {
+    if (busy) return false;
+    setBusy(true);
+    resetFeedback();
     try {
-      await resourceCommand({
+      await resourceCommand(command);
+      setNotice(message);
+      return true;
+    } catch (e) {
+      setError(
+        e instanceof Error && Object.hasOwn(t.errors, e.message)
+          ? t.errors[e.message as keyof typeof t.errors]
+          : t.errors.unavailable,
+      );
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function createCharacter() {
+    if (!name.trim() || busy) return;
+    const id = (characterId.current ??= crypto.randomUUID());
+    const added = await save(
+      {
         type: "character.save",
         character: {
-          id: newId,
+          id,
           displayName: name.trim(),
           biography: "",
           fictionalPhone: "",
           color: "#386b34",
         },
-      });
-      setParticipants((prev) => (prev.length === 1 ? [...prev, newId] : prev));
-      characterId.current = crypto.randomUUID();
+      },
+      say(
+        locale,
+        "Personnage ajouté à l’histoire.",
+        "Character added to your story.",
+      ),
+    );
+    if (added) {
+      characterId.current = null;
       setName("");
-      setNotice(
-        say(
-          locale,
-          "Personnage ajouté à l’histoire.",
-          "Character added to your story.",
-        ),
-      );
-    } catch (e) {
-      report(e);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function addConversation() {
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await resourceCommand({
-        type: "conversation.save",
-        conversation: {
-          id: conversationId.current,
-          title: title.trim(),
-          kind,
-          participantIds: participants,
-        },
-      });
-      conversationId.current = crypto.randomUUID();
-      setTitle("");
-      setNotice(
-        say(
-          locale,
-          "Conversation ajoutée. Vous pouvez maintenant la choisir dans vos blocs.",
-          "Conversation added. You can now select it in your blocks.",
-        ),
-      );
-    } catch (e) {
-      report(e);
-    } finally {
-      setBusy(false);
+      return id;
     }
   }
   return (
     <StudioDialog
       locale={locale}
-      title={t.resources}
+      title={studioPreferencesCopy(locale).resources}
       onClose={editor.closeResources}
       busy={busy}
+      focusHeading
     >
-      <p className="studio-hint">
-        {say(
-          locale,
-          "Les expéditeurs disponibles dans un message sont les participants de sa conversation.",
-          "Available message senders are the participants of its conversation.",
-        )}
-      </p>
-      {error && (
-        <p role="alert" className="studio-notice">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="studio-resource-notice">
-          {notice}
-        </p>
-      )}
-      <section className="studio-resource-section">
-        <h3>{common.characters}</h3>
-        <div className="studio-resource-people">
-          {source.characters.map((c) => (
-            <span key={c.id}>{c.displayName}</span>
-          ))}
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addCharacter();
-          }}
-          className="studio-resource-form"
+      <div className="resource-directory">
+        <div
+          className="resource-switch"
+          role="group"
+          aria-label={say(
+            locale,
+            "Ressources de l’histoire",
+            "Story resources",
+          )}
         >
-          <fieldset disabled={busy}>
-            <Field label={common.name}>
-              <input
-                required
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </Field>
-          </fieldset>
-          <button
-            type="submit"
-            className="studio-secondary"
-            disabled={busy || !name.trim()}
-          >
-            {say(locale, "Ajouter le personnage", "Add character")}
-          </button>
-        </form>
-      </section>
-      <section className="studio-resource-section">
-        <h3>{common.newConversation}</h3>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void addConversation();
-          }}
-          className="studio-resource-form"
-        >
-          <fieldset className="studio-editor-fields" disabled={busy}>
-            <Field label={common.titleField}>
-              <input
-                required
-                maxLength={200}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </Field>
-            <Field label={common.kind}>
-              <select
-                value={kind}
-                onChange={(e) =>
-                  setKind(e.target.value === "group" ? "group" : "private")
-                }
+          {(["characters", "conversations"] as const).map((id) => {
+            const Icon = id === "characters" ? UserRound : MessagesSquare;
+            return (
+              <button
+                type="button"
+                key={id}
+                disabled={busy}
+                aria-pressed={tab === id}
+                onClick={() => {
+                  setTab(id);
+                  resetFeedback();
+                }}
               >
-                <option value="private">{common.private}</option>
-                <option value="group">{common.group}</option>
-              </select>
-            </Field>
-            <fieldset className="studio-resource-participants">
-              <legend>{common.participants}</legend>
-              {source.characters.map((c) => (
-                <label key={c.id}>
-                  <input
-                    type="checkbox"
-                    checked={participants.includes(c.id)}
-                    onChange={(e) =>
-                      setParticipants((prev) =>
-                        e.target.checked
-                          ? [...prev, c.id]
-                          : prev.filter((id) => id !== c.id),
-                      )
-                    }
-                  />
-                  {c.displayName}
-                </label>
-              ))}
-            </fieldset>
-            <p className="studio-hint">
-              {say(
-                locale,
-                "Choisissez deux participants pour une conversation privée, ou au moins deux pour un groupe.",
-                "Choose two participants for a private conversation, or at least two for a group.",
-              )}
-            </p>
-          </fieldset>
-          <button
-            className="studio-primary"
-            type="submit"
-            disabled={
-              busy ||
-              !title.trim() ||
-              (kind === "private"
-                ? participants.length !== 2
-                : participants.length < 2)
-            }
-          >
-            {say(locale, "Ajouter la conversation", "Add conversation")}
-          </button>
-        </form>
-      </section>
-      {!!source.conversations.length && (
-        <section className="studio-resource-section">
-          <h3>{common.conversations}</h3>
-          <ul className="studio-resource-conversations">
-            {source.conversations.map((c) => (
-              <li key={c.id}>
-                <strong>{c.title}</strong>
-                <span>
-                  {c.participantIds
-                    .map(
-                      (id) =>
-                        source.characters.find((p) => p.id === id)?.displayName,
-                    )
-                    .join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                <Icon size={16} aria-hidden="true" />
+                {t[id]}
+              </button>
+            );
+          })}
+        </div>
+        {tab === "characters" && (
+          <>
+            <section className="resource-group">
+              <h3>{t.newCharacter}</h3>
+              <CharacterForm
+                {...characterForm}
+                onSubmit={() => void createCharacter()}
+              />
+            </section>
+            <section className="resource-group">
+              <h3>
+                {t.characters} <span>{source.characters.length}</span>
+              </h3>
+              <CharacterDirectory source={source} locale={locale} />
+            </section>
+          </>
+        )}
+        <ResourceConversations
+          active={tab === "conversations"}
+          source={source}
+          locale={locale}
+          characterForm={characterForm}
+          createCharacter={createCharacter}
+          save={save}
+          resetFeedback={resetFeedback}
+        />
+        {error && (
+          <p role="alert" className="studio-notice">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="resource-feedback">
+            <Check size={16} aria-hidden="true" />
+            {notice}
+          </p>
+        )}
+      </div>
     </StudioDialog>
   );
 }

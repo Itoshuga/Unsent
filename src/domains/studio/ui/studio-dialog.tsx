@@ -9,12 +9,14 @@ export function StudioDialog({
   children,
   onClose,
   busy = false,
+  focusHeading = false,
 }: {
   title: string;
   locale: Locale;
   children: ReactNode;
   onClose: () => void;
   busy?: boolean;
+  focusHeading?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     id = useId();
@@ -22,17 +24,18 @@ export function StudioDialog({
     const el = dialog.current,
       previous = document.activeElement;
     el?.showModal();
-    (
-      el?.querySelector<HTMLElement>(
-        'input:not([type="hidden"]),select,textarea',
-      ) ?? el?.querySelector<HTMLElement>("button")
-    )?.focus();
+    const first = focusHeading
+      ? el?.querySelector<HTMLElement>("h2")
+      : (el?.querySelector<HTMLElement>(
+          'input:not([type="hidden"]),select,textarea',
+        ) ?? el?.querySelector<HTMLElement>("button"));
+    first?.focus({ preventScroll: true });
     return () => {
       el?.close();
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [focusHeading]);
   return (
     <dialog
       ref={dialog}
@@ -55,7 +58,9 @@ export function StudioDialog({
       }}
     >
       <header className="studio-panel-heading">
-        <h2 id={id}>{title}</h2>
+        <h2 id={id} tabIndex={focusHeading ? -1 : undefined}>
+          {title}
+        </h2>
         <button
           className="studio-icon"
           type="button"

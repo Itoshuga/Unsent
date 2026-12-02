@@ -9,7 +9,7 @@ import { validateSceneDocument } from "../model/validation";
 import { SceneHistory } from "../model/history";
 import { SceneSaveQueue, type RecoveryRecord } from "../model/save-queue";
 import { applyStudioCommand, type StudioCommand } from "../model/commands";
-import { pasteBlocks } from "../model/clipboard";
+import { pasteBlocks, type PastePlacement } from "../model/clipboard";
 import type { SceneReceipt } from "../ports/scene-repository";
 import { canonicalJson } from "@/core/shared/json";
 export interface SessionPorts {
@@ -156,13 +156,14 @@ export class SceneSession {
     }
     return result;
   }
-  paste(input: unknown) {
+  paste(input: unknown, placement?: PastePlacement) {
     this.finishEdit();
     const result = pasteBlocks(
       this.history.present,
       input,
       this.source,
       this.ports.id,
+      placement,
     );
     if (result.ok) this.accept(result.value);
     return result;

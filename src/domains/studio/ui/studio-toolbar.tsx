@@ -4,13 +4,16 @@ import {
   ChevronRight,
   Layers,
   Boxes,
+  ContactRound,
   List,
+  MessagesSquare,
   Network,
   PanelRight,
   Play,
 } from "lucide-react";
 import { BrandMark } from "@/ui/brand-mark";
 import { playerCopy } from "@/domains/player/ui/copy";
+import { storyCopy } from "@/domains/stories/ui/copy";
 import { SaveIndicator } from "./session-status";
 import { StudioPreferencesMenu } from "./preferences-menu";
 import type { StudioEditor } from "./use-studio-editor";
@@ -23,6 +26,7 @@ export function StudioToolbar({
   onPreview: () => void;
 }) {
   const { t, locale, source, mode, canNavigate, leftPanel, showRight } = editor;
+  const story = storyCopy(locale);
   const blocked = !!editor.recovery || !editor.ready;
   return (
     <>
@@ -104,6 +108,30 @@ export function StudioToolbar({
           >
             <Boxes size={17} />
             <span>{t.blocks}</span>
+          </button>
+          <button
+            type="button"
+            className="studio-icon"
+            title={story.characters}
+            aria-label={story.characters}
+            aria-haspopup="dialog"
+            disabled={editor.importingImage}
+            onClick={() => editor.openResourceTab("characters")}
+          >
+            <ContactRound size={17} />
+            <span>{story.characters}</span>
+          </button>
+          <button
+            type="button"
+            className="studio-icon"
+            title={story.conversations}
+            aria-label={story.conversations}
+            aria-haspopup="dialog"
+            disabled={editor.importingImage}
+            onClick={() => editor.openResourceTab("conversations")}
+          >
+            <MessagesSquare size={17} />
+            <span>{story.conversations}</span>
           </button>
         </div>
         <div className="studio-view-switch">

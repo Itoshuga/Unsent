@@ -3,13 +3,16 @@ import { expect, test, type Page, type Locator } from "@playwright/test";
 /** Additional layout checks use the same synthetic author and saved scene. */
 export async function checkStudioLayout(page: Page, studioURL: string) {
   async function withinViewport(target: Locator) {
-    await expect(target).toBeVisible();
-    const box = await target.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(-1);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(
-      page.viewportSize()!.width + 1,
-    );
+    await expect
+      .poll(async () => {
+        const box = await target.boundingBox();
+        return (
+          !!box &&
+          box.x >= -1 &&
+          box.x + box.width <= page.viewportSize()!.width + 1
+        );
+      })
+      .toBe(true);
   }
   for (const width of [320, 375, 620, 768, 834, 1101, 1440]) {
     await page.setViewportSize({ width, height: 900 });

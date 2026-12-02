@@ -1,4 +1,9 @@
 import { StudioResourcesDialog } from "./resources-dialog";
+import { useState } from "react";
+import {
+  StudioContextMenu,
+  type StudioMenuRequest,
+} from "./studio-context-menu";
 import { StudioDialog } from "./studio-dialog";
 import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import dynamic from "next/dynamic";
@@ -16,6 +21,7 @@ const Canvas = dynamic(() => import("./canvas").then((m) => m.StudioCanvas), {
   ssr: false,
 });
 export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
+  const [menu, setMenu] = useState<StudioMenuRequest | null>(null);
   const {
     t,
     modal,
@@ -128,6 +134,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
                 api={editor.canvasApi}
                 onCommand={command}
                 onCreate={create}
+                onOpenMenu={setMenu}
                 fitSignal={fitSignal}
                 reveal={reveal}
               />
@@ -164,11 +171,38 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               }}
               onSelect={select}
               onCommand={command}
+              onOpenMenu={setMenu}
               onInsert={insert}
+              beforeOrganize={discardForm}
               onAdd={editor.openLibrary}
             />
           )}
         </div>
+        {menu && (
+          <StudioContextMenu
+            request={menu}
+            locale={locale}
+            canOrganize={document.graph.blocks.length > 0}
+            onClose={() => setMenu(null)}
+            onAction={(action) => {
+              const { target } = menu;
+              if (target.kind === "blocks") {
+                if (action === "copy") void editor.copy(target.ids);
+                if (action === "duplicate") editor.duplicate(target.ids);
+                if (action === "remove") editor.remove(target.ids);
+              } else if (action === "paste") {
+                void editor.paste(
+                  target.kind === "canvas"
+                    ? { position: target.position }
+                    : { sequence: true },
+                );
+              } else if (action === "organize") {
+                if (target.kind === "canvas") editor.arrangeCanvas();
+                else target.organize();
+              }
+            }}
+          />
+        )}
         <QuickWriter
           onResources={editor.openResources}
           source={currentSource}
@@ -180,8 +214,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           onDirty={setWriterDraft}
         />
       </section>
-      {editor.resourcesOpen && <StudioResourcesDialog editor={editor} />}
-      {editor.dialogEditing && !editor.resourcesOpen && (
+      {editor.dialogEditing && (
         <StudioDialog
           locale={locale}
           title={studioPreferencesCopy(locale).editor}
@@ -222,6 +255,12 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
             onInsert={insert}
           />
         </WorkspacePanel>
+      )}
+      {editor.resourceTab && (
+        <StudioResourcesDialog
+          editor={editor}
+          initialTab={editor.resourceTab}
+        />
       )}
     </div>
   );

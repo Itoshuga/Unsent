@@ -10,7 +10,12 @@ import {
   draftGraphSchema,
 } from "@/domains/stories/model/schema";
 import type { DeepReadonly } from "@/core/shared/json";
-const coordinate = z.number().finite().min(-1_000_000).max(1_000_000);
+export const canvasCoordinateLimit = 1_000_000;
+const coordinate = z
+  .number()
+  .finite()
+  .min(-canvasCoordinateLimit)
+  .max(canvasCoordinateLimit);
 export const pointSchema = z.strictObject({
   id: identifierSchema,
   x: coordinate,

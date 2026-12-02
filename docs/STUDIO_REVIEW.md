@@ -22,11 +22,23 @@ Une scène vide propose **Écrire un message**. Chaque étape du chemin affiche 
 
 ## Conversation et expéditeur
 
+**Personnages** et **Conversations**, à côté de **Scènes** et **Blocs**, ouvrent les répertoires de l’histoire. Pour créer une conversation, indiquez son titre, choisissez le type privé ou groupe et cochez les participants. **Nouveau personnage** permet d’ajouter un participant au milieu de cette saisie. Après l’enregistrement, la conversation et ses participants sont disponibles dans les blocs de toutes les scènes.
+
 Une histoire neuve ne contient pas encore de conversation. Le message indique cette situation au lieu de présenter une liste vide sans explication. **Gérer les conversations** ouvre une fenêtre pour créer un personnage puis une conversation avec ses participants, en conservant le texte déjà rédigé.
 
 Une fois la conversation choisie, la liste des expéditeurs contient ses participants. Un changement de conversation conserve l’expéditeur s’il appartient à la nouvelle conversation, sinon choisit un participant adapté. Les sélecteurs restent utilisables pendant l’édition ; le test vérifie aussi la conservation du focus et relit les identifiants réellement enregistrés.
 
 Ce dialogue permet la création et la consultation des ressources partagées. Leur modification complète, leurs avatars et leur suppression restent dans les onglets Personnages et Conversations du projet.
+
+![Création d’une conversation privée dans le Studio](reviews/studio-2026-12/new-conversation.png)
+
+## Menu contextuel
+
+Dans les deux vues, faites un clic droit sur un bloc pour le copier, le dupliquer ou le supprimer. Si ce bloc appartient à une sélection multiple, l’action porte sur cette sélection. Au clavier, utilisez **Maj + F10** sur le bloc ou la surface, puis les flèches et **Entrée**. **Échap** ferme le menu. Les champs de texte conservent leur menu d’édition habituel.
+
+Sur le fond du **Canvas**, **Coller** place la copie au point cliqué et **Organiser** aligne puis recadre les blocs. Sur le fond de la **Séquence**, **Coller** prolonge le chemin affiché quand il possède une sortie libre. Sinon la copie s’ouvre comme chemin indépendant. **Organiser** affiche les commandes pour réordonner les étapes.
+
+![Menu contextuel d’un bloc sur le canvas](reviews/studio-2026-12/block-menu.png)
 
 ## Préférence du compte
 

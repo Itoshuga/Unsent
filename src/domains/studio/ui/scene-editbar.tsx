@@ -13,7 +13,6 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { arrangeGraph } from "../model/projection";
 import { blockLabel } from "./labels";
 import type { StudioEditor } from "./use-studio-editor";
 
@@ -162,13 +161,7 @@ export function SceneEditbar({ editor }: { editor: StudioEditor }) {
               disabled={!scene.graph.blocks.length}
               onClick={() => {
                 closeMenu();
-                if (
-                  editor.command({
-                    type: "layout",
-                    nodes: arrangeGraph(scene.graph),
-                  })
-                )
-                  editor.setFitSignal((n) => n + 1);
+                editor.arrangeCanvas();
               }}
             >
               <AlignHorizontalJustifyStart size={16} />

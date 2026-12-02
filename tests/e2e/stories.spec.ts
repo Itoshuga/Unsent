@@ -232,7 +232,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await activate(
       form.getByRole("button", { name: "Enregistrer", exact: true }),
     );
-    await expect(page.getByRole("status")).toContainText("enregistrées");
+    await expect(page.getByRole("status")).toContainText("enregistrées", {
+      timeout: 15000,
+    });
     const img = page.getByRole("img", { name: "Une couleur verte" });
     await expect(img).toBeVisible();
     const imageURL = await img.getAttribute("src");

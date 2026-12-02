@@ -147,6 +147,60 @@ describe("shared Studio graph commands", () => {
       ).ok,
     ).toBe(false);
   });
+  it("pastes a group at a canvas coordinate while preserving distances and internal connections", () => {
+    const { source, doc, id } = fixture();
+    const path = add(add(doc, source, "a"), source, "b", {
+      blockId: "a",
+      portId: "next",
+    });
+    const packet = copyBlocks({ ...path, layout: doc.layout }, source, [
+      "a",
+      "b",
+    ]);
+    const pasted = pasteBlocks(path, packet, source, id, {
+      position: { x: -120, y: 460 },
+    });
+    if (!pasted.ok) throw Error("Invalid paste");
+    const [a, b] = pasted.value.layout.nodes.slice(-2);
+    expect(a).toMatchObject({ x: -120, y: 460 });
+    expect(b).toMatchObject({ x: 240, y: 460 });
+    expect(sequencePath(pasted.value.graph, a!.id).ids).toEqual([a!.id, b!.id]);
+    expect(sequencePath(pasted.value.graph, "a").ids).toEqual(["a", "b"]);
+  });
+  it("inserts a copied sequence in reading order and keeps unrelated branches independent", () => {
+    const { source, doc, id } = fixture();
+    const original = add(add(doc, source, "a"), source, "b", {
+      blockId: "a",
+      portId: "next",
+    });
+    const packet = copyBlocks(original, source, ["a", "b"]);
+    // Blocks may be stored in a different order than their narrative path.
+    const pasted = pasteBlocks(
+      original,
+      { ...packet, blocks: [...packet.blocks].reverse() },
+      source,
+      id,
+      { afterBlockId: "a" },
+    );
+    if (!pasted.ok) throw Error("Invalid paste");
+    const [newB, newA] = pasted.value.graph.blocks.slice(-2);
+    expect(sequencePath(pasted.value.graph, "a").ids).toEqual([
+      "a",
+      newA!.id,
+      newB!.id,
+      "b",
+    ]);
+    const independent = pasteBlocks(
+      original,
+      { ...packet, edges: [] },
+      source,
+      id,
+      { afterBlockId: "a" },
+    );
+    if (!independent.ok) throw Error("Invalid paste");
+    expect(independent.value.graph.edges).toEqual(original.graph.edges);
+    expect(independent.value.graph.blocks).toHaveLength(4);
+  });
   it("reorders only an unambiguous linear segment", () => {
     const { source, doc, id } = fixture();
     let current = add(doc, source, "a");

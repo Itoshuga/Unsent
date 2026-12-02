@@ -19,6 +19,11 @@ import { sequenceCopy } from "./sequence-copy";
 import { blockLabel } from "./labels";
 import { SequenceStep } from "./sequence-step";
 import { SequenceRoutes } from "./sequence-routes";
+import {
+  blockMenuTarget,
+  studioMenuGestures,
+  type StudioMenuRequest,
+} from "./studio-menu-gesture";
 import "./sequence-workspace.css";
 
 const pageSize = 50;
@@ -35,6 +40,8 @@ type Props = {
   onAdd: () => void;
   editing: BlockEditing;
   onDrop: (type: string, target?: InsertionTarget) => void;
+  onOpenMenu?: (request: StudioMenuRequest) => void;
+  beforeOrganize?: () => boolean;
 };
 
 export function SequenceEditor({
@@ -50,6 +57,8 @@ export function SequenceEditor({
   onAdd,
   editing,
   onDrop,
+  onOpenMenu,
+  beforeOrganize,
 }: Props) {
   const t = studioCopy(locale);
   const s = sequenceCopy(locale);
@@ -85,6 +94,21 @@ export function SequenceEditor({
   const last = nodes.get(path.ids.at(-1) ?? "");
   const outputs = last ? (allPorts.get(last.id) ?? []) : [];
   const viewport = useRef<HTMLDivElement>(null);
+  function startOrganizing() {
+    if (editing.activeId && beforeOrganize?.() === false) return;
+    setBrowsing(false);
+    setOrganizing(true);
+  }
+  const menu = studioMenuGestures(onOpenMenu, (element) => {
+    const id = element.closest<HTMLElement>("[data-step-id]")?.dataset.stepId;
+    if (id && !element.closest(".sequence-drop-zone"))
+      return blockMenuTarget(id, selection);
+    if (element.closest("button")) return null;
+    return {
+      kind: "sequence",
+      organize: startOrganizing,
+    };
+  });
 
   // Reveal a newly inserted or selected step even on a different page. Keep
   // focus in the current input and do not move the page while typing.
@@ -124,6 +148,10 @@ export function SequenceEditor({
     return (
       <section
         className="sequence-blank"
+        aria-label={t.sequence}
+        aria-keyshortcuts="Shift+F10"
+        tabIndex={0}
+        {...menu}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes("application/unsent-block"))
             e.preventDefault();
@@ -162,7 +190,15 @@ export function SequenceEditor({
       </section>
     );
   return (
-    <div className="studio-sequence sequence-workspace" ref={viewport}>
+    <div
+      className="studio-sequence sequence-workspace"
+      ref={viewport}
+      role="region"
+      tabIndex={0}
+      aria-label={t.sequence}
+      aria-keyshortcuts="Shift+F10"
+      {...menu}
+    >
       <div className="sequence-manuscript">
         <header className="sequence-page-heading">
           <div>
@@ -189,7 +225,9 @@ export function SequenceEditor({
               type="button"
               className="sequence-quiet-button"
               aria-pressed={organizing}
-              onClick={() => setOrganizing(!organizing)}
+              onClick={() =>
+                organizing ? setOrganizing(false) : startOrganizing()
+              }
             >
               {organizing ? <Check size={15} /> : <ArrowDownUp size={15} />}{" "}
               {organizing ? s.done : s.organize}

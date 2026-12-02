@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { activate, check } from "./activate";
 import { checkStudioLayout } from "./studio-layout-checks";
+import { checkStudioResourceShortcuts } from "./studio-resource-checks";
+import { checkStudioContextMenus } from "./studio-context-checks";
 import { initialPatch } from "../helpers/draft-fixture.mjs";
 import {
   assertHostedApplication,
@@ -167,6 +169,7 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
     await fields
       .getByLabel("Texte du message", { exact: true })
       .pressSequentially(" Elle répond.");
+    await checkStudioResourceShortcuts(page, fields);
     await online();
     await page.screenshot({
       path: test.info().outputPath("studio-message-inline.png"),
@@ -608,5 +611,6 @@ test("drops blocks onto the canvas and before a sequence entry, preserves their 
         (d: { code: string }) => d.code === "studio.block_incomplete",
       ),
     ).toBe(true);
+    await checkStudioContextMenus(page);
     expect(errors).toEqual([]);
   }));

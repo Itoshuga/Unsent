@@ -28,6 +28,11 @@ import { ports, type StudioCommand } from "../model/commands";
 import { arrangeGraph } from "../model/projection";
 import { studioCopy } from "./copy";
 import { blockLabel } from "./labels";
+import {
+  blockMenuTarget,
+  studioMenuGestures,
+  type StudioMenuRequest,
+} from "./studio-menu-gesture";
 const nodeTypes = { narrative: NarrativeCanvasNode };
 interface Props {
   document: SceneDocument;
@@ -39,6 +44,7 @@ interface Props {
   api: RefObject<{ center: () => { x: number; y: number } } | null>;
   onCommand: (command: StudioCommand) => void;
   onCreate: (type: string, position: { x: number; y: number }) => void;
+  onOpenMenu?: (request: StudioMenuRequest) => void;
   fitSignal: number;
   reveal: { id: string; serial: number } | null;
 }
@@ -50,6 +56,7 @@ function FlowCanvas({
   onSelect,
   onCommand,
   onCreate,
+  onOpenMenu,
   fitSignal,
   reveal,
   editing,
@@ -204,12 +211,43 @@ function FlowCanvas({
     });
     return () => cancelAnimationFrame(frame);
   }, [reveal, editing.activeId, initialized, flow]);
+  const menu = studioMenuGestures(onOpenMenu, (element, point) => {
+    if (element.closest(".react-flow__panel")) return null;
+    const position = flow.screenToFlowPosition(point);
+    if (selection.length && element.closest(".react-flow__nodesselection-rect"))
+      return { kind: "blocks", ids: [...selection] };
+    let id = element.closest<HTMLElement>(".react-flow__node")?.dataset.id;
+    if (
+      !id &&
+      tool === "pan" &&
+      element.classList.contains("react-flow__pane")
+    ) {
+      // Hand mode lets drags pass through cards. A secondary click can still target one.
+      const hits = flow.getIntersectingNodes(
+        { ...position, width: 1, height: 1 },
+        true,
+      );
+      id = hits.sort(
+        (a, b) =>
+          (flow.getInternalNode(b.id)?.internals.z ?? 0) -
+          (flow.getInternalNode(a.id)?.internals.z ?? 0),
+      )[0]?.id;
+    }
+    return id ? blockMenuTarget(id, selection) : { kind: "canvas", position };
+  });
   return (
     <div
       className="studio-flow"
       ref={container}
       data-tool={tool}
+      role="region"
+      tabIndex={0}
+      aria-label={t.canvas}
+      aria-keyshortcuts="Shift+F10"
+      onContextMenuCapture={menu.onContextMenuCapture}
       onKeyDownCapture={(event) => {
+        menu.onKeyDownCapture(event);
+        if (event.defaultPrevented) return;
         const node = event.target as HTMLElement;
         if (
           tool !== "select" ||
@@ -259,7 +297,7 @@ function FlowCanvas({
         nodesConnectable={tool === "select"}
         selectNodesOnDrag={false}
         zoomOnDoubleClick={false}
-        panOnDrag={tool === "pan" ? true : [1, 2]}
+        panOnDrag={tool === "pan" ? [0, 1] : [1]}
         panOnScroll
         zoomOnPinch
         connectOnClick

@@ -12,14 +12,14 @@ import {
 import type { JsonValue } from "@/core/shared/json";
 import { configureBlock } from "../model/block-editing";
 import { ports } from "../model/commands";
-import { sequencePath } from "../model/projection";
+import { arrangeGraph, sequencePath } from "../model/projection";
 import { saveStudioPreferences } from "@/domains/preferences/studio-actions";
 import type { EditorPlacement } from "@/domains/preferences/model/studio-preferences";
 import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../model/schema";
 import type { StudioCommand } from "../model/commands";
-import { copyBlocks } from "../model/clipboard";
+import { copyBlocks, type PastePlacement } from "../model/clipboard";
 import { sceneProblems } from "../model/projection";
 import { writeMessages, type WritingInput } from "../model/writing";
 import { studioCopy } from "./copy";
@@ -42,6 +42,7 @@ const compactSubscribe = (fn: () => void) => {
 };
 const compactSnapshot = () => window.matchMedia("(max-width: 1199px)").matches;
 const serverMedia = () => false;
+type PasteTarget = { position: { x: number; y: number } } | { sequence: true };
 export function useStudioEditor({
   source,
   ownerId,
@@ -125,7 +126,9 @@ export function useStudioEditor({
   const [inspectHere, setInspectHere] = useState(false);
   const placement = inspectHere ? "sidebar" : editorPlacement;
   const [savingPlacement, setSavingPlacement] = useState(false);
-  const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [resourceTab, setResourceTab] = useState<
+    "characters" | "conversations" | null
+  >(null);
 
   const canvasApi = useRef<{ center: () => { x: number; y: number } } | null>(
     null,
@@ -206,15 +209,14 @@ export function useStudioEditor({
     }
     return true;
   }
+  function openResourceTab(tab: "characters" | "conversations") {
+    if (!importingImage) setResourceTab(tab);
+  }
   function openResources() {
-    if (!discardForm()) return;
-    setResourcesOpen(true);
-    setMobilePanel(null);
+    openResourceTab("conversations");
   }
   function closeResources() {
-    setResourcesOpen(false);
-    if (small && placement === "sidebar" && selected)
-      setMobilePanel("inspector");
+    setResourceTab(null);
   }
   function canNavigate() {
     return (
@@ -420,51 +422,109 @@ export function useStudioEditor({
       setMessage("");
     }
   }
-  async function copy() {
-    if (!selection.length) return;
-    const packet = copyBlocks(document, currentSource, selection);
+  async function copy(ids: readonly string[] = selection) {
+    const packet = copyBlocks(
+      session.getSnapshot().document,
+      session.source,
+      ids,
+    );
+    if (!packet.blocks.length) return;
     clipboardRef.current = packet;
     await navigator.clipboard
       ?.writeText(JSON.stringify(packet))
       .catch(() => undefined);
   }
-  function pastePacket(packet: unknown) {
+  function pastePacket(
+    packet: unknown,
+    target?: PasteTarget,
+    duplicateAfter?: string,
+  ) {
     if (!discardForm()) return;
-    const result = session.paste(packet);
+    const before = session.getSnapshot().document;
+    const sequence = target && "sequence" in target;
+    let placement: PastePlacement | undefined;
+    let currentStart = before.graph.entryBlockId;
+    if (sequence) {
+      const existing = new Set(before.graph.blocks.map((block) => block.id));
+      currentStart =
+        trail.filter((id) => existing.has(id)).at(-1) ?? currentStart;
+      const path = sequencePath(before.graph, currentStart);
+      const afterBlockId =
+        duplicateAfter ?? (path.stop === "end" ? path.ids.at(-1) : undefined);
+      if (afterBlockId) placement = { afterBlockId };
+    } else if (target && "position" in target) placement = target;
+    const result = session.paste(packet, placement);
     if (!result.ok) {
       error(result.diagnostics[0]?.code);
       return;
     }
-    const before = new Set(document.graph.blocks.map((b) => b.id));
-    setSelection(
-      result.value.graph.blocks
-        .filter((b) => !before.has(b.id))
-        .map((b) => b.id),
-    );
+    const graph = result.value.graph;
+    const newIds = graph.blocks
+      .slice(before.graph.blocks.length)
+      .map((b) => b.id);
+    setSelection(newIds);
     setMessage("");
+    if (sequence) {
+      const visible = new Set(
+        sequencePath(graph, currentStart ?? graph.entryBlockId).ids,
+      );
+      if (!newIds.some((id) => visible.has(id))) {
+        const targets = new Set(graph.edges.map((edge) => edge.toBlockId));
+        const first = newIds.find((id) => !targets.has(id)) ?? newIds[0]!;
+        setTrail((previous) => [...previous, first]);
+        setMessage(studioPreferencesCopy(locale).independent);
+      }
+    }
   }
-  async function paste() {
+  async function paste(target?: PasteTarget) {
+    // The Studio menu can use its own copy even when the browser restricts clipboard reads.
+    if (target && clipboardRef.current) {
+      pastePacket(clipboardRef.current, target);
+      return;
+    }
+    let text: string;
     try {
-      const text = await navigator.clipboard.readText();
-      pastePacket(JSON.parse(text));
+      text = await navigator.clipboard.readText();
     } catch {
-      if (clipboardRef.current) pastePacket(clipboardRef.current);
+      if (clipboardRef.current) pastePacket(clipboardRef.current, target);
       else setMessage(t.clipboardError);
+      return;
+    }
+    try {
+      pastePacket(JSON.parse(text), target);
+    } catch {
+      setMessage(t.clipboardError);
     }
   }
-  function duplicate() {
-    if (selection.length)
-      pastePacket(copyBlocks(document, currentSource, selection));
+  function duplicate(ids?: readonly string[]) {
+    const packet = copyBlocks(
+      session.getSnapshot().document,
+      session.source,
+      ids ?? selection,
+    );
+    if (!packet.blocks.length) return;
+    pastePacket(
+      packet,
+      ids && mode === "sequence" ? { sequence: true } : undefined,
+      ids?.length === 1 ? ids[0] : undefined,
+    );
   }
-  function remove() {
+  function remove(ids: readonly string[] = selection) {
     if (
-      selection.length &&
-      discardForm() &&
+      ids.length &&
       window.confirm(t.confirmDelete) &&
-      command({ type: "blocks.remove", ids: selection })
+      command({ type: "blocks.remove", ids })
     ) {
-      setSelection([]);
+      setSelection((previous) => previous.filter((id) => !ids.includes(id)));
     }
+  }
+  function arrangeCanvas() {
+    const graph = session.getSnapshot().document.graph;
+    if (
+      graph.blocks.length &&
+      command({ type: "layout", nodes: arrangeGraph(graph) })
+    )
+      setFitSignal((serial) => serial + 1);
   }
   function revealBlock(id: string) {
     if (!select([id], true)) return;
@@ -622,7 +682,8 @@ export function useStudioEditor({
     canvasApi,
     blockEditing,
     dialogEditing,
-    resourcesOpen,
+    resourceTab,
+    openResourceTab,
     closeResources,
     resourceCommand,
     openResources,
@@ -642,6 +703,7 @@ export function useStudioEditor({
     paste,
     duplicate,
     remove,
+    arrangeCanvas,
     revealBlock,
     write,
     openLeft,
