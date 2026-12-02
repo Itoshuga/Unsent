@@ -4,8 +4,28 @@ export async function assertPlayer(
   page: Page,
   context: BrowserContext,
   storyURL: string,
-  sceneId: string,
+  fixture: { sceneId: string; chapterId: string; revision: number },
 ) {
+  const { sceneId, chapterId, revision } = fixture;
+  for (const scope of ["story", "chapter", "scene", "block"]) {
+    const q = new URLSearchParams({
+      scope,
+      revision: String(revision),
+      sceneId,
+      chapterId,
+      blockId: "photo",
+    });
+    const response = await page.request.get(storyURL + "/player-source?" + q);
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body.source.story.entryPoint.blockId).toBe(
+      scope === "block" ? "photo" : "greeting",
+    );
+    q.set("revision", String(revision - 1));
+    expect(
+      (await page.request.get(storyURL + "/player-source?" + q)).status(),
+    ).toBe(409);
+  }
   const errors: string[] = [];
   const capture = (e: Error) => errors.push(e.message);
   page.on("pageerror", capture);
@@ -74,6 +94,9 @@ export async function assertPlayer(
   await expect(
     page.getByRole("button", { name: "Je reste avec toi.", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Je préfère partir.", exact: true }),
+  ).toBeInViewport({ ratio: 1 });
   await page.screenshot({
     path: test.info().outputPath("player-choice.png"),
     fullPage: true,
@@ -134,6 +157,19 @@ export async function assertPlayer(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  const scripts = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .filter(
+        (n) =>
+          n.includes("/_next/static/") && new URL(n).pathname.endsWith(".js"),
+      ),
+  );
+  await test.info().attach("player-script-paths", {
+    body: JSON.stringify([...new Set(scripts.map((u) => new URL(u).pathname))]),
+    contentType: "application/json",
+  });
   const stale = await context.newPage();
   await stale.goto(storyURL + "/player");
   await activate(

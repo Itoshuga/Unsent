@@ -45,6 +45,13 @@ it("permits typed test variable edits only in a paused simulation, with replay p
       initialValue: 0,
     },
   ];
+  story.variables.push({
+    id: "long",
+    name: "Long",
+    scope: "global",
+    type: "string",
+    initialValue: "",
+  });
   const content = testContent(story),
     action = {
       type: "simulation.variable",
@@ -60,6 +67,17 @@ it("permits typed test variable edits only in a paused simulation, with replay p
     "rejected",
   );
   simulation = step(content, simulation, { type: "pause" }).state;
+  expect(
+    decide(
+      simulation,
+      command(simulation, {
+        ...action,
+        reference: { scope: "global", variableId: "long" },
+        value: "\n".repeat(8000),
+      }),
+      content,
+    ).kind,
+  ).toBe("rejected");
   const c = command(simulation, action),
     result = decide(simulation, c, content);
   expect(result.kind).toBe("accepted");

@@ -235,6 +235,7 @@ export function decide(
     return reject("content.incompatible_identity");
   if (command.runId !== state.runId) return reject("command.wrong_run");
   const fingerprint = canonicalJson(command);
+  if (fingerprint.length > 4096) return reject("command.too_large");
   const receipt = state.receipts[command.commandId];
   if (receipt)
     return receipt.fingerprint === fingerprint

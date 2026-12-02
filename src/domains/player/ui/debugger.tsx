@@ -59,7 +59,10 @@ export function Debugger({
                       : v.type === "integer" || v.type === "decimal"
                         ? Number(raw)
                         : String(raw);
-                if (!valueMatches(v, val)) {
+                if (
+                  !valueMatches(v, val) ||
+                  JSON.stringify(val).length > 3000
+                ) {
                   setError(t.invalid);
                   return;
                 }

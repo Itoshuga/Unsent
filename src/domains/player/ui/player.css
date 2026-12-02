@@ -315,8 +315,9 @@
   padding: 8px 0;
 }
 .phone-choices {
+  flex-shrink: 0;
   padding: 12px 18px 18px;
-  max-height: 42%;
+  max-height: 60%;
   overflow: auto;
   background: var(--phone-panel);
 }

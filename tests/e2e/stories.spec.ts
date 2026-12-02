@@ -217,7 +217,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       fixtureClient,
       storyURL.split("/").at(-1)!,
     );
-    await assertPlayer(page, context, storyURL, fixture.sceneId);
+    await assertPlayer(page, context, storyURL, fixture);
     await page.goto(storyURL);
     await activate(
       page.getByRole("link", { name: "Présentation", exact: true }),
@@ -274,5 +274,19 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     expect((await guest.request.get(imageURL!)).status()).toBe(401);
     await guest.goto(studioURL);
     await expect(guest).toHaveURL(/\/fr\/sign-in$/);
+    await guest.goto(storyURL + "/player");
+    await expect(guest).toHaveURL(/\/fr\/sign-in$/);
+    const sourceQuery = new URLSearchParams({
+      scope: "scene",
+      revision: String(fixture.revision),
+      chapterId: fixture.chapterId,
+      sceneId: fixture.sceneId,
+      blockId: "",
+    });
+    expect(
+      (
+        await guest.request.get(storyURL + "/player-source?" + sourceQuery)
+      ).status(),
+    ).toBe(401);
     await anonymous.close();
   }));
