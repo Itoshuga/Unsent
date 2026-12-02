@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : roadmap de référence. Phases 0 à 3 validées par les demandes de poursuite ; phase 4 livrée pour validation, phase 5 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
+Statut : roadmap de référence. Phases 0 à 4 validées par les demandes de poursuite ; phase 5 livrée pour validation, phase 6 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
@@ -65,3 +65,7 @@ Jalon réalisé : exécution déterministe, huit blocs, variables/conditions/cho
 ## Phase 4 livrée
 
 Canvas par scène, bibliothèque des huit blocs, inspecteur, connexions, séquence mobile, rédaction par lots, historique partagé et autosauvegarde/reprise sont opérationnels. [Bilan](PHASE_4_REVIEW.md). Le point d’arrêt est avant le Player et sa simulation. Les budgets de performance sur appareils réels et les extensions avancées restent des jalons distincts, sans être annoncés atteints par les tests de structure.
+
+## Phase 5
+
+Téléphone privé, Messages/Contacts/Notifications/Réglages, message image, choix, animations accessibles, copie de contenu, transactions locales et aperçu/simulation communs. [Bilan et limites](PHASE_5_REVIEW.md). La prochaine phase est la persistance distante et la publication ; elle ne commence pas automatiquement. Vocaux et vidéo nécessitent encore leur chaîne d’import, formats/transcriptions et recette : aucun faux lecteur n’est exposé.

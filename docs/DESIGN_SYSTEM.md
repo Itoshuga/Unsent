@@ -1,6 +1,6 @@
 # Direction artistique et design system initial
 
-Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le premier Studio est réalisé en phase 4 ; le Player reste à développer. Direction : typographie lisible, surfaces claires végétales/graphite, accent vert et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
+Statut : direction retenue pour le socle de phase 1 ; tokens et premiers composants accessibles implémentés. Le premier Studio est réalisé en phase 4 ; le premier Player privé est intégré en phase 5. Direction : typographie lisible, surfaces claires végétales/graphite, accent vert et composition éditoriale. Le contenu narratif et les outils d’écriture priment sur les effets décoratifs.
 
 Le Studio privilégie la précision et la densité maîtrisée, le Player la présence et le rythme, la Community la découverte par couvertures et textes. Les composants, conventions d’état et tokens restent communs ; le téléphone n’imite pas une interface de marque existante.
 
@@ -60,3 +60,7 @@ Le favicon reprend les mêmes tracés sur un fond vert clair afin de rester iden
 ## Outils du Studio
 
 Les surfaces végétales et graphite ont des tokens dédiés dans `studio.css`, déclinés en clair/sombre. Les accents distinguent communication, logique, variables, rythme et fins. Bibliothèque, nœuds et cartes séquentielles partagent icônes et couleurs. Les petits écrans utilisent panneaux avec focus, séquence et rédacteur repliable ; les opérations de connexion disposent de formulaires équivalents au glisser. Les dimensions React Flow et sa couche CSS restent propres à l’adaptateur. Aucun média tiers supplémentaire.
+
+## Smartphone de phase 5
+
+Écran graphite, typographie claire et accent végétal, sans imitation de téléphone de marque ni indicateur matériel inventé. Sur ordinateur le cadre reste discret ; sur mobile il disparaît au profit de l’écran utile. Texte narratif à 16 px, option agrandie, choix natifs, focus visibles et mouvements réduits. Le son original est une synthèse courte facultative. Les listes et contacts utilisent les données d’auteur, avec états vides réels.

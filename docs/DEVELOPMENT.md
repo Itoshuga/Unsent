@@ -76,3 +76,9 @@ Depuis un projet, ouvrir le Studio de sa scène. L’inspecteur applique une con
 Les gardes, tests de commandes/file d’envoi et typage restent offline dans `npm run check`. Les assertions de persistance du Studio font partie de `npm run db:test`. Le parcours `tests/e2e/stories.spec.ts` couvre aussi les deux vues, reprise, conflit/export et navigation projet/Studio : `npm run test:e2e -- -- tests/e2e/stories.spec.ts --project=chromium`.
 
 Un build de recette isolé peut utiliser un port temporaire différent du serveur utilisateur. Ne pas ajouter ce port aux origines permanentes ni aux retours e-mail du projet ; les tests ne nécessitent aucun envoi SMTP. Garder les secrets de cette copie hors Git et les effacer après la recette.
+
+## Player et simulation
+
+Depuis un projet : **Présentation → Tester dans le Player**. Dans le Studio : **Simulation**, dans la barre inférieure. Lancer une copie depuis début/chapitre/scène/bloc ; attendre l’enregistrement des blocs appliqués. La lecture privée et la simulation utilisent le même téléphone et le même moteur, avec des clés locales distinctes.
+
+La reprise garde la source avec sa session, jamais le dernier brouillon à sa place. Un conflit d’onglets suspend la session ; une panne de stockage se réessaie sans montrer le message proposé comme reçu. Les stores IndexedDB de contrôle, source et messages sont séparés. Aucune migration PostgreSQL nouvelle dans cette phase. Le parcours auteur E2E inclut désormais Player, choix, panne/reprise, préférences, conflit et simulation ; les fixtures restent hébergées, sans e-mail ni Docker.

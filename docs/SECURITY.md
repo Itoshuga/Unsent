@@ -84,3 +84,11 @@ Les treize tables publiques ont RLS activée sur le projet hébergé. Les foncti
 La reprise IndexedDB est cloisonnée par propriétaire/histoire/scène/session et limitée à sept jours, purgés à la prochaine ouverture. La déconnexion retire les copies du propriétaire et ferme les sessions d’édition des autres onglets de même origine. Une reprise ou un conflit demande un choix explicite. Les exports de travail contiennent les textes privés et restent à l’initiative de l’auteur.
 
 L’audit hébergé après migration ne signale aucune nouvelle issue de schéma/RLS. L’avertissement Auth préexistant sur les mots de passe divulgués reste documenté ; aucun forfait, quota ou SMTP n’est modifié. Le contrôle final des bundles client ne trouve aucune des clés serveur configurées. La recette utilise exclusivement des identités synthétiques identifiées et révoquées/nettoyées ; aucun compte réel n’est utilisé.
+
+## Contrôles de phase 5
+
+Le Player et la source de simulation restent privés au propriétaire connecté. Le serveur lit le brouillon avec le JWT utilisateur/RLS, contrôle la révision pour le départ de simulation et n’expose aucun catalogue. Les fichiers restent derrière l’endpoint privé ; aucune URL Storage publique n’est créée. Le rendu narratif demeure du texte React et des images validées, sans HTML d’auteur ni script.
+
+Les sessions IndexedDB sont isolées par propriétaire, histoire et mode, et nettoyées à la déconnexion. La transaction locale vérifie le head avant de publier une nouvelle projection ; une panne conserve l’état confirmé, un conflit suspend la version obsolète. La restauration valide source, identité, messages, reçus et horloges observées. Les modes simulation/play n’écrivent pas dans les mêmes enregistrements. La modification de variable temporaire est refusée hors simulation en pause.
+
+Le contrôle JavaScript client ne trouve aucune des clés serveur configurées. Aucun schéma hébergé, forfait, quota Auth ou SMTP n’est modifié. Les sessions locales ne garantissent pas la conservation après effacement des données navigateur ; la sauvegarde et la reprise interappareils restent à la phase 6.

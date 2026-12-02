@@ -4,9 +4,19 @@ Dernière mise à jour : 1er décembre 2026.
 
 ## Phase actuelle
 
-**Phase 4 — Studio de création livré pour validation.** La demande de poursuivre après la gestion des histoires autorise cette phase. Le [bilan de phase 4](PHASE_4_REVIEW.md) présente le périmètre, la recette et les limites. Aucun début de Player, téléphone, simulation, publication ou communauté.
+**Phase 5 — Smartphone virtuel et Player livré pour validation.** La demande de poursuivre autorise cette phase après le Studio. Le [bilan de phase 5](PHASE_5_REVIEW.md) décrit le Player privé, l’aperçu commun, la reprise locale et les limites. Aucun début de publication, synchronisation distante de parties ou communauté.
 
-Depuis **Mes histoires**, ouvrir un projet puis **Ouvrir le Studio**, ou choisir une scène depuis **Chapitres et scènes**. Les données narratives des deux vues restent communes ; une scène vide ne reçoit aucun contenu artificiel.
+Quatre jalons sont poussés : `fb10e8b` (images narratives et variables de simulation protégées), `aa0909b` (copies figées, coordinateur et persistance locale), `1cab2e4` (téléphone et simulation) et `72b8a61` (choix visibles, modules d’applications et commandes restaurables). Leurs CI sont vertes. Le commit de clôture ne modifie que la documentation et les captures. `main` reste la branche par défaut ; `AGENTS.md` est inchangé.
+
+Depuis **Mes histoires → projet → Présentation**, **Tester dans le Player** ouvre la lecture privée. **Simulation**, dans la barre inférieure du Studio, ouvre le même téléphone avec les commandes de test. La phase 6 nécessite une nouvelle demande après livraison du bilan.
+
+## Vérification de phase 5
+
+135 tests unitaires et trois gardes offline passent, avec format/lint/typages et build de production. Les cas ajoutés vérifient image et restauration, variables de simulation protégées, commit avant présentation, réessai exact après panne, CAS et horloges. Les formulaires comprennent désormais neuf types de blocs, testés contre les commandes métier réelles.
+
+La [première CI complète du Player `1cab2e4`](https://github.com/Itoshuga/Unsent/actions/runs/46842514821) est verte : contrôles, trois suites API/Storage et 28 E2E Chromium/Firefox/WebKit/mobile. Les derniers correctifs `72b8a61` gardent les deux réponses courtes visibles sur petit écran, isolent les applications dans leurs modules et empêchent les commandes dépassant la taille restaurable des reçus. La recette locale finale passe : trois suites API/Storage et les trois parcours auteur/Player Chromium, Firefox et mobile. La [CI finale du code `72b8a61`](https://github.com/Itoshuga/Unsent/actions/runs/46843720650) est **verte** : **135 tests unitaires, trois gardes offline, trois suites API/Storage et 28 E2E** Chromium/Firefox/WebKit/mobile. Le contrôle SQL après cette CI confirme **zéro compte synthétique restant**.
+
+Le contrôle des 25 bundles client du dernier build ne trouve aucune des clés serveur configurées ; somme gzip toutes routes : 393,2 Kio, hors HTML/données. Le manifeste client Player avec bootstrap du framework totalise dix chunks et 195,2 Kio gzip, sous le budget proposé de 250 Kio. Aucun objectif de fluidité sur appareil physique n’est déclaré atteint. La prévisualisation du port 3100 est arrêtée et sa copie de secret supprimée. Le serveur utilisateur sur 3000 est préservé ; accueil et connexion répondent HTTP 200 sur localhost et 127.0.0.1. Le plan distant est à jour ; aucune migration nouvelle dans cette phase.
 
 ## Fonctions disponibles
 
@@ -53,4 +63,4 @@ Les budgets de performance sur appareils réels, la réconciliation périodique 
 
 ## Point d’arrêt
 
-Livrer le bilan et attendre la validation du propriétaire. **Phase 5 — Smartphone virtuel et Player : non commencée.** La [roadmap](ROADMAP.md) définit le périmètre de la prochaine phase.
+Livrer le bilan et attendre la validation du propriétaire. **Phase 6 — Persistance et publication : non commencée.** La [roadmap](ROADMAP.md) définit le périmètre de la prochaine phase.

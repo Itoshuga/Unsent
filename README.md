@@ -2,7 +2,7 @@
 
 Plateforme de création et de découverte d’histoires interactives vécues dans un smartphone fictif. Le nom commercial reste à déterminer.
 
-**État : phase 4 — Studio de création livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; Player et publication restent à développer.
+**État : phase 5 — Smartphone virtuel et Player livré pour validation.** Brouillons, chapitres/scènes, personnages/conversations/variables et images privées utilisent le backend Supabase hébergé. Accueil original FR/EN avec le logo fourni et actions adaptées à la session. Le moteur TypeScript reste indépendant du navigateur ; le Studio offre canvas et rédaction séquentielle sur les mêmes données ; le Player privé et la simulation commune sont implémentés ; publication et synchronisation des parties attendent la phase 6.
 
 La vision officielle est définie par [AGENTS.md](AGENTS.md), à lire intégralement avant toute intervention. Aucun changement de ses exigences n’est inclus dans cette mission.
 
@@ -16,7 +16,7 @@ Le [guide de développement](docs/DEVELOPMENT.md) décrit les environnements, le
 
 **E-mails :** le projet conserve le fournisseur standard Supabase, qui limite les destinataires à l’équipe. Un [SMTP personnalisé](https://supabase.com/dashboard/project/iwuzsagrzmyxnpcsapzt/auth/smtp) reste nécessaire pour les inscriptions et récupérations d’utilisateurs extérieurs. Le callback accepte maintenant les liens PKCE standards ; aucun forfait payant ni SMTP tiers n’a été souscrit. Cette liaison ne déploie pas le frontend.
 
-Le [bilan de phase 2](docs/PHASE_2_REVIEW.md) présente les preuves et limites du moteur. Son [contrat public](docs/NARRATIVE_ENGINE.md) part de `src/core/index.ts`. Pour travailler uniquement sur le cœur, `npm test -- src/core` et `npm run typecheck:core` ne nécessitent ni Docker ni configuration Supabase. Aucun parcours de jeu n’est encore exposé dans l’application web.
+Le [bilan de phase 2](docs/PHASE_2_REVIEW.md) présente les preuves et limites du moteur. Son [contrat public](docs/NARRATIVE_ENGINE.md) part de `src/core/index.ts`. Pour travailler uniquement sur le cœur, `npm test -- src/core` et `npm run typecheck:core` ne nécessitent ni Docker ni configuration Supabase. La lecture privée du propre brouillon est accessible depuis le projet ; aucun catalogue public n’est exposé.
 
 ## Travail dans le dépôt
 
@@ -26,4 +26,6 @@ Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuv
 
 Le backend est désormais exclusivement hébergé ; `npm run test:hosted` exécute ses contrôles sans Docker. Connexion et retours d’e-mail conservent l’origine utilisée : `http://localhost:3000` ou `http://127.0.0.1:3000`. Les autres origines se configurent explicitement. Détails et limite SMTP : [ADR 0006](docs/decisions/0006-hosted-only-backend-and-request-origins.md).
 
-Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : huit blocs éditables, connexions, historique commun, rédaction rapide, autosauvegarde hébergée et reprise locale explicite. Les conditions se construisent par formulaires ; aucun code n’est demandé à l’auteur. La phase 5/Player attend une nouvelle validation.
+Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : huit blocs éditables, connexions, historique commun, rédaction rapide, autosauvegarde hébergée et reprise locale explicite. Les conditions se construisent par formulaires ; aucun code n’est demandé à l’auteur. Le Player et la simulation de phase 5 sont décrits dans leur bilan.
+
+Le [bilan de phase 5](docs/PHASE_5_REVIEW.md) présente le téléphone, les choix, les images privées, les réglages et la reprise sur cet appareil. Depuis un projet : **Tester dans le Player**. Dans le Studio : **Simulation**, puis choix du point de départ. Le backend reste Supabase en ligne ; IndexedDB conserve uniquement les copies et sessions locales prévues par l’architecture. La publication et la reprise interappareils ne sont pas encore disponibles.

@@ -55,3 +55,7 @@ Aucun média, police ou son tiers ajouté ; le symbole typographique et les styl
 ### Studio — phase 4
 
 `@xyflow/react` **13.0.3** (MIT), version exacte, est ajouté pour représenter le canvas. Ses contraintes Node ≥20 / React ≥18 couvrent Node 24 et React 19 du projet ; les signatures v13 et la couche CSS sont vérifiées dans la documentation officielle. Aucun composant Pro. Les nouvelles transitives incluent `@xyflow/system` (MIT), `zustand` (MIT), `classcat` (MIT) et `react-compiler-runtime` (MIT). Zustand reste une transitive de React Flow, sans second store métier. L’inventaire passe à **386 paquets verrouillés, aucun identifiant de licence manquant**.
+
+## Ressources ajoutées en phase 5
+
+Le son de notification est synthétisé par le code du projet avec Web Audio, sans fichier audio tiers ni bibliothèque supplémentaire. Les captures de recette du Player utilisent une histoire originale synthétique et une image unie générée pour les tests ; elles ne présentent pas une œuvre communautaire publiée. Aucune dépendance ou police nouvelle n’est ajoutée ; l’inventaire npm verrouillé reste inchangé.

@@ -1,6 +1,6 @@
 # Player et smartphone fictif
 
-Statut : architecture UX proposée. Le téléphone constitue l’environnement de jeu ; la messagerie est une application de cet environnement.
+Statut : premier Player privé et aperçu commun livrés en phase 5 pour validation. [Bilan et limites](PHASE_5_REVIEW.md), [ADR 0008](decisions/0008-private-player-and-isolated-simulation.md). Les paragraphes concernant vocaux, releases, synchronisation et retrait modéré décrivent la cible des prochaines phases, pas des fonctionnalités déclarées livrées. Le téléphone constitue l’environnement de jeu ; la messagerie est une application de cet environnement.
 
 ## Conteneur et applications
 
@@ -35,3 +35,11 @@ Après reprise : restaurer écran, conversation, non-lus, attentes et médias d�
 État hors connexion : continuer avec la scène et les médias déjà disponibles, indiquer la sync en attente. Si une scène manque, conserver le curseur et proposer de réessayer sans faux message de fin. Contenu retiré : écran de disponibilité distinct d’une erreur de partie. Conflit : résolution avant d’envoyer de nouvelles écritures sur la branche distante.
 
 La même composition Player est embarquée dans le Studio avec un contexte de simulation isolé. Le chrome externe, les outils de trace et l’horloge accélérée changent ; le moteur, les applications et les règles de rendu ne divergent pas.
+
+## Contrat effectivement livré en phase 5
+
+Accès privé du propriétaire depuis le projet, sans catalogue ni publication. Le Studio charge sa copie de simulation à la demande avec contrôle de révision. Le même `PlayerSession` utilise le même cœur ; les applications ne modifient pas directement les états narratifs. Une commande de variable temporaire est refusée hors simulation en pause.
+
+La reprise locale conserve source figée, téléphone, contrôles et attentes. Les nouveaux messages sont ajoutés dans leur propre store, avec CAS et commit avant présentation. Une panne garde la proposition exacte pour réessai ; un conflit d’onglets suspend la version obsolète. La lecture et la simulation ont des clés distinctes. Les réglages de confort sont conservés lors d’un recommencement de la même session, sans prétendre fournir une synchronisation interappareils.
+
+Images : vrai module/éditeur, alternative et visualiseur privé. Le son original optionnel est synthétisé, sans piste tierce. Aucun import vocal/vidéo, appel, galerie autonome ou application supplémentaire n’est exposé. La messagerie monte une fenêtre de cinquante messages, avec consultation du passé et retour aux derniers. Les marqueurs de lecture et notifications ne commandent pas l’exécution.

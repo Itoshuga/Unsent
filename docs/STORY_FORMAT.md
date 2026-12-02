@@ -7,7 +7,7 @@ Statut : premier contrat exécuté `1.0.0`, implémenté en phase 2 dans `src/co
 Trois représentations :
 
 1. **Document d’auteur** : métadonnées et définitions globales, index de chapitres/scènes ; chaque scène contient un graphe métier. Révision monotone du brouillon.
-2. **Document de présentation** : positions, viewport, groupes et annotations du Studio par scène ; version et révision propres, aucune influence sur l’exécution.
+2. **Document de présentation** : positions, viewport, groupes et annotations du Studio par scène ; version de layout propre et révision commune du brouillon, aucune influence des coordonnées sur l’exécution.
 3. **Release** : manifeste immuable et scènes immuables adressées par hash ; produit à partir d’une révision validée. Pas de positions, état du Studio ou donnée privée d’auteur.
 
 Les objets persistés principaux (`storyId`, `releaseId`, `runId`, identités) ont des UUID attribués une fois. Les IDs internes de chapitre, scène, bloc, port, personnage, conversation et variable sont des chaînes opaques stables, uniques dans leur portée et jamais recalculées depuis un titre ou un index. Le créateur voit des libellés, pas ces IDs. Dupliquer remappe les références internes ; renommer ou réordonner ne change pas un ID. Un port de choix porte l’ID du choix, pas sa position dans la liste.
@@ -132,3 +132,7 @@ Le compilateur produit une sérialisation canonique documentée avant implément
 Versions indépendantes : format de contenu, version de configuration de chaque bloc, release éditoriale, version d’état moteur et schéma de base. Une évolution de présentation ne migre pas une partie. Une majeure inconnue, un bloc absent ou une compatibilité moteur non satisfaite bloque le chargement avec diagnostic lisible ; aucune suppression silencieuse de champ ou de bloc.
 
 Les migrations doivent être explicites, pures et testées sur copie. Un changement de format d’auteur ne doit pas modifier une release existante. Les anciennes lectures demeureront supportées ou une migration contrôlée sera proposée. La baseline `1.0.0` est maintenant testée pour le premier moteur ; les compléments du document d’auteur et le manifeste devront rester explicitement versionnés. Aucun ancien lecteur n’est retiré silencieusement.
+
+## Extension compatible de phase 5
+
+Le module `message.image` v1 utilise le format de bloc ouvert existant, avec ressource privée et alternative textuelle. Un message du checkpoint peut porter une pièce jointe image optionnelle ; l’absence de ce champ conserve la compatibilité des messages texte. Les versions inconnues restent refusées, sans migration silencieuse. Les copies locales du Player conservent leur document validé et leur identifiant de snapshot ; elles ne constituent pas une release publiée.

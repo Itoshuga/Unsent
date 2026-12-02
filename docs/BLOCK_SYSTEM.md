@@ -1,12 +1,12 @@
 # Contrat d’extension des blocs
 
-Statut : registre métier et huit modules v1 implémentés en phase 2. Les modules sont écrits et revus par les mainteneurs ; les auteurs ne fournissent que des données JSON. Aucun exécutable fourni par une histoire.
+Statut : registre métier et huit modules v1 implémentés en phase 2, complétés par `message.image` v1 en phase 5. Les modules sont écrits et revus par les mainteneurs ; les auteurs ne fournissent que des données JSON. Aucun exécutable fourni par une histoire.
 
 ## Frontières
 
 `src/core/blocks/contracts.ts` est le contrat de référence. Un module dispose de `schema.ts`, `executor.ts`, `definition.ts`. `defineBlock` adapte une configuration typée à un `BlockModule` ; `createBlockRegistry` vérifie l’unicité de `(type, version)`. Le catalogue explicite est dans `builtins.ts`. Aucune découverte de code dynamique.
 
-Le futur registre UI restera séparé : libellés, icône, nœud canvas, inspecteur et éventuel renderer Player. Aucun de ces éléments n’est requis pour exécuter un bloc logique et aucun import TSX n’existe dans le registre métier.
+Le registre UI du Studio reste séparé : libellés, icône, nœud canvas, inspecteur et éventuel renderer Player. Aucun de ces éléments n’est requis pour exécuter un bloc logique et aucun import TSX n’existe dans le registre métier.
 
 ## Interface effective
 
@@ -57,3 +57,7 @@ Aucun bloc de choix n’est imposé. L’entrée est `entryPoint`/`entryBlockId`
 5. Lorsqu’une version existante change, conserver son lecteur ou ajouter une migration pure testée sur copie. Pas de migration fictive v0 : seuls des modules v1 existent actuellement.
 
 Les valeurs par défaut d’édition relèveront de la contribution Studio ; le runtime refuse une configuration incomplète. Le moteur protège les cycles par un budget persistant. La validation structurelle actuelle vérifie entrées, références, configurations, types et connexions ; analyse globale d’accessibilité/composantes fortement connexes et diagnostics de publication détaillés restent prévus en phase 6. Le moteur ne prétend pas démontrer statiquement la terminaison d’une histoire ni sa qualité littéraire.
+
+## Image livrée en phase 5
+
+`message.image` possède son module métier et son éditeur Studio. Configuration : conversation, expéditeur, texte/légende, `assetId` et `altText`. Le registre contrôle participant et image existante ; l’événement `message.added` porte une pièce jointe image optionnelle, conservée dans la projection et la restauration. Le Player rend l’événement commun ; il ne réexécute pas la logique du bloc. Les anciennes configurations texte et checkpoints sans pièce jointe restent valides.

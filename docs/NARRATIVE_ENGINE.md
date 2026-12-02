@@ -1,6 +1,6 @@
 # Moteur narratif — contrat de phase 2
 
-Statut : implémenté et testé sans navigateur. L’entrée publique est `src/core/index.ts`. La sauvegarde transactionnelle, la synchronisation, les releases publiées et le Player restent à intégrer dans leurs phases respectives. Voir [bilan de recette](PHASE_2_REVIEW.md).
+Statut : implémenté et testé sans navigateur. L’entrée publique est `src/core/index.ts`. Le coordinateur local et le Player privé sont intégrés en phase 5 ; synchronisation et releases publiées restent à la phase 6. Voir [bilan de recette](PHASE_2_REVIEW.md).
 
 ## Frontières et API
 
@@ -31,7 +31,7 @@ Chaque commande porte `commandId`, `runId`, `expectedRevision` et `clock: {wallT
 | `pause` | Aucun | Conserver le statut actif précédent |
 | `resume` | Aucun | Reprendre ce statut et ajuster une attente active |
 
-Une décision `accepted` contient `state` et `events` ordonnés. C’est une **proposition**, à confirmer par le futur coordinateur dans une transaction locale avant affichage durable, son ou notification système. Un rejet contient des codes de diagnostic et ne modifie rien. Un doublon exact retourne l’état courant et aucun événement.
+Une décision `accepted` contient `state` et `events` ordonnés. C’est une **proposition**, à confirmer par le coordinateur Player dans une transaction locale avant affichage durable, son ou notification système. Un rejet contient des codes de diagnostic et ne modifie rien. Un doublon exact retourne l’état courant et aucun événement.
 
 La représentation canonique de la commande validée est conservée dans un reçu. Le même ID avec le même contenu est reconnu même après restauration, avant le contrôle de révision ; le même ID avec un contenu différent est rejeté. Une autre commande sur un choix consommé ou une ancienne révision est également rejetée. Cette représentation est une clé de comparaison, pas une preuve cryptographique.
 
@@ -74,7 +74,7 @@ Le moteur reçoit l’horloge et n’arme aucun timer. `elapsed` utilise une éc
 
 Pendant une pause explicite, un délai `elapsed` continue à s’écouler. Au `resume`, l’échéance active est décalée de l’accroissement du compteur pendant la pause, s’il y en a eu. Un `wake` prématuré, du mauvais type, sur une autre attente ou pendant une pause est rejeté. Un réveil consommé ne réexécute pas le bloc initial : le registre appelle `resume`.
 
-Le futur coordinateur observera visibilité/fermeture, conservera ce compteur et réveillera la prochaine attente à partir de l’état durable. Aucun gain monétaire ne doit dépendre de l’heure déclarée par le client. Vitesse de présentation, audio et navigation du téléphone seront intégrés au Player.
+Le coordinateur Player de phase 5 observe visibilité/fermeture, conserve ce compteur et réveille la prochaine attente à partir de l’état local confirmé. Aucun gain monétaire ne doit dépendre de l’heure déclarée par le client. Vitesse de présentation, audio optionnel et navigation du téléphone sont intégrés au Player privé de phase 5.
 
 ## Checkpoints et suite de la persistance
 
@@ -82,4 +82,12 @@ Le futur coordinateur observera visibilité/fermeture, conservera ce compteur et
 
 Il s’agit de la restauration **pure d’un checkpoint complet v1**. Le moteur ne lit ni disque ni réseau. Il ne garantit pas l’authenticité d’un JSON malveillant qui conserverait des références cohérentes. Hashes de releases, stockage atomique, snapshots périodiques, journal commité avec contrôle de continuité, rejeu d’un suffixe, outbox, conflits et migrations entre versions sont le travail du coordinateur en phase 6. Aucune ancienne version réelle n’existe encore à migrer ; les versions inconnues sont refusées.
 
-Les reçus et projections restent complets en mémoire. Leur pagination/rétention et les limites d’import devront être mesurées avant de longues parties publiques ; aucun reçu n’est supprimé silencieusement pour gagner de la mémoire. L’état `simulation` devra utiliser un espace de stockage distinct du jeu réel lors de son intégration.
+Les reçus et projections restent complets en mémoire. Leur pagination/rétention et les limites d’import devront être mesurées avant de longues parties publiques ; aucun reçu n’est supprimé silencieusement pour gagner de la mémoire. L’état `simulation` utilise un espace de stockage distinct de la lecture privée depuis la phase 5.
+
+## Extension de phase 5
+
+Le message image produit le même `message.added` avec `attachment: {kind:"image",assetId,altText}` optionnel. Le registre, le contrôle d’effets et la restauration valident la référence. Le nouveau type `message.image` v1 reste dans son module ; les données texte anciennes ne changent pas.
+
+`simulation.variable` reçoit `reference` et `value`, en plus de l’enveloppe de commande. Il est refusé hors simulation en pause, valide portée/type et émet `variable.changed` avec reçu. Aucun accès direct aux objets figés, ni modification du brouillon. Une commande dont l’empreinte canonique dépasse 4 096 caractères est rejetée avant effet, conformément à la limite du reçu restaurable ; le formulaire de test borne aussi les grandes valeurs.
+
+Le coordinateur `domains/player/application` confirme chaque décision dans IndexedDB avant présentation et garde la source avec sa session. Horloge active, suspension et vitesse sont des ports de l’hôte, jamais des timers ajoutés au moteur. L’aperçu et le Player utilisent exactement cette chaîne. Voir [ADR 0008](decisions/0008-private-player-and-isolated-simulation.md).

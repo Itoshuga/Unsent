@@ -110,3 +110,7 @@ En phase 2, ESLint et une compilation ES2022 sans types DOM/Node protègent le c
 ## Édition livrée en phase 4
 
 Le domaine `studio/model` conserve documents, commandes, index de références, historique et file d’envoi indépendants de l’interface. `studio/application` coordonne leur usage et expose les ports de scène ; les adaptateurs Supabase/IndexedDB restent en infrastructure. Le canvas et la séquence ne possèdent aucune exécution narrative concurrente. Le chargement initial est limité à la scène utile plus les définitions et IDs partagés. Voir [ADR 0007](decisions/0007-studio-editing-and-scene-persistence.md).
+
+## Player et simulation de phase 5
+
+`player/model` décrit source et téléphone sans UI/infrastructure ; `player/application` coordonne moteur, horloge et port de transaction locale. L’adaptateur IndexedDB sépare contrôle/source/messages et confirme la transaction avant présentation. Les applications Messages, Contacts, Notifications et Réglages ont chacune leur module UI, enregistré explicitement. Les composants du téléphone et ce coordinateur sont identiques dans l’aperçu Studio et la lecture privée. La copie de contenu n’est chargée pour une simulation qu’à la demande, sans élargir le document initial du canvas. Voir [ADR 0008](decisions/0008-private-player-and-isolated-simulation.md).

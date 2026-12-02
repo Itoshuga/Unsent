@@ -27,3 +27,7 @@ Le temps actif est observé par une horloge hôte monotone et suspendu lorsque l
 Accueil du téléphone, Messages, Contacts, Notifications et Réglages sont des applications contrôlées par un registre mainteneur et les paramètres d’auteur. Les badges dérivent des séquences et marqueurs de lecture ; ouvrir une conversation ne commande pas le moteur. La vue mobile est bord à bord, desktop affiche un cadre original. Historique paginé, choix natifs, mouvements réduits et son synthétisé original facultatif ; aucun accès aux contacts ou notifications système.
 
 Cette phase expose uniquement la lecture privée du propre brouillon et les simulations. Elle ne constitue ni une publication ni une synchronisation entre appareils. Les limites SMTP et le forfait Supabase ne changent pas. Aucune nouvelle dépendance n’est nécessaire.
+
+## Références techniques
+
+La transaction et son annulation suivent le contrat [IndexedDB du W3C](https://www.w3.org/TR/IndexedDB/). La confirmation de `transaction.done` précède la présentation. Le son reste soumis à l’activation utilisateur et à la reprise du contexte décrites par [Web Audio du W3C](https://www.w3.org/TR/webaudio/).
