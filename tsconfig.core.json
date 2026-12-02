@@ -9,13 +9,16 @@
   "include": [
     "src/core/**/*.ts",
     "src/domains/stories/model/**/*.ts",
-    "src/domains/studio/model/**/*.ts"
+    "src/domains/studio/model/**/*.ts",
+    "src/domains/player/model/**/*.ts",
+    "src/domains/player/ports/**/*.ts"
   ],
   "exclude": [
     "src/core/**/*.test.ts",
     "src/domains/stories/model/**/*.test.ts",
     "src/core/testing/**",
     "node_modules",
-    "src/domains/studio/model/**/*.test.ts"
+    "src/domains/studio/model/**/*.test.ts",
+    "src/domains/player/model/**/*.test.ts"
   ]
 }
