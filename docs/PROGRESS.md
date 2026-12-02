@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 1er décembre 2026.
+Dernière mise à jour : 2 décembre 2026.
 
 ## Phase actuelle
 
@@ -9,6 +9,14 @@ Dernière mise à jour : 1er décembre 2026.
 Quatre jalons sont poussés : `fb10e8b` (images narratives et variables de simulation protégées), `aa0909b` (copies figées, coordinateur et persistance locale), `1cab2e4` (téléphone et simulation) et `72b8a61` (choix visibles, modules d’applications et commandes restaurables). Leurs CI sont vertes. Le commit de clôture ne modifie que la documentation et les captures. `main` reste la branche par défaut ; `AGENTS.md` est inchangé.
 
 Depuis **Mes histoires → projet → Présentation**, **Tester dans le Player** ouvre la lecture privée. **Simulation**, dans la barre inférieure du Studio, ouvre le même téléphone avec les commandes de test. La phase 6 nécessite une nouvelle demande après livraison du bilan.
+
+## Refonte de l’accueil après la phase 5
+
+À la demande du propriétaire, l’accueil et son en-tête sont repensés avant toute nouvelle phase. La vidéo fournie est optimisée pour ordinateur/mobile et jouée une seule fois ; l’image finale accueille ensuite le texte centré et deux actions adaptées à la session. Pause, reprise, passage et relecture sont disponibles. Mouvements réduits, économie de données, erreur média, autoplay refusé et absence de JavaScript conservent un accueil utilisable.
+
+Les sections expliquent simplement le jeu, le Studio et le parcours de création, avec des illustrations originales. FR/EN, clair/sombre et navigation compacte sont vérifiés. **Aucune phase 6 n’est commencée.** Le [bilan de la refonte](HOME_REVIEW.md) rassemble décisions, captures et recette ; le logo et les médias fournis sont inventoriés dans [LICENSES.md](LICENSES.md).
+
+Médias `0e4f415` et interface/tests `7b1474f` poussés sur main. Contrôles de code et build valides, 135 tests unitaires, trois gardes, trois suites API/Storage et 36 E2E locaux Chromium/Firefox/Safari mobile réussis. La [CI du code `7b1474f`](https://github.com/Itoshuga/Unsent/actions/runs/46851123415) est **verte**, avec **48 E2E Chromium/Firefox/WebKit desktop/mobile**. Le contrôle en lecture seule après les recettes confirme zéro compte synthétique restant. La prévisualisation temporaire est arrêtée et sa copie d’environnement supprimée ; le serveur 3000 est préservé sur ses deux hôtes. Aucun changement de dépendances, de schéma, de backend ou de configuration d’origines.
 
 ## Vérification de phase 5
 
@@ -20,7 +28,7 @@ Le contrôle des 25 bundles client du dernier build ne trouve aucune des clés s
 
 ## Fonctions disponibles
 
-- Accueil original FR/EN avec le logo fourni, thèmes clair/sombre et actions adaptées à la session. Un membre retrouve ses histoires et ses préférences sans nouvelle proposition d’inscription.
+- Accueil cinématographique FR/EN avec le logo et la vidéo fournis, thèmes clair/sombre, en-tête compact et actions adaptées à la session. Un membre retrouve ses histoires et ses préférences sans nouvelle proposition d’inscription.
 - Authentification, récupération, sessions, profil et préférences. Les origines `http://localhost:3000` et `http://127.0.0.1:3000` sont prises en charge ; les retours d’e-mail conservent l’origine réelle.
 - Histoires privées, métadonnées, chapitres/scènes, personnages, conversations, variables, duplication et suppression protégée. Images privées avec traitement Sharp, miniatures, droits, déduplication et reprise des opérations incomplètes.
 - Studio par scène : canvas, bibliothèque des huit blocs du moteur, inspecteur, conditions par formulaires, connexions, sélection, déplacement, recherche, disposition et mini-carte. Les configurations des autres scènes ne sont pas chargées dans le canvas.
