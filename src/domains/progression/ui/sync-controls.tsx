@@ -1,4 +1,5 @@
 "use client";
+import { canonicalJson } from "@/core/shared/json";
 import { useEffect, useRef, useState } from "react";
 import { playerRepository } from "@/infrastructure/indexed-db/player-repository";
 import type { LocalRun } from "@/domains/player/ports/run-repository";
@@ -39,6 +40,7 @@ export function SyncControls({
 }) {
   const t = progressionCopy(locale),
     [status, setStatus] = useState<Status>("saved"),
+    [proof, setProof] = useState(""),
     [resolving, setResolving] = useState(false),
     [retry, setRetry] = useState(0),
     working = useRef(false),
@@ -63,7 +65,11 @@ export function SyncControls({
         const perform = async () => {
           const batches = await playerRepository.pending(run.key);
           if (!batches.length) {
-            if (active) setStatus("synced");
+            const info = await playerRepository.syncInfo(run.key);
+            if (active) {
+              setProof(`${info.sequence ?? -1}:${info.phoneHash ?? ""}`);
+              setStatus("synced");
+            }
             return;
           }
           if (active) setStatus("syncing");
@@ -75,6 +81,9 @@ export function SyncControls({
           }
           backoff = 1000;
           nextAt = 0;
+          const info = await playerRepository.syncInfo(run.key);
+          if (active)
+            setProof(`${info.sequence ?? -1}:${info.phoneHash ?? ""}`);
           if (active)
             setStatus(
               (await playerRepository.pending(run.key)).length
@@ -148,10 +157,15 @@ export function SyncControls({
       setResolving(false);
     }
   }
+  const displayed =
+    status === "synced" &&
+    proof !== `${run.state.lastSequence}:${canonicalJson(run.phone)}`
+      ? "saved"
+      : status;
   return (
     <aside className="progress-sync" aria-label={t.saves}>
-      <p role="status" data-sync-status={status}>
-        {t[status]}
+      <p role="status" data-sync-status={displayed}>
+        {t[displayed]}
       </p>
       {status === "conflict" ? (
         <div>
@@ -162,7 +176,7 @@ export function SyncControls({
             {t.fork}
           </button>
         </div>
-      ) : status !== "synced" && status !== "syncing" ? (
+      ) : displayed !== "synced" && displayed !== "syncing" ? (
         <button onClick={() => setRetry((n) => n + 1)}>{t.retry}</button>
       ) : null}
       <button onClick={() => exportSave(latest.current)}>{t.export}</button>

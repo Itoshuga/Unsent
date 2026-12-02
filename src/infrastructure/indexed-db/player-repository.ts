@@ -22,7 +22,13 @@ interface PlayerDB extends DBSchema {
   outbox: { key: string; value: OutboxBatch; indexes: { run: string } };
   sync: {
     key: string;
-    value: { head: number; version: number; clockTime?: number };
+    value: {
+      head: number;
+      version: number;
+      clockTime?: number;
+      sequence?: number;
+      phoneHash?: string;
+    };
   };
   archives: { key: string; value: LocalRun; indexes: { owner: string } };
   sources: { key: string; value: LocalRun["source"] };
@@ -242,16 +248,16 @@ export const playerRepository = {
           await tx.done.catch(() => undefined);
           throw Error("conflict");
         }
-        await tx
-          .objectStore("sync")
-          .put(
-            {
-              head,
-              version: batch.localVersion,
-              clockTime: batch.control.observedClock.wallTimeMs,
-            },
-            batch.key,
-          );
+        await tx.objectStore("sync").put(
+          {
+            head,
+            version: batch.localVersion,
+            clockTime: batch.control.observedClock.wallTimeMs,
+            sequence: batch.control.state.lastSequence,
+            phoneHash: canonicalJson(batch.control.phone),
+          },
+          batch.key,
+        );
         await tx.objectStore("outbox").delete(batch.id);
       }
       await tx.done;
@@ -310,16 +316,16 @@ export const playerRepository = {
       await tx.objectStore("sources").put(source, next.key);
       for (const row of messagesAfter(next, 0))
         await tx.objectStore("messages").add({ key: next.key, ...row });
-      await tx
-        .objectStore("sync")
-        .put(
-          {
-            head,
-            version: next.version,
-            clockTime: next.observedClock.wallTimeMs,
-          },
-          next.key,
-        );
+      await tx.objectStore("sync").put(
+        {
+          head,
+          version: next.version,
+          clockTime: next.observedClock.wallTimeMs,
+          sequence: next.state.lastSequence,
+          phoneHash: canonicalJson(next.phone),
+        },
+        next.key,
+      );
       await tx.done;
     } finally {
       db.close();

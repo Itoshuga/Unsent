@@ -1,10 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
+import { useContext } from "react";
+import { PublishedMediaContext } from "@/domains/progression/ui/media-context";
 import type { PhoneAppProps } from "./contracts";
 import { playerCopy } from "../copy";
 export function ContactsApp({ run, session, locale }: PhoneAppProps) {
   const { source } = run,
     t = playerCopy(locale),
-    playerId = source.story.settings.playerCharacterId;
+    playerId = source.story.settings.playerCharacterId,
+    releaseId = useContext(PublishedMediaContext);
   return (
     <div className="phone-contacts">
       {source.characters
@@ -17,7 +20,11 @@ export function ContactsApp({ run, session, locale }: PhoneAppProps) {
                   alt=""
                   width={48}
                   height={48}
-                  src={`/${locale}/stories/${source.story.storyId}/assets/${c.avatarAssetId}/file?variant=thumbnail`}
+                  src={
+                    releaseId
+                      ? `/${locale}/releases/${releaseId}/assets/${c.avatarAssetId}?variant=thumbnail`
+                      : `/${locale}/stories/${source.story.storyId}/assets/${c.avatarAssetId}/file?variant=thumbnail`
+                  }
                 />
               ) : (
                 <span className="phone-avatar" style={{ background: c.color }}>

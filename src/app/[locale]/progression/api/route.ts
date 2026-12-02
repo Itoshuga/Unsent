@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { additiveCompatibility } from "@/domains/publication/model/release";
+import { canonicalJson } from "@/core/shared/json";
 import {
   member,
   publicationAdmin,
@@ -107,6 +109,34 @@ export async function POST(
       if ((existing.data?.head ?? -1) !== body.expectedHead)
         throw Error("conflict");
       const release = await loadRelease(client, body.releaseId);
+      if (!existing.data && body.parentId) {
+        const parent = await admin
+          .from("player_runs")
+          .select("owner_id,release_id,control")
+          .eq("id", body.parentId)
+          .maybeSingle();
+        if (parent.error) databaseFailure(parent.error);
+        if (!parent.data || parent.data.owner_id !== user.id)
+          throw Error("forbidden");
+        if (parent.data.release_id !== release.id) {
+          const old = await loadRelease(client, parent.data.release_id),
+            control = controlSchema.parse(parent.data.control);
+          const target = control.state.continuationId
+            ? release.continuations[control.state.continuationId]
+            : null;
+          if (!additiveCompatibility(old.source, release.source))
+            throw Error("breaking_update");
+          if (
+            control.state.status !== "awaiting-content" ||
+            !target ||
+            canonicalJson(target) !==
+              canonicalJson(body.control.state.cursor) ||
+            control.state.lastSequence !== body.control.state.lastSequence
+          )
+            throw Error("continuation_missing");
+        }
+      }
+
       const previous = existing.data
         ? messagesSchema.parse(
             await releaseMessages(body.runId, body.control.state.lastSequence),

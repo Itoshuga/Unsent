@@ -25,12 +25,29 @@ test("shows the content immediately over a looping background video without play
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0.1);
-  await video.evaluate((v: HTMLVideoElement) => {
-    v.currentTime = v.duration - 0.3;
-  });
-  await expect
-    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
-    .toBeLessThan(3);
+  // Observe a real native loop without seeking across the media buffer boundary.
+  const looped = await video.evaluate(
+    (v: HTMLVideoElement) =>
+      new Promise<boolean>((resolve) => {
+        let previous = v.currentTime;
+        const timer = setTimeout(() => {
+          v.removeEventListener("timeupdate", observe);
+          resolve(false);
+        }, 25000);
+        function observe() {
+          const now = v.currentTime;
+          if (now + 1 < previous) {
+            clearTimeout(timer);
+            v.removeEventListener("timeupdate", observe);
+            resolve(true);
+          }
+          previous = now;
+        }
+        v.addEventListener("timeupdate", observe);
+        v.playbackRate = 4;
+      }),
+  );
+  expect(looped).toBe(true);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await activate(
     page.getByRole("link", { name: "Entrer dans l’histoire", exact: true }),

@@ -97,6 +97,12 @@ test("publishes a pinned version, restores another device, preserves divergent o
         await expect(page.getByRole("status")).toContainText(
           "peut être publiée",
         );
+        const publishRequest = page.waitForRequest(
+          (request) =>
+            request.url().endsWith("/publication/api") &&
+            request.method() === "POST" &&
+            request.postDataJSON().validateOnly === false,
+        );
         await activate(
           page.getByRole("button", {
             name: "Publier cette version",
@@ -114,7 +120,28 @@ test("publishes a pinned version, restores another device, preserves divergent o
         await expect(releaseLink).toBeVisible();
         const releasePath = (await releaseLink.getAttribute("href"))!,
           releaseId = releasePath.split("/").at(-1)!;
+        const intent = (await publishRequest).postDataJSON();
+        const replay = await context.request.post(
+          `/fr/stories/${draft.storyId}/publication/api`,
+          { headers: { Origin: new URL(page.url()).origin }, data: intent },
+        );
+        expect(replay.ok()).toBe(true);
+        expect((await replay.json()).releaseId).toBe(releaseId);
+        const reused = await context.request.post(
+          `/fr/stories/${draft.storyId}/publication/api`,
+          {
+            headers: { Origin: new URL(page.url()).origin },
+            data: { ...intent, visibility: "private" },
+          },
+        );
+        expect(reused.status()).toBe(409);
         const imageId = draft.assets[0]!.id;
+        const forbidden = await context.request.post(
+          `/fr/stories/${draft.storyId}/publication/api`,
+          { headers: { Origin: "https://example.test" }, data: {} },
+        );
+        expect(forbidden.status()).toBe(403);
+
         const removal = await authorClient.rpc("prepare_story_asset_removal", {
           p_story_id: draft.storyId,
           p_asset_id: imageId,
@@ -262,6 +289,12 @@ test("publishes a pinned version, restores another device, preserves divergent o
         await expect(
           first.getByRole("status").filter({ hasText: "suite" }).first(),
         ).toBeVisible();
+        await expect(
+          first.locator('[data-sync-status="offline"]'),
+        ).toBeVisible();
+        await expect(
+          second.locator('[data-sync-status="offline"]'),
+        ).toBeVisible();
         await first.screenshot({
           path: test.info().outputPath("player-offline.png"),
           fullPage: true,
@@ -282,7 +315,10 @@ test("publishes a pinned version, restores another device, preserves divergent o
         await second
           .getByRole("button", { name: "Exporter la sauvegarde", exact: true })
           .tap();
-        expect((await download).suggestedFilename()).toContain(runId);
+        const exported = await download;
+        expect(exported.suggestedFilename()).toContain(runId);
+        const backupPath = test.info().outputPath("recovery.json");
+        await exported.saveAs(backupPath);
         await second
           .getByRole("button", {
             name: "Conserver ma progression dans une autre partie",
@@ -431,6 +467,24 @@ test("publishes a pinned version, restores another device, preserves divergent o
           path: test.info().outputPath("saved-games.png"),
           fullPage: true,
         });
+        await first.goto(releasePath);
+        await first
+          .getByText("Importer une sauvegarde", { exact: true })
+          .first()
+          .tap();
+        await first
+          .getByLabel("Importer une sauvegarde", { exact: true })
+          .setInputFiles(backupPath);
+        await expect(first.locator('[data-sync-status="synced"]')).toBeVisible({
+          timeout: 30000,
+        });
+        const importedId = new URL(first.url()).searchParams.get("run");
+        expect(importedId).not.toBe(runId);
+        expect(importedId).not.toBe(forkId);
+        await first.goto("/fr/progression");
+        await expect(
+          first.getByRole("link", { name: "Reprendre", exact: true }),
+        ).toHaveCount(4);
       } finally {
         for (const c of contexts) {
           await c.setOffline(false);

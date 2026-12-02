@@ -39,6 +39,18 @@ export async function publish(storyId: string, input: unknown) {
       canonicalJson(r.continuations) !== canonicalJson(body.continuations)
     )
       throw Error("batch_reused");
+    const replay = await admin.rpc("commit_story_release", {
+      p_actor: user.id,
+      p_release_id: r.id,
+      p_story_id: storyId,
+      p_command_id: body.commandId,
+      p_revision: body.revision,
+      p_hash: r.content_hash,
+      p_source: json(r.source),
+      p_continuations: json(body.continuations),
+      p_visibility: body.visibility,
+    });
+    if (replay.error) databaseFailure(replay.error);
     return { releaseId: r.id, diagnostics: [] };
   }
   const draft = await createStoryRepository(client).load(storyId);

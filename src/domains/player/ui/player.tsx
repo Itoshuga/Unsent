@@ -1,4 +1,5 @@
 "use client";
+import { progressionCopy } from "@/domains/progression/ui/copy";
 import { SyncControls } from "@/domains/progression/ui/sync-controls";
 import { useEffect, useRef, useState } from "react";
 import { House, ChevronLeft, Pause, Play, RotateCcw } from "lucide-react";
@@ -93,7 +94,11 @@ export function Player({
     >
       <div className="player-session-controls">
         <span className="player-eyebrow">
-          {state.mode === "simulation" ? t.simulation : t.preview}
+          {run.published
+            ? progressionCopy(locale).published
+            : state.mode === "simulation"
+              ? t.simulation
+              : t.preview}
         </span>
         <div>
           <button

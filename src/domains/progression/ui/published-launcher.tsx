@@ -49,6 +49,7 @@ export function PublishedLauncher({
     [saved, setSaved] = useState<LocalRun | null>(null),
     [run, setRun] = useState<LocalRun | null>(null),
     [loaded, setLoaded] = useState(false),
+    [updateReady, setUpdateReady] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
@@ -98,8 +99,13 @@ export function PublishedLauncher({
       }
     };
     void load()
-      .then((value) => {
+      .then(async (value) => {
+        const ready = value
+          ? (await playerRepository.pending(value.key)).length === 0 &&
+            (await playerRepository.syncInfo(value.key)).head >= 0
+          : false;
         if (active) {
+          setUpdateReady(ready);
           setSaved(value);
           setLoaded(true);
         }
@@ -257,7 +263,8 @@ export function PublishedLauncher({
         </div>
       )}
       {release.visibility === "withdrawn" && <p>{t.withdrawn}</p>}
-      {compatible && (
+      {compatible && !updateReady && <p>{t.updateSync}</p>}
+      {compatible && updateReady && (
         <div className="progress-update">
           <p>{t.updateNote}</p>
           <button

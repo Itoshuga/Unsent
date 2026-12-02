@@ -29,6 +29,8 @@ const fr = {
   cloud: "Sur Supabase",
   noRuns: "Aucune partie publiée commencée.",
   update: "Continuer avec les nouveaux chapitres",
+  updateSync:
+    "Reprenez et synchronisez d’abord cette partie avant d’ajouter les nouveaux chapitres.",
   updateNote:
     "Une mise à jour compatible est disponible. L’ancienne partie sera conservée.",
   updateConfirm:
@@ -74,6 +76,7 @@ const en: typeof fr = {
   cloud: "On Supabase",
   noRuns: "No published games started yet.",
   update: "Continue with new chapters",
+  updateSync: "Resume and synchronise this game before adding new chapters.",
   updateNote:
     "A compatible update is available. The original game will be preserved.",
   updateConfirm:

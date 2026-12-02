@@ -26,7 +26,16 @@ export async function cloudRequest(
   });
   if (!response.ok) {
     if (response.status === 401) throw Error("unauthorized");
-    if (response.status === 409) throw Error("conflict");
+    if (response.status === 409) {
+      const body = z
+        .object({ error: z.string() })
+        .safeParse(await response.json().catch(() => null));
+      throw Error(
+        body.success && body.data.error === "conflict"
+          ? "conflict"
+          : "unavailable",
+      );
+    }
     if (response.status === 403 || response.status === 404)
       throw Error("unavailable");
     throw Error("network");

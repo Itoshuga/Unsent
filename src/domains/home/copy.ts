@@ -68,7 +68,7 @@ const fr = {
   projectEyebrow: "Un projet indépendant, en mouvement",
   projectTitle: "La suite s’écrit ensemble.",
   projectText:
-    "Le Studio et la lecture privée sont disponibles. La publication des histoires et leur découverte par la communauté viendront ensuite.",
+    "Le Studio, la lecture et la publication par lien sont disponibles. La découverte des histoires par la communauté viendra ensuite.",
   projectConnected:
     "Vos personnages et vos histoires vous attendent. Reprenez un brouillon ou commencez quelque chose de nouveau.",
   projectAction: "Créer mon compte",
@@ -145,7 +145,7 @@ const en: HomeCopy = {
   projectEyebrow: "An independent project, taking shape",
   projectTitle: "The next chapter is ours to write.",
   projectText:
-    "The Studio and private play are available. Story publishing and community discovery will follow.",
+    "The Studio, playing and publishing by link are available. Community story discovery will follow.",
   projectConnected:
     "Your characters and stories are waiting. Return to a draft or start something new.",
   projectAction: "Create my account",
