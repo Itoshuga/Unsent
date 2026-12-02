@@ -154,10 +154,12 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
                   </p>
                   <button
                     className="studio-primary"
-                    onClick={() => create("message.text")}
+                    onClick={() => create("conversation.start")}
                   >
                     <Plus size={16} />
-                    {locale === "fr" ? "Écrire un message" : "Write a message"}
+                    {locale === "fr"
+                      ? "Commencer une conversation"
+                      : "Start a conversation"}
                   </button>
                 </div>
               )}

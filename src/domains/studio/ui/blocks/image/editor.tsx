@@ -1,3 +1,4 @@
+import { messageDestination } from "../../../model/conversation-context";
 import { useState, useRef, useEffect, useId } from "react";
 import {
   InlineImageField,
@@ -192,12 +193,8 @@ export const imageEditor: BlockContribution = {
       "Partager une image de la bibliothèque privée.",
       "Share an image from the private library.",
     ),
-  defaults: (source) => ({
-    conversationId: source.context.conversations[0]?.id ?? "",
-    senderId:
-      source.context.conversations[0]?.participantIds.find(
-        (id) => id !== source.context.settings.playerCharacterId,
-      ) ?? "",
+  defaults: (source, linked, follow = false) => ({
+    ...messageDestination(source, linked, follow),
     assetId: "",
     altText: "",
     text: "",

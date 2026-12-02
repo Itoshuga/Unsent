@@ -1,3 +1,4 @@
+import { conversationStartEditor } from "./conversation-start/editor";
 import { messageEditor } from "./message/editor";
 import { choiceEditor } from "./choice/editor";
 import { conditionEditor } from "./condition/editor";
@@ -8,6 +9,7 @@ import { endEditor } from "./end/editor";
 import { chapterWaitEditor } from "./chapter-wait/editor";
 import { imageEditor } from "./image/editor";
 export const blockContributions = [
+  conversationStartEditor,
   messageEditor,
   imageEditor,
   choiceEditor,

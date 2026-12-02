@@ -7,6 +7,7 @@ import {
 } from "@/core/shared/diagnostics";
 import type { DeepReadonly, JsonValue } from "@/core/shared/json";
 import type { SceneDocument, StudioScene, SceneLayout } from "./schema";
+import { refreshConversationDrafts } from "./block-editing";
 import { validateSceneDocument } from "./validation";
 type Point = SceneLayout["nodes"][number];
 export type StudioCommand =
@@ -236,7 +237,10 @@ export function applyStudioCommand(
     const graph =
       command.type === "layout"
         ? before.graph
-        : { ...before.graph, blocks, edges, entryBlockId: entry };
+        : refreshConversationDrafts(
+            { ...before.graph, blocks, edges, entryBlockId: entry },
+            source,
+          );
     return validateSceneDocument(
       { graph, layout: { ...before.layout, nodes: positions } },
       source,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Users,
   CornerDownLeft,
@@ -12,9 +12,31 @@ import { ports } from "../model/commands";
 import { sequencePath } from "../model/projection";
 import { studioCopy } from "./copy";
 import { sequenceCopy } from "./sequence-copy";
-import { Field } from "./blocks/shared";
+import {
+  Field,
+  linkedConversationOption,
+  linkedOptionLabel,
+} from "./blocks/shared";
+import {
+  defaultSender,
+  conversationAtInsertion,
+} from "../model/conversation-context";
+import { say } from "./copy";
 import { blockLabel, portLabel } from "./labels";
 import { BlockSelect } from "./block-select";
+function writingInput(
+  content: Pick<WritingInput, "text" | "batch" | "senderId">,
+  conversationId: string | undefined,
+  blockId: string | undefined,
+  portId: string | undefined,
+): WritingInput {
+  return {
+    ...content,
+    ...(conversationId ? { conversationId } : {}),
+    ...(blockId && portId ? { after: { blockId, portId } } : {}),
+  };
+}
+
 export function QuickWriter({
   source,
   document,
@@ -41,18 +63,6 @@ export function QuickWriter({
     [text, setText] = useState(""),
     [batch, setBatch] = useState(false),
     [placement, setPlacement] = useState("auto");
-  const conversation =
-    source.context.conversations.find(
-      (chat) => chat.id === pickedConversation,
-    ) ?? source.context.conversations[0];
-  const conversationId = conversation?.id ?? "";
-  const senderId = conversation?.participantIds.includes(pickedSender)
-    ? pickedSender
-    : (conversation?.participantIds.find(
-        (id) => id !== source.context.settings.playerCharacterId,
-      ) ??
-      conversation?.participantIds[0] ??
-      "");
   const path = useMemo(
       () => sequencePath(document.graph, document.graph.entryBlockId),
       [document.graph],
@@ -74,36 +84,62 @@ export function QuickWriter({
       ),
     [document.graph.blocks, locale, source],
   );
-  function input(
-    overrides: Partial<WritingInput> = {},
-    where = placement,
-  ): WritingInput {
-    const target =
-      where === "auto"
-        ? automatic
-        : where === "independent"
-          ? undefined
-          : targets.some((t) => t.id === where)
-            ? {
-                blockId: where.slice(0, where.indexOf(":")),
-                portId: where.slice(where.indexOf(":") + 1),
-              }
-            : undefined;
-    return {
-      text,
-      batch,
-      conversationId,
-      senderId,
-      after: target,
-      ...overrides,
-    };
-  }
-  function capture(overrides: Partial<WritingInput> = {}, where = placement) {
-    const draft = input(overrides, where);
-    onDirty(draft.text ? draft : null);
-  }
+  const target =
+    placement === "auto"
+      ? automatic
+      : targets.some((t) => t.id === placement)
+        ? {
+            blockId: placement.slice(0, placement.indexOf(":")),
+            portId: placement.slice(placement.indexOf(":") + 1),
+          }
+        : undefined;
+  const linked = target
+    ? conversationAtInsertion(source, document.graph, { after: target })
+    : undefined;
+  const offersLink =
+    !!linked ||
+    document.graph.blocks.some((block) => block.type === "conversation.start");
+  const selectedChat = pickedConversation
+    ? source.context.conversations.find(
+        (chat) => chat.id === pickedConversation,
+      )
+    : undefined;
+  const follow = offersLink && !selectedChat;
+  const conversation = follow
+    ? linked
+    : (selectedChat ?? source.context.conversations[0]);
+  const conversationId = follow ? undefined : conversation?.id;
+  const senderId = defaultSender(
+    conversation,
+    source.context.settings.playerCharacterId,
+    pickedSender,
+  );
+  const targetBlock = target?.blockId,
+    targetPort = target?.portId;
+  useEffect(() => {
+    onDirty(
+      text
+        ? writingInput(
+            { text, batch, senderId },
+            conversationId,
+            targetBlock,
+            targetPort,
+          )
+        : null,
+    );
+  }, [text, batch, senderId, conversationId, targetBlock, targetPort, onDirty]);
   function submit() {
-    if (onWrite(input())) {
+    if (
+      senderId &&
+      onWrite(
+        writingInput(
+          { text, batch, senderId },
+          conversationId,
+          targetBlock,
+          targetPort,
+        ),
+      )
+    ) {
       setText("");
       onDirty(null);
     }
@@ -139,26 +175,16 @@ export function QuickWriter({
               <Field label={t.conversation}>
                 <select
                   required
-                  value={conversationId}
-                  onChange={(e) => {
-                    setConversation(e.target.value);
-                    const c = source.context.conversations.find(
-                      (c) => c.id === e.target.value,
-                    );
-                    const nextSender =
-                      c?.participantIds.find(
-                        (id) =>
-                          id !== source.context.settings.playerCharacterId,
-                      ) ??
-                      c?.participantIds[0] ??
-                      "";
-                    setSender(nextSender);
-                    capture({
-                      conversationId: e.target.value,
-                      senderId: nextSender,
-                    });
-                  }}
+                  value={
+                    follow ? linkedConversationOption : (conversationId ?? "")
+                  }
+                  onChange={(event) => setConversation(event.target.value)}
                 >
+                  {offersLink && (
+                    <option value={linkedConversationOption}>
+                      {linkedOptionLabel(locale, linked?.title)}
+                    </option>
+                  )}
                   {source.context.conversations.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}
@@ -170,11 +196,10 @@ export function QuickWriter({
                 <select
                   required
                   value={senderId}
-                  onChange={(e) => {
-                    setSender(e.target.value);
-                    capture({ senderId: e.target.value });
-                  }}
+                  disabled={!conversation}
+                  onChange={(e) => setSender(e.target.value)}
                 >
+                  {!conversation && <option value="">{t.choose}</option>}
                   {source.context.characters
                     .filter((c) => conversation?.participantIds.includes(c.id))
                     .map((c) => (
@@ -209,13 +234,19 @@ export function QuickWriter({
                     ...targets,
                   ]}
                   locale={locale}
-                  onChange={(v) => {
-                    setPlacement(v);
-                    capture({}, v);
-                  }}
+                  onChange={setPlacement}
                 />
               </details>
             </div>
+            {follow && !linked && (
+              <p className="studio-hint">
+                {say(
+                  locale,
+                  "Choisissez une conversation ou écrivez après un bloc Début de conversation.",
+                  "Select a conversation or write after a Start conversation block.",
+                )}
+              </p>
+            )}
             <Field label={t.text}>
               <textarea
                 required
@@ -223,10 +254,7 @@ export function QuickWriter({
                 rows={2}
                 maxLength={batch ? 400000 : 8000}
                 value={text}
-                onChange={(e) => {
-                  setText(e.target.value);
-                  capture({ text: e.target.value });
-                }}
+                onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
                   if (
                     e.key === "Enter" &&
@@ -248,14 +276,15 @@ export function QuickWriter({
               <input
                 type="checkbox"
                 checked={batch}
-                onChange={(e) => {
-                  setBatch(e.target.checked);
-                  capture({ batch: e.target.checked });
-                }}
+                onChange={(e) => setBatch(e.target.checked)}
               />
               {t.batch}
             </label>
-            <button type="submit" className="studio-primary">
+            <button
+              type="submit"
+              disabled={!senderId}
+              className="studio-primary"
+            >
               {batch ? t.sendMany : t.send}
               <CornerDownLeft size={15} />
             </button>

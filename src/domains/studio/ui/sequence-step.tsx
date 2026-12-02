@@ -1,3 +1,4 @@
+import { linkedConversation } from "../model/conversation-context";
 import { useLayoutEffect, useRef } from "react";
 import {
   ArrowDown,
@@ -70,9 +71,13 @@ export function SequenceStep(props: StepProps) {
   const sender = source.context.characters.find(
     (person) => person.id === config.senderId,
   );
-  const conversation = source.context.conversations.find(
-    (chat) => chat.id === config.conversationId,
-  );
+  const conversation =
+    config.conversationId === undefined &&
+    (block.type.startsWith("message.") || block.type === "choice")
+      ? linkedConversation(source, source.scene.graph, block.id)
+      : source.context.conversations.find(
+          (chat) => chat.id === config.conversationId,
+        );
   const typeName = definition?.title(locale) ?? block.type;
   const label = blockLabel(block, source, locale);
   const summary = definition?.summary(config, source, locale);
@@ -134,9 +139,9 @@ export function SequenceStep(props: StepProps) {
             }}
           >
             {metadata}
-            {sender && (
+            {(sender || (conversation && block.type === "choice")) && (
               <span className="sequence-speaker">
-                <strong>{sender.displayName}</strong>
+                {sender && <strong>{sender.displayName}</strong>}
                 {conversation && <span>{conversation.title}</span>}
               </span>
             )}

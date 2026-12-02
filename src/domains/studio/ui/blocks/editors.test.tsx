@@ -91,6 +91,7 @@ function fixture(): StudioScene {
   };
 }
 it.each([
+  "conversation.start",
   "message.text",
   "message.image",
   "choice",
@@ -162,6 +163,11 @@ it.each([
       );
     }
     render(<Harness />);
+    if (type === "conversation.start") {
+      const field = screen.getByLabelText("Conversation", { exact: true });
+      await user.selectOptions(field, "");
+      await user.selectOptions(field, "chat");
+    }
     if (type === "message.text")
       await user.type(
         screen.getByLabelText("Texte du message", { exact: true }),
@@ -335,4 +341,93 @@ it("keeps the sidebar picker focused when changing blocks and routes actions to 
   await user.click(screen.getByRole("button", { name: "Propriétés" }));
   await user.clear(screen.getByRole("textbox", { name: "Identifiant de fin" }));
   expect(change).toHaveBeenCalledWith("target", { endingId: "" });
+});
+
+it("limits a linked message's sender to the open conversation and allows explicit routing", async () => {
+  const base = fixture(),
+    user = userEvent.setup(),
+    player = base.context.characters[0]!;
+  const source: StudioScene = {
+    ...base,
+    context: {
+      ...base.context,
+      characters: [
+        ...base.context.characters,
+        { ...player, id: "yan", displayName: "Yan" },
+      ],
+      conversations: [
+        ...base.context.conversations,
+        {
+          id: "second",
+          title: "Fil de Yan",
+          kind: "private",
+          participantIds: [player.id, "yan"],
+        },
+      ],
+    },
+    scene: {
+      ...base.scene,
+      graph: {
+        ...base.scene.graph,
+        entryBlockId: "start",
+        blocks: [
+          {
+            id: "start",
+            type: "conversation.start",
+            version: 1,
+            config: { conversationId: "second" },
+          },
+          {
+            id: "message",
+            type: "message.text",
+            version: 1,
+            config: { senderId: "yan", text: "Salut !" },
+          },
+        ],
+        edges: [
+          {
+            id: "edge",
+            fromBlockId: "start",
+            fromPortId: "next",
+            toBlockId: "message",
+          },
+        ],
+      },
+    },
+  };
+  const Editor = blockContribution("message.text")!.Editor;
+  function Form() {
+    const [config, setConfig] = useState<
+      import("@/core/shared/json").JsonValue
+    >({ senderId: "yan", text: "Salut !" });
+    return (
+      <Editor
+        config={config}
+        onChange={setConfig}
+        source={source}
+        locale="fr"
+        blockId="message"
+      />
+    );
+  }
+  render(<Form />);
+  const chat = screen.getByLabelText("Conversation", { exact: true });
+  const sender = within(screen.getByLabelText("Expéditeur", { exact: true }));
+  expect(sender.getByRole("option", { name: "Yan" })).toBeTruthy();
+  expect(sender.queryByRole("option", { name: "Emma" })).toBeNull();
+  const linked = within(chat).getByRole("option", {
+    name: "Fil connecté · Fil de Yan",
+  }) as HTMLOptionElement;
+  expect(linked.selected).toBe(true);
+  await user.selectOptions(chat, "chat");
+  expect(sender.getByRole("option", { name: "Emma" })).toHaveProperty(
+    "selected",
+    true,
+  );
+  expect(sender.queryByRole("option", { name: "Yan" })).toBeNull();
+  await user.selectOptions(chat, linked);
+  expect(sender.getByRole("option", { name: "Yan" })).toHaveProperty(
+    "selected",
+    true,
+  );
 });

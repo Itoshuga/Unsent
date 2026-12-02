@@ -173,7 +173,7 @@ export function SequenceEditor({
           <button
             type="button"
             className="studio-primary"
-            onClick={() => onDrop("message.text")}
+            onClick={() => onDrop("conversation.start")}
           >
             <MessageSquare size={16} aria-hidden="true" />
             {s.writeFirst}

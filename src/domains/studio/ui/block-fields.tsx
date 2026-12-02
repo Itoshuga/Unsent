@@ -41,7 +41,9 @@ export function BlockFields({
   if (!contribution) return null;
   const Editor = contribution.Editor;
   const communication =
-    block.type.startsWith("message.") || block.type === "choice";
+    block.type.startsWith("message.") ||
+    block.type === "choice" ||
+    block.type === "conversation.start";
   const missingPlayerConversation =
     block.type === "choice" &&
     !source.context.conversations.some((c) =>
@@ -71,6 +73,7 @@ export function BlockFields({
         disabled={editing.importingImage}
       >
         <Editor
+          blockId={block.id}
           config={config}
           onChange={(value) => editing.onChange(block.id, value)}
           source={source}

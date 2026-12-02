@@ -14,11 +14,25 @@ Le bouton **Propriétés** ouvre aussi un inspecteur indépendant de la préfér
 
 ### En séquence, sur téléphone
 
-Une scène vide propose **Écrire un message**. Chaque étape du chemin affiche son contenu avec son expéditeur et sa conversation lorsqu’ils sont renseignés. Touchez une étape pour la modifier. **Écrire le message suivant** prolonge le fil. **Insérer après** permet de choisir un autre type de bloc. À un embranchement, choisissez le chemin à suivre.
+Une scène vide propose **Commencer une conversation**. Chaque étape du chemin affiche son contenu avec son expéditeur et sa conversation lorsqu’ils sont renseignés. Touchez une étape pour la modifier. **Écrire le message suivant** prolonge le fil. **Insérer après** permet de choisir un autre type de bloc. À un embranchement, choisissez le chemin à suivre.
 
 **Parcourir** donne accès aux autres blocs de la scène, y compris les blocs indépendants. **Organiser** affiche les commandes de sélection et de déplacement des étapes. La rédaction rapide garde le texte en cours pendant la création d’une conversation. La barre du bas regroupe l’ajout, la recherche, l’historique et les autres actions de la scène.
 
 ![Édition d’un message en mode Séquence sur téléphone](reviews/studio-2026-12/sequence-message.png)
+
+## Écrire dans plusieurs conversations
+
+Dans **Conversations**, préparez les fils privés et les groupes avec leurs participants. Au moment où un fil doit apparaître sur le téléphone, ajoutez **Début de conversation** dans le Canvas ou la Séquence et sélectionnez ce fil. Les nouveaux blocs **Message texte**, **Message image** et **Choix** reliés à sa suite proposent **Fil connecté**. La liste des expéditeurs affiche uniquement les participants de ce fil. Un choix de réponse exige que le joueur en fasse partie.
+
+Pour écrire une histoire où X parle d’abord en privé, où Y intervient et où un groupe apparaît ensuite :
+
+1. Ouvrez le fil privé de X. Dans **Rédaction rapide**, choisissez X comme expéditeur et activez **Un message par ligne** pour saisir les douze messages en une fois.
+2. Après le douzième message, placez un autre **Début de conversation** et choisissez le fil privé de Y. Ajoutez son message annonçant le groupe.
+3. À l’endroit où le groupe doit apparaître, placez **Début de conversation** et choisissez le groupe qui réunit X, Y et Z. Le joueur pourra lire les trois fils, chacun avec son propre historique.
+
+Pour un aparté, choisissez une destination dans le bloc de message lui-même. Le message suivant en mode **Fil connecté** reprend le fil défini par la dernière ouverture. Rouvrir un fil conserve son historique. Si des branches issues de fils différents se rejoignent, fixez leur destination commune avec un nouveau **Début de conversation**, ou choisissez une destination explicite dans le bloc. Prévoyez aussi une ouverture lorsqu’une transition entre dans une scène qui doit utiliser le fil connecté.
+
+![Une conversation privée annonce le groupe, puis le bloc suivant ouvre le fil du groupe](reviews/studio-2026-12/connected-conversation.png)
 
 ## Organiser les chapitres et les scènes
 

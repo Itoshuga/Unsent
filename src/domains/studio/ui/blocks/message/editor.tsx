@@ -1,3 +1,4 @@
+import { messageDestination } from "../../../model/conversation-context";
 import { MessageSquare } from "lucide-react";
 import { say, studioCopy } from "../../copy";
 import {
@@ -42,14 +43,8 @@ export const messageEditor: BlockContribution = {
       "Une voix, une conversation, quelques mots.",
       "A voice, a conversation, a few words.",
     ),
-  defaults: (source) => ({
-    conversationId: source.context.conversations[0]?.id ?? "",
-    senderId:
-      source.context.conversations[0]?.participantIds.find(
-        (id) => id !== source.context.settings.playerCharacterId,
-      ) ??
-      source.context.conversations[0]?.participantIds[0] ??
-      "",
+  defaults: (source, linked, follow = false) => ({
+    ...messageDestination(source, linked, follow),
     text: "",
   }),
   Editor,

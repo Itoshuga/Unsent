@@ -1,3 +1,4 @@
+import { linkedConversation } from "../model/conversation-context";
 import { useEffect } from "react";
 import { Flag, GripVertical, MessageSquare, Pencil, X } from "lucide-react";
 import {
@@ -48,6 +49,14 @@ export function NarrativeCanvasNode({
   const sender =
     typeof config.senderId === "string" &&
     source.context.characters.find((c) => c.id === config.senderId);
+  const chat =
+    !block.type.startsWith("message.") && block.type !== "choice"
+      ? undefined
+      : config.conversationId === undefined
+        ? linkedConversation(source, source.scene.graph, block.id)
+        : source.context.conversations.find(
+            (chat) => chat.id === config.conversationId,
+          );
   const summary = contribution?.summary(block.config, source, locale);
   useEffect(() => {
     update(id);
@@ -114,9 +123,15 @@ export function NarrativeCanvasNode({
           )}
         </div>
       )}
-      {!expanded && (sender || summary) && (
+      {!expanded && (sender || summary || chat) && (
         <div className="canvas-node-summary">
-          {sender && <strong>{sender.displayName}</strong>}
+          {(sender || chat) && (
+            <strong>
+              {[sender && sender.displayName, chat?.title]
+                .filter(Boolean)
+                .join(" · ")}
+            </strong>
+          )}
           {summary && <p>{summary}</p>}
         </div>
       )}

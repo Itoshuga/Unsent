@@ -170,3 +170,89 @@ it("keeps a quick-writing draft and resolves the conversation and sender as reso
     }),
   );
 });
+
+it("follows the selected conversation opening in quick writing and preserves the text when the author changes threads", async () => {
+  const base = fixture(),
+    player = base.context.characters[0]!,
+    user = userEvent.setup();
+  const source = {
+    ...base,
+    context: {
+      ...base.context,
+      characters: [
+        player,
+        { ...player, id: "x", displayName: "X" },
+        { ...player, id: "y", displayName: "Y" },
+      ],
+      conversations: [
+        {
+          id: "thread-x",
+          title: "Fil X",
+          kind: "private" as const,
+          participantIds: [player.id, "x"],
+        },
+        {
+          id: "thread-y",
+          title: "Fil Y",
+          kind: "private" as const,
+          participantIds: [player.id, "y"],
+        },
+      ],
+    },
+  };
+  const document = {
+    layout: source.layout,
+    graph: {
+      ...source.scene.graph,
+      entryBlockId: "first",
+      blocks: [
+        {
+          id: "first",
+          type: "conversation.start",
+          version: 1,
+          config: { conversationId: "thread-x" },
+        },
+        {
+          id: "second",
+          type: "conversation.start",
+          version: 1,
+          config: { conversationId: "thread-y" },
+        },
+      ],
+      edges: [
+        {
+          id: "segue",
+          fromBlockId: "first",
+          fromPortId: "next",
+          toBlockId: "second",
+        },
+      ],
+    },
+  };
+  const write = vi.fn(() => true);
+  const props = {
+    source,
+    document,
+    locale: "fr" as const,
+    compact: true,
+    onResources: vi.fn(),
+    onDirty: vi.fn(),
+    onWrite: write,
+  };
+  const view = render(<QuickWriter {...props} selected="first" />);
+  await user.click(screen.getByText("Rédaction rapide"));
+  const text = screen.getByLabelText("Texte du message");
+  await user.type(text, "Le groupe est prêt.");
+  expect(screen.getByLabelText("Expéditeur")).toHaveProperty("value", "x");
+  view.rerender(<QuickWriter {...props} selected="second" />);
+  expect(screen.getByLabelText("Expéditeur")).toHaveProperty("value", "y");
+  expect(screen.queryByRole("option", { name: /^X$/ })).toBeNull();
+  expect(text).toHaveProperty("value", "Le groupe est prêt.");
+  await user.click(screen.getByRole("button", { name: "Ajouter le message" }));
+  expect(write).toHaveBeenCalledWith({
+    text: "Le groupe est prêt.",
+    batch: false,
+    senderId: "y",
+    after: { blockId: "second", portId: "next" },
+  });
+});

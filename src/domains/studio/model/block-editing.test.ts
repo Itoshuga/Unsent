@@ -1,3 +1,4 @@
+import { writeMessages } from "./writing";
 import { expect, it } from "vitest";
 import { createDraft } from "@/domains/stories/model/create";
 import { sourceFromDraft } from "@/domains/player/model/source";
@@ -191,4 +192,88 @@ it("inserts before the entry without losing the previous path", () => {
     fromBlockId: "b",
     toBlockId: "a",
   });
+});
+
+it("keeps authored messages while reconnecting a conversation and rejects an out-of-thread quick writer", () => {
+  const { source } = fixture();
+  const player = source.context.characters[0]!;
+  const current: typeof source = {
+    ...source,
+    context: {
+      ...source.context,
+      characters: [
+        player,
+        { ...player, id: "emma", displayName: "Emma" },
+        { ...player, id: "yan", displayName: "Yan" },
+      ],
+      conversations: [
+        {
+          id: "x",
+          kind: "private",
+          title: "Emma",
+          participantIds: [player.id, "emma"],
+        },
+        {
+          id: "y",
+          kind: "private",
+          title: "Yan",
+          participantIds: [player.id, "yan"],
+        },
+      ],
+    },
+  };
+  const opener = {
+    id: "start",
+    type: "conversation.start",
+    version: 1,
+    config: { conversationId: "x" },
+  };
+  const graph = {
+    ...source.scene.graph,
+    entryBlockId: "start",
+    blocks: [opener],
+    edges: [],
+  };
+  const doc = { graph, layout: source.layout };
+  const input = {
+    text: "Un\nDeux",
+    batch: true,
+    senderId: "emma",
+    after: { blockId: "start", portId: "next" },
+  };
+  const createId = () => crypto.randomUUID();
+  expect(
+    writeMessages(doc, current, { ...input, senderId: "yan" }, createId).ok,
+  ).toBe(false);
+  const written = writeMessages(doc, current, input, createId);
+  if (!written.ok) throw Error("Writing after a conversation start failed.");
+  const messages = written.value.graph.blocks.slice(1);
+  expect(messages).toHaveLength(2);
+  expect(messages.map((block) => block.config)).toEqual([
+    { text: "Un", senderId: "emma" },
+    { text: "Deux", senderId: "emma" },
+  ]);
+  expect(messages.every((block) => !block.draft)).toBe(true);
+  const switched = applyStudioCommand(
+    written.value,
+    {
+      type: "block.update",
+      block: { ...opener, config: { conversationId: "y" } },
+    },
+    current,
+    createId,
+  );
+  if (!switched.ok)
+    throw Error("Changing the conversation lost editable messages.");
+  expect(
+    switched.value.graph.blocks.slice(1).every((block) => block.draft),
+  ).toBe(true);
+  const restored = applyStudioCommand(
+    switched.value,
+    { type: "block.update", block: opener },
+    current,
+    createId,
+  );
+  if (!restored.ok) throw Error("Could not restore the first conversation.");
+  expect(restored.value.graph.blocks.slice(1)).toEqual(messages);
 });

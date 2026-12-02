@@ -1,9 +1,10 @@
 import type { Locale } from "@/i18n/locales";
 
 const fr = {
-  firstTitle: "Écrivez le premier message",
-  firstHint: "Choisissez ensuite qui parle et dans quelle conversation.",
-  writeFirst: "Écrire un message",
+  firstTitle: "Commencez votre scène",
+  firstHint:
+    "Ouvrez une conversation pour écrire les messages de ses participants.",
+  writeFirst: "Commencer une conversation",
   chooseOther: "Choisir un autre bloc",
   step: "étape",
   steps: "étapes",
@@ -25,9 +26,9 @@ const fr = {
   placeholder: "Écrivez un message…",
 };
 const en: Record<keyof typeof fr, string> = {
-  firstTitle: "Write the first message",
-  firstHint: "Then choose who speaks and in which conversation.",
-  writeFirst: "Write a message",
+  firstTitle: "Start your scene",
+  firstHint: "Open a conversation to write messages from its participants.",
+  writeFirst: "Start a conversation",
   chooseOther: "Choose another block",
   step: "step",
   steps: "steps",

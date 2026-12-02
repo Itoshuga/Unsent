@@ -12,6 +12,7 @@ import {
 } from "./schema";
 import { ports, remapAddresses } from "./commands";
 import { arrangeGraph, sequencePath } from "./projection";
+import { refreshConversationDrafts } from "./block-editing";
 import { validateSceneDocument } from "./validation";
 export const clipboardSchema = z.strictObject({
   version: z.literal(1),
@@ -158,17 +159,20 @@ export function pasteBlocks(
   };
   return validateSceneDocument(
     {
-      graph: {
-        ...before.graph,
-        entryBlockId: before.graph.entryBlockId ?? copied.entryBlockId,
-        blocks: [...before.graph.blocks, ...copied.blocks],
-        edges: insertCopiedPath(
-          before.graph,
-          copied,
-          placement?.afterBlockId,
-          id,
-        ),
-      },
+      graph: refreshConversationDrafts(
+        {
+          ...before.graph,
+          entryBlockId: before.graph.entryBlockId ?? copied.entryBlockId,
+          blocks: [...before.graph.blocks, ...copied.blocks],
+          edges: insertCopiedPath(
+            before.graph,
+            copied,
+            placement?.afterBlockId,
+            id,
+          ),
+        },
+        source,
+      ),
       layout: {
         ...before.layout,
         nodes: [

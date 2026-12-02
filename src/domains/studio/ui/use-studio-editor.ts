@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { JsonValue } from "@/core/shared/json";
+import { conversationAtInsertion } from "../model/conversation-context";
 import { configureBlock } from "../model/block-editing";
 import { ports } from "../model/commands";
 import { arrangeGraph, sequencePath } from "../model/projection";
@@ -320,12 +321,6 @@ export function useStudioEditor({
     session.finishEdit();
     const current = session.getSnapshot().document,
       id = crypto.randomUUID();
-    const block = configureBlock(
-      { id, type, version: 1, config: {} },
-      contribution.defaults(session.source),
-      session.source,
-      current.graph,
-    );
     let insertionTarget =
       target ?? (insertion ? { after: insertion } : undefined);
     if (!insertionTarget && mode === "sequence") {
@@ -341,6 +336,16 @@ export function useStudioEditor({
           after: { blockId: previous.id, portId: ports(previous)[0]!.id },
         };
     }
+    const block = configureBlock(
+      { id, type, version: 1, config: {} },
+      contribution.defaults(
+        session.source,
+        conversationAtInsertion(session.source, current.graph, insertionTarget),
+        current.graph.blocks.some((b) => b.type === "conversation.start"),
+      ),
+      session.source,
+      current.graph,
+    );
     const point = insertionTarget?.after
       ? current.layout.nodes.find(
           (n) => n.id === insertionTarget.after!.blockId,

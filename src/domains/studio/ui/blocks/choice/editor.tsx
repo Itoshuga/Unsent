@@ -1,3 +1,4 @@
+import { messageDestination } from "../../../model/conversation-context";
 import { Split } from "lucide-react";
 import { say, studioCopy } from "../../copy";
 import { ExpressionEditor, defaultExpression } from "../expression-editor";
@@ -102,11 +103,8 @@ export const choiceEditor: BlockContribution = {
       "Des réponses qui ouvrent plusieurs chemins.",
       "Replies that open different paths.",
     ),
-  defaults: (s) => ({
-    conversationId:
-      s.context.conversations.find((c) =>
-        c.participantIds.includes(s.context.settings.playerCharacterId),
-      )?.id ?? "",
+  defaults: (source, linked, follow = false) => ({
+    ...messageDestination(source, linked, follow, true),
     options: [
       { id: crypto.randomUUID(), text: "" },
       { id: crypto.randomUUID(), text: "" },
