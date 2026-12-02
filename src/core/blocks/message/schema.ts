@@ -2,7 +2,7 @@ import { z } from "zod";
 import { identifierSchema } from "../../story/identifiers";
 
 export const messageSchema = z.strictObject({
-  conversationId: identifierSchema,
+  conversationId: identifierSchema.optional(),
   senderId: identifierSchema,
   text: z.string().min(1).max(8000),
 });

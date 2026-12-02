@@ -11,6 +11,10 @@ export const messageBlock = defineBlock({
   ports: () => [{ id: "next", required: true }],
   draftPorts: () => [{ id: "next", required: true }],
   validate(config, { story }) {
+    if (!config.conversationId)
+      return story.characters.has(config.senderId)
+        ? []
+        : [diagnostic("conversation.character_missing", ["senderId"])];
     const conversation = story.conversations.get(config.conversationId);
     if (!conversation)
       return [diagnostic("conversation.missing", ["conversationId"])];

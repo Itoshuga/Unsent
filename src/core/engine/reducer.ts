@@ -37,6 +37,17 @@ export function reduceEvent(
         automaticSteps: state.automaticSteps + 1,
       };
       break;
+    case "conversation.opened":
+      next = {
+        ...next,
+        activeConversationId: payload.conversationId,
+        openedConversationIds: state.openedConversationIds.includes(
+          payload.conversationId,
+        )
+          ? state.openedConversationIds
+          : [...state.openedConversationIds, payload.conversationId],
+      };
+      break;
     case "message.added":
       next = {
         ...next,
@@ -90,7 +101,12 @@ export function reduceEvent(
           }
         variables = initialized;
       }
-      next = { ...next, cursor: payload.target, variables };
+      next = {
+        ...next,
+        cursor: payload.target,
+        variables,
+        activeConversationId: payload.jump ? null : state.activeConversationId,
+      };
       break;
     }
     case "wait.opened":

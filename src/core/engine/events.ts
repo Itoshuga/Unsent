@@ -10,7 +10,11 @@ export type EventPayload =
       readonly address: BlockAddress;
       readonly visit: number;
     }
-  | { readonly type: "position.changed"; readonly target: BlockAddress }
+  | {
+      readonly type: "position.changed";
+      readonly target: BlockAddress;
+      readonly jump?: true;
+    }
   | { readonly type: "wait.opened"; readonly wait: PendingWait }
   | { readonly type: "wait.closed"; readonly meaningful: boolean }
   | { readonly type: "run.paused" }

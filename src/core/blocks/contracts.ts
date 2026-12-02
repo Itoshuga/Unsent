@@ -9,6 +9,7 @@ import type {
 } from "../story/variables";
 
 export type BlockEffect =
+  | { readonly type: "conversation.opened"; readonly conversationId: string }
   | {
       readonly type: "message.added";
       readonly conversationId: string;
@@ -80,6 +81,7 @@ export interface BlockContext {
   readonly executionId: string;
   readonly visit: number;
   readonly variables: VariableValues;
+  readonly activeConversationId: string | null;
   readonly playerCharacterId: string;
   readonly wait: PendingWait | null;
   readonly randomState: number;

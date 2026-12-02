@@ -1,3 +1,4 @@
+import { resolveConversation } from "../conversation-start/context";
 import { evaluateExpression } from "../../story/conditions";
 import { NarrativeFault } from "../../shared/diagnostics";
 import type { DeepReadonly } from "../../shared/json";
@@ -26,7 +27,7 @@ export function executeChoice(
       kind: "wait",
       instruction: {
         kind: "choice",
-        conversationId: config.conversationId,
+        conversationId: resolveConversation(config.conversationId, context),
         options,
       },
     },
@@ -40,6 +41,11 @@ export function resumeChoice(
   const wait = context.wait;
   if (input.kind !== "choice" || !wait || wait.instruction.kind !== "choice")
     throw new NarrativeFault("choice.invalid_resume");
+  if (
+    resolveConversation(config.conversationId, context) !==
+    wait.instruction.conversationId
+  )
+    throw new NarrativeFault("choice.invalid_resume");
   const option = wait.instruction.options.find(
     ({ id }) => id === input.optionId,
   );
@@ -49,7 +55,7 @@ export function resumeChoice(
       { type: "choice.selected", waitId: wait.id, optionId: option.id },
       {
         type: "message.added",
-        conversationId: config.conversationId,
+        conversationId: wait.instruction.conversationId,
         senderId: context.playerCharacterId,
         text: option.text,
       },

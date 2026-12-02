@@ -52,6 +52,10 @@ export const attachmentSchema = z.strictObject({
 });
 export const effectSchema = z.discriminatedUnion("type", [
   z.strictObject({
+    type: z.literal("conversation.opened"),
+    conversationId: identifierSchema,
+  }),
+  z.strictObject({
     type: z.literal("message.added"),
     conversationId: identifierSchema,
     senderId: identifierSchema,
@@ -159,6 +163,9 @@ export const stateSchema = z.strictObject({
     z.string(),
     z.strictObject({ type: valueTypeSchema, value: primitiveSchema }),
   ),
+  // Checkpoints written before conversation.start contain neither field.
+  activeConversationId: identifierSchema.nullable().default(null),
+  openedConversationIds: z.array(identifierSchema).max(1000).default([]),
   conversations: z.record(identifierSchema, z.array(messageSchema)),
   choices: z.record(z.string(), identifierSchema),
   endings: z.array(identifierSchema),

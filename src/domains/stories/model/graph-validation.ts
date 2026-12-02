@@ -1,3 +1,8 @@
+import {
+  conversationScope,
+  inheritedConversationIssue,
+  usesInheritedConversation,
+} from "@/core/story/conversation-flow";
 import { validDraftReferences } from "./draft-references";
 import { builtinRegistry } from "@/core/blocks/builtins";
 import { diagnostic, type Diagnostic } from "@/core/shared/diagnostics";
@@ -80,6 +85,15 @@ export function validateDraftGraph(
           .validate({ address, story })
           .map((issue) => ({ ...issue, address })),
       );
+      // Edges may be unfinished in a draft. Protect concrete participant references
+      // whenever the incoming path already determines one conversation.
+      if (usesInheritedConversation(block)) {
+        const scope = conversationScope(graph, block.id);
+        if (!scope.unscoped && scope.conversationIds.length === 1) {
+          const issue = inheritedConversationIssue(block, scope, story);
+          if (issue) issues.push({ ...issue, address });
+        }
+      }
       const ports = new Set(prepared.value.ports.map(({ id }) => id));
       for (const port of edgePorts.get(block.id) ?? [])
         if (!ports.has(port))

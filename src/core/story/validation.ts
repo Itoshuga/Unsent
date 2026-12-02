@@ -1,5 +1,6 @@
 import {
   diagnostic,
+  type BlockAddress,
   type Diagnostic,
   type Result,
 } from "../shared/diagnostics";
@@ -12,6 +13,13 @@ import {
   type SceneGraph,
 } from "./schema";
 import { definitionReference, variableKey } from "./variables";
+
+import {
+  conversationScope,
+  conversationJumpEntries,
+  usesInheritedConversation,
+  inheritedConversationIssue,
+} from "./conversation-flow";
 
 export function indexStory(story: StoryDocument): StoryIndex {
   return {
@@ -45,6 +53,7 @@ export function validateGraph(
   chapterId: string,
   story: StoryIndex,
   registry: BlockRegistry,
+  additionalEntries?: readonly string[],
 ): Diagnostic[] {
   const issues: Diagnostic[] = [];
   const ids = new Set(graph.blocks.map((block) => block.id));
@@ -91,6 +100,15 @@ export function validateGraph(
         path: ["config", ...issue.path],
       })),
     );
+    if (usesInheritedConversation(block)) {
+      const issue = inheritedConversationIssue(
+        block,
+        conversationScope(graph, block.id, additionalEntries),
+        story,
+      );
+      if (issue)
+        issues.push({ ...issue, address, path: ["config", ...issue.path] });
+    }
     const ports = new Set(prepared.value.ports.map((port) => port.id));
     for (const port of prepared.value.ports)
       if (port.required && !connections.has(`${block.id}:${port.id}`))
@@ -113,6 +131,7 @@ export function validateGraph(
 export function validateStory(
   input: unknown,
   registry: BlockRegistry,
+  additionalEntryPoints: readonly BlockAddress[] = [],
 ): Result<{
   readonly story: StoryDocument;
   readonly diagnostics: readonly Diagnostic[];
@@ -210,6 +229,12 @@ export function validateStory(
       ?.has(story.entryPoint.blockId)
   )
     issues.push(diagnostic("story.entry_missing", ["entryPoint"]));
+  const jumpEntries = conversationJumpEntries(
+    story.chapters.flatMap((chapter) =>
+      chapter.scenes.map((scene) => scene.graph),
+    ),
+    [story.entryPoint, ...additionalEntryPoints],
+  );
   for (const chapter of story.chapters)
     for (const scene of chapter.scenes) {
       if (scene.graph.sceneId !== scene.id)
@@ -221,7 +246,15 @@ export function validateStory(
             scene.id,
           ]),
         );
-      issues.push(...validateGraph(scene.graph, chapter.id, index, registry));
+      issues.push(
+        ...validateGraph(
+          scene.graph,
+          chapter.id,
+          index,
+          registry,
+          jumpEntries.get(scene.id),
+        ),
+      );
     }
   return issues.some((issue) => issue.severity === "error")
     ? { ok: false, diagnostics: issues }

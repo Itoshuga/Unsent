@@ -13,6 +13,10 @@ import {
   type Result,
 } from "../shared/diagnostics";
 import { canonicalJson, freezeData, parseData } from "../shared/json";
+import {
+  conversationScope,
+  conversationJumpEntries,
+} from "../story/conversation-flow";
 import { addressKey } from "../story/identifiers";
 import {
   definitionReference,
@@ -60,6 +64,20 @@ export function initialize(
   const cursor = options.startAt ?? content.story.entryPoint;
   if (!content.hasAddress(cursor))
     return { ok: false, diagnostics: [diagnostic("content.address_missing")] };
+  let activeConversationId: string | null = null;
+  if (options.startAt) {
+    const graphs = content.story.chapters.flatMap((chapter) =>
+      chapter.scenes.map((scene) => scene.graph),
+    );
+    const entries = conversationJumpEntries(graphs, [content.story.entryPoint]);
+    const scope = conversationScope(
+      content.scene(cursor.sceneId).graph,
+      cursor.blockId,
+      entries.get(cursor.sceneId),
+    );
+    if (!scope.unscoped && scope.conversationIds.length === 1)
+      activeConversationId = scope.conversationIds[0]!;
+  }
   return {
     ok: true,
     value: freezeData({
@@ -79,6 +97,8 @@ export function initialize(
       automaticSteps: 0,
       automaticStepLimit: options.automaticStepLimit,
       variables: initialVariables(content.story.variables, cursor.sceneId),
+      activeConversationId,
+      openedConversationIds: activeConversationId ? [activeConversationId] : [],
       conversations: Object.fromEntries(
         content.story.conversations.map(({ id }) => [id, []]),
       ),
@@ -175,7 +195,10 @@ function validateEffect(
   state: NarrativeState,
   content: NarrativeContent,
 ): void {
-  if (effect.type === "message.added") {
+  if (effect.type === "conversation.opened") {
+    if (!content.index.conversations.has(effect.conversationId))
+      throw new NarrativeFault("conversation.missing");
+  } else if (effect.type === "message.added") {
     if (
       !content.index.conversations
         .get(effect.conversationId)
@@ -285,6 +308,7 @@ export function decide(
       visit: current.visits[addressKey(current.cursor)] ?? 0,
       variables: current.variables,
       playerCharacterId: content.story.settings.playerCharacterId,
+      activeConversationId: current.activeConversationId,
       wait: current.wait,
       randomState: current.randomState,
     });
@@ -321,7 +345,14 @@ export function decide(
         meaningful: instruction.kind === "choice" || instruction.durationMs > 0,
       });
     }
-    if (target) emit({ type: "position.changed", target });
+    if (target)
+      emit({
+        type: "position.changed",
+        target,
+        ...(control.kind === "jump" && current.activeConversationId
+          ? { jump: true as const }
+          : {}),
+      });
     else if (control.kind === "wait") {
       const instruction = control.instruction;
       if (

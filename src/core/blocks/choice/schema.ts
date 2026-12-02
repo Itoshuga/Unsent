@@ -2,7 +2,7 @@ import { z } from "zod";
 import { identifierSchema } from "../../story/identifiers";
 import { expressionSchema } from "../../story/conditions";
 export const choiceSchema = z.strictObject({
-  conversationId: identifierSchema,
+  conversationId: identifierSchema.optional(),
   options: z
     .array(
       z.strictObject({

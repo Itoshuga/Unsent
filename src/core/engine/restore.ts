@@ -116,6 +116,16 @@ export function restoreState(
       state.paused.clock.wallTimeMs > state.clock.wallTimeMs)
   )
     return invalid("state.invalid_clock");
+  const opened = new Set(state.openedConversationIds);
+  if (
+    opened.size !== state.openedConversationIds.length ||
+    state.openedConversationIds.some(
+      (id) => !content.index.conversations.has(id),
+    ) ||
+    (state.activeConversationId !== null &&
+      !opened.has(state.activeConversationId))
+  )
+    return invalid("state.invalid_conversations");
   const ids = new Set<string>();
   const sequences = new Set<number>();
   if (

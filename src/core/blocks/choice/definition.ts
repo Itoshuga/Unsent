@@ -1,6 +1,6 @@
 import { identifierSchema } from "../../story/identifiers";
 import { defineBlock } from "../definition";
-import { diagnostic } from "../../shared/diagnostics";
+import { diagnostic, type Diagnostic } from "../../shared/diagnostics";
 import { validateExpression } from "../../story/conditions";
 import { choiceSchema } from "./schema";
 import { executeChoice, resumeChoice } from "./executor";
@@ -32,12 +32,16 @@ export const choiceBlock = defineBlock({
     return [...ids].map((id) => ({ id, required: true }));
   },
   validate(config, { story, address }) {
-    const conversation = story.conversations.get(config.conversationId);
-    const issues = !conversation
-      ? [diagnostic("conversation.missing", ["conversationId"])]
-      : !conversation.participantIds.includes(story.playerCharacterId)
-        ? [diagnostic("choice.player_not_participant", ["conversationId"])]
-        : [];
+    const issues: Diagnostic[] = [];
+    if (config.conversationId) {
+      const conversation = story.conversations.get(config.conversationId);
+      if (!conversation)
+        issues.push(diagnostic("conversation.missing", ["conversationId"]));
+      else if (!conversation.participantIds.includes(story.playerCharacterId))
+        issues.push(
+          diagnostic("choice.player_not_participant", ["conversationId"]),
+        );
+    }
     for (const option of config.options)
       if (option.condition)
         issues.push(
