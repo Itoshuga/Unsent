@@ -54,6 +54,10 @@ test("creates and edits a private world, protects concurrent edits, imports imag
         name: "Votre première histoire attend ses premiers mots.",
       }),
     ).toBeVisible();
+    await activate(
+      page.getByRole("button", { name: "Nouvelle histoire", exact: true }),
+    );
+    await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByLabel("Titre", { exact: true }).fill("Après minuit");
     await activate(
       page.getByRole("button", { name: "Créer une histoire", exact: true }),
@@ -231,6 +235,15 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       page.getByRole("button", { name: "Enregistrer", exact: true }).first(),
     );
     await expect(page.getByRole("status")).toBeVisible();
+    await page.goto("/fr/stories");
+    const libraryCard = page.locator(".story-card").filter({
+      has: page.getByRole("heading", {
+        name: "Après minuit, encore",
+        exact: true,
+      }),
+    });
+    await expect(libraryCard.locator("img")).toBeVisible();
+    await activate(libraryCard.getByRole("link"));
     await page.getByLabel("Titre de la copie").fill("Copie après minuit");
     await activate(
       page.getByRole("button", { name: "Dupliquer", exact: true }),

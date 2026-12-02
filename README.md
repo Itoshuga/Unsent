@@ -22,7 +22,7 @@ Le [bilan de phase 2](docs/PHASE_2_REVIEW.md) présente les preuves et limites d
 
 À la demande explicite du propriétaire, les commits sont effectués et poussés progressivement sur `main`, branche par défaut du dépôt. Conventional Commits avec messages en anglais, sous l’identité Git configurée. Aucun force push. La documentation technique est rédigée en français ; les identifiants techniques sont en anglais.
 
-Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuves et les limites. Après connexion, ouvrir **Mes histoires** pour créer ou retrouver ses brouillons. Le formulaire de création prépare un chapitre/scène vide ; **Ouvrir le Studio** permet maintenant de rédiger les blocs de chaque scène. Aucune inscription supplémentaire n’est proposée aux membres déjà connectés.
+Le [bilan de phase 3](docs/PHASE_3_REVIEW.md) détaille les fonctions, les preuves et les limites. Après connexion, ouvrir **Mes histoires** pour retrouver ses brouillons sous forme de cartes, rechercher un titre ou trier la page. **Nouvelle histoire** ouvre un formulaire court avec des options de départ repliées ; il prépare un chapitre et une scène vides. **Ouvrir le Studio** permet de rédiger les blocs de chaque scène. La [refonte de la bibliothèque](docs/LIBRARY_REVIEW.md) décrit ce parcours. Aucune inscription supplémentaire n’est proposée aux membres déjà connectés.
 
 Le backend est désormais exclusivement hébergé ; `npm run test:hosted` exécute ses contrôles sans Docker. Connexion et retours d’e-mail conservent l’origine utilisée : `http://localhost:3000` ou `http://127.0.0.1:3000`. Les autres origines se configurent explicitement. Détails et limite SMTP : [ADR 0006](docs/decisions/0006-hosted-only-backend-and-request-origins.md).
 

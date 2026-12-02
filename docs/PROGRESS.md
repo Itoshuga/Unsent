@@ -24,6 +24,12 @@ Les sections expliquent simplement le jeu, le Studio et le parcours de création
 
 Médias `0e4f415` et interface/tests `7b1474f` poussés sur main. Contrôles de code et build valides, 135 tests unitaires, trois gardes, trois suites API/Storage et 36 E2E locaux Chromium/Firefox/Safari mobile réussis. La [CI du code `7b1474f`](https://github.com/Itoshuga/Unsent/actions/runs/46851123415) est **verte**, avec **48 E2E Chromium/Firefox/WebKit desktop/mobile**. Le contrôle en lecture seule après les recettes confirme zéro compte synthétique restant. La prévisualisation temporaire est arrêtée et sa copie d’environnement supprimée ; le serveur 3000 est préservé sur ses deux hôtes. Aucun changement de dépendances, de schéma, de backend ou de configuration d’origines.
 
+## Refonte de Mes histoires
+
+À la demande du propriétaire, `/[locale]/stories` devient une bibliothèque de cartes avec couvertures privées, recherche par titre et tri. La création s’ouvre dans un dialogue court avec réglages avancés repliés, conservation de la saisie et retour du focus. États vide, sans résultat et chargement sont repris ; la recherche reste limitée à la page chargée et l’indique quand la bibliothèque est paginée. Les accès privés, actions serveur, curseurs et reprises de suppression sont conservés. Le [bilan de la bibliothèque](LIBRARY_REVIEW.md) décrit les décisions et la recette. Aucun changement de backend ni début de phase 6.
+
+Format/lint/typages, 135 tests unitaires et build passent. Les trois parcours bibliothèque Chromium/Firefox/Safari mobile sont validés sur le build de production ; le parcours auteur complet Chromium, y compris couverture privée, Studio/Player, duplication et suppression, passe aussi. Contrôle visuel sur sept largeurs de 320 à 1440 px en FR/EN et clair/sombre, sans débordement de page ou de dialogue. Les comptes de recette et leurs sessions sont nettoyés ; le serveur de développement est préservé.
+
 ## Vérification de phase 5
 
 135 tests unitaires et trois gardes offline passent, avec format/lint/typages et build de production. Les cas ajoutés vérifient image et restauration, variables de simulation protégées, commit avant présentation, réessai exact après panne, CAS et horloges. Les formulaires comprennent désormais neuf types de blocs, testés contre les commandes métier réelles.

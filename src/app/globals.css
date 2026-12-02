@@ -348,14 +348,9 @@ legend {
   }
 }
 
-.author-library,
 .story-workspace {
   padding-block: 3rem 5rem;
 }
-.author-library {
-  max-width: 64rem;
-}
-.author-library h2,
 .author-section h2,
 .workspace-panel > h2 {
   font-size: 1.5rem;
@@ -363,33 +358,6 @@ legend {
   letter-spacing: -0.035em;
   line-height: 1.25;
   margin: 0 0 1.5rem;
-}
-.story-list {
-  list-style: none;
-  padding: 0;
-  margin: 2rem 0 3rem;
-}
-.story-list > li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 2rem;
-  padding-block: 1.5rem;
-  border-bottom: 1px solid var(--separator);
-}
-.story-list h2 {
-  margin: 0 0 0.5rem;
-  overflow-wrap: anywhere;
-}
-.library-empty {
-  padding-block: 2rem;
-  max-width: 32rem;
-}
-.library-empty p {
-  color: var(--muted);
-}
-.create-story {
-  max-width: 38rem;
 }
 .workspace-back {
   font-size: 0.9375rem;
@@ -571,11 +539,6 @@ details[open] > summary {
   .workspace-heading {
     align-items: start;
     flex-direction: column;
-    gap: 1rem;
-  }
-  .story-list > li {
-    flex-direction: column;
-    align-items: start;
     gap: 1rem;
   }
   .mutation-form .button {
