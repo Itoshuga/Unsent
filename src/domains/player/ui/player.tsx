@@ -6,6 +6,7 @@ import { House, ChevronLeft, Pause, Play, RotateCcw } from "lucide-react";
 import type { LocalRun } from "../ports/run-repository";
 import type { Locale } from "@/i18n/locales";
 import { usePlayer } from "./use-player";
+import { otherUnreadThread } from "../model/phone";
 import { playerCopy } from "./copy";
 import { appName } from "./apps";
 import { PhoneScreens } from "./phone-screens";
@@ -79,7 +80,18 @@ export function Player({
   if (closed) return <p role="alert">{t.closed}</p>;
   const conversation =
       phone.screen === "messages" && phone.conversationId
-        ? source.story.conversations.find((c) => c.id === phone.conversationId)
+        ? session.visibleConversations.find(
+            (c) => c.id === phone.conversationId,
+          )
+        : null,
+    unreadThread =
+      conversation &&
+      source.story.settings.enabledApps.includes("notifications")
+        ? otherUnreadThread(
+            state,
+            phone,
+            source.story.settings.playerCharacterId,
+          )
         : null,
     enabled =
       phone.screen === "home" ||
@@ -248,6 +260,22 @@ export function Player({
             />
           )}
         </div>
+        {unreadThread &&
+          (!choiceConversation ||
+            choiceConversation === phone.conversationId) && (
+            <button
+              type="button"
+              className="phone-thread-notice"
+              disabled={busy || !!error}
+              onClick={() => void session.openConversation(unreadThread)}
+            >
+              {t.unreadMessage} ·{" "}
+              {
+                source.story.conversations.find((c) => c.id === unreadThread)
+                  ?.title
+              }
+            </button>
+          )}
         {choiceConversation && phone.conversationId !== choiceConversation && (
           <button
             className="phone-choice-notice"

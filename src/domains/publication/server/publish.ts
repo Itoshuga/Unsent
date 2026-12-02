@@ -56,22 +56,13 @@ export async function publish(storyId: string, input: unknown) {
   const draft = await createStoryRepository(client).load(storyId);
   if (!draft) throw Error("not_found");
   if (draft.revision !== body.revision) throw Error("conflict");
-  const checked = publicationSource(draft, body.chapters);
+  const checked = publicationSource(
+    draft,
+    body.chapters,
+    Object.values(body.continuations),
+  );
   if (!checked.source)
     return { source: null, diagnostics: checked.diagnostics };
-  const scenes = checked.source.story.chapters.flatMap((c) =>
-    c.scenes.map((s) => ({ c, s })),
-  );
-  for (const target of Object.values(body.continuations))
-    if (
-      !scenes.some(
-        ({ c, s }) =>
-          c.id === target.chapterId &&
-          s.id === target.sceneId &&
-          s.graph.blocks.some((b) => b.id === target.blockId),
-      )
-    )
-      throw Error("invalid");
   if (body.validateOnly)
     return { valid: true, diagnostics: checked.diagnostics };
   const id = crypto.randomUUID(),

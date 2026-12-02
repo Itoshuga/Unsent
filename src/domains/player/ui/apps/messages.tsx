@@ -4,11 +4,16 @@ import { unread } from "../../model/phone";
 export function MessagesApp({ run, session, locale }: PhoneAppProps) {
   const { state, phone, source } = run,
     t = playerCopy(locale),
-    playerId = source.story.settings.playerCharacterId;
+    playerId = source.story.settings.playerCharacterId,
+    conversations = session.visibleConversations.sort(
+      (a, b) =>
+        (state.conversations[b.id]?.at(-1)?.sequence ?? 0) -
+        (state.conversations[a.id]?.at(-1)?.sequence ?? 0),
+    );
   return (
     <div className="phone-list">
-      {!source.story.conversations.length && <p>{t.emptyMessages}</p>}
-      {source.story.conversations.map((c) => {
+      {!conversations.length && <p>{t.emptyMessages}</p>}
+      {conversations.map((c) => {
         const last = state.conversations[c.id]?.at(-1),
           count = unread(state, phone, c.id, playerId).length;
         return (

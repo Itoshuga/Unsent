@@ -61,8 +61,8 @@ export function Conversation({
   const typing =
     state.status === "running" &&
     block?.type.startsWith("message.") &&
-    config?.conversationId === id &&
-    config.senderId !== source.story.settings.playerCharacterId
+    (config?.conversationId ?? state.activeConversationId) === id &&
+    config?.senderId !== source.story.settings.playerCharacterId
       ? source.characters.find((c) => c.id === config?.senderId)
       : null;
   return (

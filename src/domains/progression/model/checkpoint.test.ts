@@ -18,6 +18,7 @@ import type { Release } from "@/domains/publication/model/release";
 import {
   forkRun,
   controlOf,
+  controlSchema,
   messagesAfter,
   restoreCheckpoint,
 } from "./checkpoint";
@@ -111,6 +112,24 @@ it("reconstructs a valid checkpoint from append-only messages and rejects duplic
     ),
   ).toThrow("incompatible");
 });
+it("keeps historical batch receipts replayable and restores their conversation defaults", () => {
+  const { run, release } = fixture();
+  const previous = controlOf(run);
+  delete previous.state.activeConversationId;
+  delete previous.state.openedConversationIds;
+  const wire = controlSchema.parse(previous);
+  expect(wire).toEqual(previous);
+  const resumed = restoreCheckpoint(
+    wire,
+    messagesAfter(run, 0),
+    release,
+    run.ownerId,
+    1,
+  );
+  expect(resumed.state.activeConversationId).toBeNull();
+  expect(resumed.state.openedConversationIds).toEqual([]);
+});
+
 it("forks identities, pending waits and receipts without changing narrative text or random state", () => {
   const { run } = fixture(),
     copy = forkRun(run, newId),

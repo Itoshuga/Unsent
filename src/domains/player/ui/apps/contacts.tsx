@@ -7,6 +7,7 @@ export function ContactsApp({ run, session, locale }: PhoneAppProps) {
   const { source } = run,
     t = playerCopy(locale),
     playerId = source.story.settings.playerCharacterId,
+    conversations = session.visibleConversations,
     releaseId = useContext(PublishedMediaContext);
   return (
     <div className="phone-contacts">
@@ -40,7 +41,7 @@ export function ContactsApp({ run, session, locale }: PhoneAppProps) {
               </p>
             )}
             {source.story.settings.enabledApps.includes("messages") &&
-              source.story.conversations
+              conversations
                 .filter((x) => x.participantIds.includes(c.id))
                 .map((x) => (
                   <button

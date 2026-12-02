@@ -29,6 +29,29 @@ export function unread(
       m.senderId !== playerId,
   );
 }
+/** Most recent unread incoming message outside the thread currently being read. */
+export function otherUnreadThread(
+  state: NarrativeState,
+  phone: PhoneState,
+  playerId: string,
+) {
+  let latestSequence = 0,
+    latestId: string | null = null;
+  for (const [id, messages] of Object.entries(state.conversations)) {
+    if (id === phone.conversationId) continue;
+    const floor = Math.max(latestSequence, phone.readHeads[id] ?? 0);
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i]!;
+      if (message.sequence <= floor) break;
+      if (message.senderId !== playerId) {
+        latestSequence = message.sequence;
+        latestId = id;
+        break;
+      }
+    }
+  }
+  return latestId;
+}
 export function readConversation(
   phone: PhoneState,
   state: NarrativeState,

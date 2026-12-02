@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { builtinRegistry, validateStory, type Diagnostic } from "@/core";
+import {
+  builtinRegistry,
+  validateStory,
+  type Diagnostic,
+  type BlockAddress,
+} from "@/core";
 import { addressSchema } from "@/core/story/identifiers";
 import { canonicalJson } from "@/core/shared/json";
 import { diagnostic } from "@/core/shared/diagnostics";
@@ -30,6 +35,7 @@ export type Release = z.infer<typeof releaseSchema>;
 export function publicationSource(
   draft: Draft,
   selected: readonly string[],
+  continuationEntries: readonly BlockAddress[] = [],
 ): { source: PlayerSource | null; diagnostics: readonly Diagnostic[] } {
   const issues: Diagnostic[] = [];
   if (draft.metadata.ageRating === "unrated")
@@ -66,8 +72,15 @@ export function publicationSource(
       chapters.flatMap((c) => c.scenes.flatMap((s) => s.graph.blocks)),
     ),
   );
+  for (const address of continuationEntries) {
+    const scene = chapters
+      .find((c) => c.id === address.chapterId)
+      ?.scenes.find((s) => s.id === address.sceneId);
+    if (!scene?.graph.blocks.some((block) => block.id === address.blockId))
+      issues.push(diagnostic("content.address_missing", [], address));
+  }
   if (issues.length) return { source: null, diagnostics: issues };
-  const base = sourceFromDraft({ ...draft, chapters });
+  const base = sourceFromDraft(draft, undefined, chapters);
   if (!base.ok) return { source: null, diagnostics: base.diagnostics };
   const sceneIds = new Set(chapters.flatMap((c) => c.scenes.map((s) => s.id)));
   const result = validateStory(
@@ -93,6 +106,7 @@ export function publicationSource(
       ),
     },
     builtinRegistry,
+    continuationEntries,
   );
   if (!result.ok) return { source: null, diagnostics: result.diagnostics };
   const source = playerSourceSchema.parse({

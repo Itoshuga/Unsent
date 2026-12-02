@@ -6,7 +6,7 @@ import { newPhone } from "../model/phone";
 import { runKey, type LocalRun } from "../ports/run-repository";
 import { playerRepository } from "@/infrastructure/indexed-db/player-repository";
 import type { Locale } from "@/i18n/locales";
-import { playerCopy } from "./copy";
+import { conversationDiagnostics, playerCopy } from "./copy";
 import { Player } from "./player";
 export function PlayerLauncher({
   source,
@@ -29,6 +29,10 @@ export function PlayerLauncher({
     [error, setError] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
     t = playerCopy(locale);
+  const diagnosticText: Readonly<Record<string, string>> = {
+    ...conversationDiagnostics(locale),
+    "studio.block_incomplete": t.incomplete,
+  };
   const id = source?.story.storyId ?? storyId;
   const key = id ? runKey(ownerId, id, mode) : null;
   useEffect(() => {
@@ -66,6 +70,9 @@ export function PlayerLauncher({
           mode,
           seed: crypto.getRandomValues(new Uint32Array(1))[0] || 1,
           clock,
+          ...(mode === "simulation" && source.simulationStart
+            ? { startAt: source.simulationStart }
+            : {}),
         });
       if (!initial.ok) throw Error("incompatible");
 
@@ -127,8 +134,8 @@ export function PlayerLauncher({
           <ul>
             {diagnostics.slice(0, 30).map((d, i) => (
               <li key={i}>
-                {d.code === "studio.block_incomplete" ? (
-                  <span>{t.incomplete}</span>
+                {diagnosticText[d.code] ? (
+                  <span>{diagnosticText[d.code]}</span>
                 ) : (
                   <code>{d.code}</code>
                 )}

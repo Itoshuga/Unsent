@@ -11,7 +11,16 @@ import {
   type Release,
 } from "@/domains/publication/model/release";
 export const controlSchema = z.strictObject({
-  state: stateSchema.omit({ conversations: true }),
+  // Preserve the wire shape of pre-conversation batches when retrying their receipts.
+  // restoreState applies the engine defaults only after the control reaches the player.
+  state: stateSchema.omit({ conversations: true }).extend({
+    activeConversationId: stateSchema.shape.activeConversationId
+      .removeDefault()
+      .optional(),
+    openedConversationIds: stateSchema.shape.openedConversationIds
+      .removeDefault()
+      .optional(),
+  }),
   phone: phoneSchema,
   observedClock: clockSchema,
   updatedAt: z.number().int().nonnegative(),
@@ -146,6 +155,7 @@ export function forkRun(
     state.cursor = target;
     state.status = "running";
     state.continuationId = null;
+    state.activeConversationId = null;
     state.automaticSteps = 0;
     state.variables = {
       ...initialVariables(release.source.story.variables, target.sceneId),

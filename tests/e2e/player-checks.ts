@@ -18,9 +18,9 @@ export async function assertPlayer(
     const response = await page.request.get(storyURL + "/player-source?" + q);
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body.source.story.entryPoint.blockId).toBe(
-      scope === "block" ? "photo" : "greeting",
-    );
+    expect(
+      (body.source.simulationStart ?? body.source.story.entryPoint).blockId,
+    ).toBe(scope === "block" ? "photo" : "greeting");
     q.set("revision", String(revision - 1));
     expect(
       (await page.request.get(storyURL + "/player-source?" + q)).status(),

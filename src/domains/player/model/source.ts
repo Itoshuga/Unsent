@@ -7,6 +7,7 @@ import {
   type Diagnostic,
   type StoryDocument,
 } from "@/core";
+import { addressSchema, identifierSchema } from "@/core/story/identifiers";
 import { storySchema } from "@/core/story/schema";
 import { validateStory } from "@/core/story/validation";
 import { diagnostic } from "@/core/shared/diagnostics";
@@ -17,10 +18,30 @@ import {
 } from "@/domains/stories/model/schema";
 export const playerSourceSchema = z.strictObject({
   story: storySchema,
+  simulationStart: addressSchema.optional(),
+  deferredConversationIds: z.array(identifierSchema).max(1000).optional(),
   characters: z.array(draftCharacterSchema),
   assets: z.array(draftAssetSchema),
 });
 export type PlayerSource = z.infer<typeof playerSourceSchema>;
+// A start in a later chapter also keeps its conversation out of an earlier release's inbox.
+export function deferredConversations(chapters: Draft["chapters"]) {
+  const ids = new Set<string>();
+  for (const chapter of chapters)
+    for (const scene of chapter.scenes)
+      for (const block of scene.graph.blocks) {
+        const config = block.config;
+        if (
+          block.type === "conversation.start" &&
+          config &&
+          typeof config === "object" &&
+          "conversationId" in config &&
+          typeof config.conversationId === "string"
+        )
+          ids.add(config.conversationId);
+      }
+  return ids;
+}
 /** Validate the phone features needed by precisely the scenes being shipped. */
 export function phoneAppDiagnostics(
   enabledApps: readonly string[],
@@ -31,7 +52,12 @@ export function phoneAppDiagnostics(
     return [diagnostic("phone.apps_unsupported")];
   if (
     !enabledApps.includes("messages") &&
-    blocks.some((b) => b.type.startsWith("message.") || b.type === "choice")
+    blocks.some(
+      (b) =>
+        b.type.startsWith("message.") ||
+        b.type === "choice" ||
+        b.type === "conversation.start",
+    )
   )
     return [diagnostic("phone.messages_required")];
   return [];
@@ -41,37 +67,43 @@ export function phoneAppDiagnostics(
 export function sourceFromDraft(
   draft: Draft,
   start?: BlockAddress,
+  selectedChapters = draft.chapters,
 ): Result<PlayerSource> {
-  const first = draft.chapters
-    .flatMap((c) => c.scenes.map((s) => ({ c, s })))
-    .find(({ s }) => s.id === draft.entrySceneId);
-  const entry =
-    start ??
-    (first?.s.graph.entryBlockId
-      ? {
-          chapterId: first.c.id,
-          sceneId: first.s.id,
-          blockId: first.s.graph.entryBlockId,
-        }
-      : null);
-  if (!entry)
+  const scenes = selectedChapters.flatMap((chapter) =>
+    chapter.scenes.map((scene) => ({ chapter, scene })),
+  );
+  const first = scenes.find(
+    ({ scene }) => scene.id === (start?.sceneId ?? draft.entrySceneId),
+  );
+  if (
+    !first ||
+    (start &&
+      (first.chapter.id !== start.chapterId ||
+        !first.scene.graph.blocks.some((b) => b.id === start.blockId)))
+  )
     return { ok: false, diagnostics: [diagnostic("draft.not_playable")] };
+  const firstBlockId = first.scene.graph.entryBlockId ?? start?.blockId;
+  if (!firstBlockId)
+    return { ok: false, diagnostics: [diagnostic("draft.not_playable")] };
+  const entry = {
+    chapterId: first.chapter.id,
+    sceneId: first.scene.id,
+    blockId: firstBlockId,
+  };
   const included = new Set<string>(),
     pending = [entry.sceneId];
   while (pending.length) {
     const id = pending.pop()!;
     if (included.has(id)) continue;
     included.add(id);
-    const scene = draft.chapters
-      .flatMap((c) => c.scenes)
-      .find((s) => s.id === id);
+    const scene = scenes.find((item) => item.scene.id === id)?.scene;
     for (const b of scene?.graph.blocks ?? []) {
       if (b.type !== "scene.transition") continue;
       const config = b.config as { target?: { sceneId?: string } };
       if (config.target?.sceneId) pending.push(config.target.sceneId);
     }
   }
-  const chapters = draft.chapters
+  const chapters = selectedChapters
     .map((c, order) => ({
       ...c,
       order,
@@ -133,10 +165,16 @@ export function sourceFromDraft(
     builtinRegistry,
   );
   if (!validated.ok) return validated;
+  const scheduled = deferredConversations(draft.chapters);
+  const deferred = draft.conversations
+    .map((c) => c.id)
+    .filter((id) => scheduled.has(id));
   return {
     ok: true,
     value: playerSourceSchema.parse({
       story: validated.value.story,
+      ...(start ? { simulationStart: start } : {}),
+      ...(deferred.length ? { deferredConversationIds: deferred } : {}),
       characters: draft.characters,
       assets: draft.assets.filter((a) => a.state === "ready"),
     }),

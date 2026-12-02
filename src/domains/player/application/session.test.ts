@@ -2,10 +2,15 @@ import { expect, it } from "vitest";
 import { linearStory, TEST_RELEASE_ID } from "@/core/testing/story";
 import { start, testContent } from "@/core/testing/runtime";
 import type { LocalRun, RunRepository } from "../ports/run-repository";
-import { newPhone, unread } from "../model/phone";
+import { newPhone, unread, otherUnreadThread } from "../model/phone";
 import { PlayerSession } from "./session";
 import { PlayerClock } from "./clock";
-import { sourceFromDraft } from "../model/source";
+import {
+  controlOf,
+  messagesAfter,
+  restoreCheckpoint,
+} from "@/domains/progression/model/checkpoint";
+import { playerSourceSchema, sourceFromDraft } from "../model/source";
 import { draftSchema } from "@/domains/stories/model/schema";
 export function runFixture(mode: "play" | "simulation" = "play"): LocalRun {
   const story = linearStory();
@@ -173,4 +178,162 @@ it("builds a real scoped snapshot despite unrelated empty scenes, without invent
       story.chapters[0]?.scenes[0]?.graph.blocks,
     );
   }
+});
+
+it("unlocks each authored thread at its start and keeps other open threads and unread messages after checkpoint restore", async () => {
+  const story = linearStory();
+  story.characters.push({ id: "zoe", displayName: "Zoé" });
+  story.conversations.push({
+    id: "group",
+    kind: "group",
+    title: "Sur le quai",
+    participantIds: ["lea", "zoe", "player"],
+  });
+  const graph = story.chapters[0]!.scenes[0]!.graph;
+  graph.blocks = [
+    {
+      id: "arrival",
+      type: "conversation.start",
+      version: 1,
+      config: { conversationId: "lea-chat" },
+    },
+    {
+      id: "first",
+      type: "message.text",
+      version: 1,
+      config: { senderId: "lea", text: "Salut !" },
+    },
+    {
+      id: "meeting",
+      type: "conversation.start",
+      version: 1,
+      config: { conversationId: "group" },
+    },
+    {
+      id: "second",
+      type: "message.text",
+      version: 1,
+      config: { senderId: "zoe", text: "Bienvenue !" },
+    },
+    graph.blocks.at(-1)!,
+  ];
+  graph.edges = graph.blocks.slice(1).map((b, i) => ({
+    id: "link-" + i,
+    fromBlockId: graph.blocks[i]!.id,
+    fromPortId: "next",
+    toBlockId: b.id,
+  }));
+  const base = runFixture(),
+    source = playerSourceSchema.parse({
+      story,
+      characters: story.characters,
+      assets: [],
+    });
+  const repository: RunRepository = {
+    load: async () => null,
+    remove: async () => {},
+    commit: async () => {},
+  };
+  let serial = 0;
+  const session = new PlayerSession(
+    { ...base, source, state: start(testContent(story)) },
+    repository,
+    () => "cmd-" + ++serial,
+  );
+  expect(session.visibleConversations).toEqual([]);
+  expect(await session.openConversation("group")).toBe(false);
+  const advance = () => session.command({ type: "advance", maxSteps: 1 }, time);
+  await advance();
+  expect(session.visibleConversations.map((c) => c.id)).toEqual(["lea-chat"]);
+  await advance();
+  expect(await session.openConversation("lea-chat")).toBe(true);
+  await advance();
+  expect(session.visibleConversations.map((c) => c.id)).toEqual([
+    "lea-chat",
+    "group",
+  ]);
+  const open = session.getSnapshot().run;
+  expect(open.state.conversations.group).toHaveLength(0);
+  expect(open.phone.conversationId).toBe("lea-chat");
+  const restored = restoreCheckpoint(
+    controlOf(open),
+    messagesAfter(open, 0),
+    {
+      id: open.releaseId,
+      story_id: story.storyId,
+      source,
+      owner_id: open.ownerId,
+      number: 1,
+      draft_revision: 1,
+      content_hash: "a".repeat(64),
+      continuations: {},
+      visibility: "private",
+      created_at: "2026-01-01T00:00:00Z",
+    },
+    open.ownerId,
+    open.version,
+  );
+  const resumed = new PlayerSession(
+    restored,
+    repository,
+    () => "cmd-" + ++serial,
+  );
+  expect(resumed.visibleConversations.map((c) => c.id)).toEqual([
+    "lea-chat",
+    "group",
+  ]);
+  await resumed.command({ type: "advance", maxSteps: 1 }, time);
+  const after = resumed.getSnapshot().run;
+  expect(
+    unread(after.state, after.phone, "group", "player").map((m) => m.text),
+  ).toEqual(["Bienvenue !"]);
+  expect(unread(after.state, after.phone, "lea-chat", "player")).toEqual([]);
+  expect(otherUnreadThread(after.state, after.phone, "player")).toBe("group");
+  await resumed.openConversation("group");
+  expect(
+    otherUnreadThread(after.state, resumed.getSnapshot().run.phone, "player"),
+  ).toBeNull();
+  expect(after.phone.conversationId).toBe("lea-chat");
+});
+
+it("starts a block simulation with its authored conversation and without previous messages", () => {
+  const story = linearStory(),
+    scene = story.chapters[0]!.scenes[0]!;
+  scene.graph.blocks[0] = {
+    id: "arrival",
+    type: "conversation.start",
+    version: 1,
+    config: { conversationId: "lea-chat" },
+  };
+  scene.graph.blocks[2]!.config = { senderId: "lea", text: "Dernier message" };
+  const draft = draftSchema.parse({
+    draftVersion: 1,
+    storyId: story.storyId,
+    revision: 1,
+    metadata: story.metadata,
+    settings: story.settings,
+    characters: story.characters,
+    conversations: story.conversations,
+    variables: [],
+    assets: [],
+    entrySceneId: scene.id,
+    chapters: story.chapters.map(({ id, title, scenes }) => ({
+      id,
+      title,
+      scenes,
+    })),
+  });
+  const selected = { ...story.entryPoint, blockId: "last-message" };
+  const built = sourceFromDraft(draft, selected);
+  if (!built.ok) throw Error(JSON.stringify(built.diagnostics));
+  expect(built.value.story.entryPoint).toEqual(story.entryPoint);
+  expect(built.value.simulationStart).toEqual(selected);
+  const initial = start(testContent(built.value.story), {
+    mode: "simulation",
+    startAt: selected,
+  });
+  expect(initial.cursor).toEqual(selected);
+  expect(initial.activeConversationId).toBe("lea-chat");
+  expect(initial.openedConversationIds).toContain("lea-chat");
+  expect(initial.conversations["lea-chat"]).toEqual([]);
 });

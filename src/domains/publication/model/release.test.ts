@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { linearStory } from "@/core/testing/story";
 import { draftSchema } from "@/domains/stories/model/schema";
-import { playerSourceSchema } from "@/domains/player/model/source";
+import {
+  playerSourceSchema,
+  phoneAppDiagnostics,
+} from "@/domains/player/model/source";
 import { publicationSource, additiveCompatibility } from "./release";
 function fixture() {
   const s = linearStory();
@@ -106,4 +109,88 @@ it("rejects messages in selected future chapters when their phone app is disable
   expect(result.diagnostics.map((d) => d.code)).toContain(
     "phone.messages_required",
   );
+});
+
+it("keeps future scripted groups out of a partial release and validates conversation context at continuation targets", () => {
+  const draft = fixture();
+  const first = draft.chapters[0]!;
+  draft.conversations.push({
+    id: "later-group",
+    title: "Groupe",
+    kind: "group",
+    participantIds: ["lea", "player"],
+  });
+  draft.chapters.push({
+    id: "later",
+    title: "La suite",
+    scenes: [
+      {
+        id: "room",
+        title: "Le groupe",
+        graph: {
+          sceneId: "room",
+          entryBlockId: "open",
+          blocks: [
+            {
+              id: "open",
+              type: "conversation.start",
+              version: 1,
+              config: { conversationId: "later-group" },
+            },
+            {
+              id: "greeting",
+              type: "message.text",
+              version: 1,
+              config: { senderId: "lea", text: "Bienvenue" },
+            },
+            {
+              id: "end",
+              type: "story.end",
+              version: 1,
+              config: { endingId: "finished" },
+            },
+          ],
+          edges: [
+            {
+              id: "l1",
+              fromBlockId: "open",
+              fromPortId: "next",
+              toBlockId: "greeting",
+            },
+            {
+              id: "l2",
+              fromBlockId: "greeting",
+              fromPortId: "next",
+              toBlockId: "end",
+            },
+          ],
+        },
+      },
+    ],
+  });
+  expect(
+    publicationSource(draft, [first.id]).source?.deferredConversationIds,
+  ).toEqual(["later-group"]);
+  expect(publicationSource(draft, [first.id, "later"]).source).not.toBeNull();
+  const skip = { chapterId: "later", sceneId: "room", blockId: "greeting" };
+  const invalid = publicationSource(draft, [first.id, "later"], [skip]);
+  expect(invalid.source).toBeNull();
+  expect(invalid.diagnostics).toContainEqual(
+    expect.objectContaining({
+      code: "conversation.scope_ambiguous",
+      address: skip,
+    }),
+  );
+  expect(
+    publicationSource(
+      draft,
+      [first.id, "later"],
+      [{ ...skip, blockId: "open" }],
+    ).source,
+  ).not.toBeNull();
+  expect(
+    phoneAppDiagnostics(["contacts"], [{ type: "conversation.start" }]).map(
+      (d) => d.code,
+    ),
+  ).toContain("phone.messages_required");
 });

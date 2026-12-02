@@ -29,6 +29,7 @@ const fr = {
   step: "Avancer d’un événement",
   speed: "Vitesse de simulation",
   newMessages: "Nouveaux messages",
+  unreadMessage: "Message non lu",
   older: "Afficher les messages précédents",
   complete: "Fin de cette histoire",
   awaiting: "La suite de cette histoire n’est pas encore disponible.",
@@ -119,6 +120,7 @@ const en: typeof fr = {
   step: "Advance one event",
   speed: "Simulation speed",
   newMessages: "New messages",
+  unreadMessage: "Unread message",
   older: "Show earlier messages",
   complete: "The end",
   awaiting: "The next part of this story is not available yet.",
@@ -178,3 +180,36 @@ const en: typeof fr = {
   previewAction: "Test in Player",
 };
 export const playerCopy = (locale: Locale) => (locale === "fr" ? fr : en);
+
+export function conversationDiagnostics(
+  locale: Locale,
+): Readonly<Record<string, string>> {
+  return locale === "fr"
+    ? {
+        "conversation.start_required":
+          "Reliez ce bloc à un Début de conversation ou choisissez sa conversation dans le bloc.",
+        "conversation.scope_ambiguous":
+          "Tous les chemins doivent conduire à la même conversation. Choisissez-la dans le bloc ou ajoutez un Début de conversation juste avant.",
+        "message.sender_not_participant":
+          "Choisissez un expéditeur parmi les participants de cette conversation.",
+        "message.invalid_participant":
+          "Choisissez un expéditeur parmi les participants de cette conversation.",
+        "choice.player_not_participant":
+          "Le joueur doit participer à cette conversation pour pouvoir y répondre.",
+        "conversation.missing":
+          "Choisissez une conversation de cette histoire.",
+      }
+    : {
+        "conversation.start_required":
+          "Connect this block to a Conversation start or choose its conversation in the block.",
+        "conversation.scope_ambiguous":
+          "Every path into this block needs the same conversation. Choose one in the block or add a Conversation start immediately before it.",
+        "message.sender_not_participant":
+          "Choose a sender who belongs to this conversation.",
+        "message.invalid_participant":
+          "Choose a sender who belongs to this conversation.",
+        "choice.player_not_participant":
+          "The player must participate in this conversation to reply.",
+        "conversation.missing": "Choose a conversation from this story.",
+      };
+}

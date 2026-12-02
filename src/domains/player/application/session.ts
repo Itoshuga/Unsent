@@ -6,6 +6,7 @@ import {
   type NarrativeEvent,
   type Clock,
 } from "@/core";
+import { deferredConversations } from "../model/source";
 import { readConversation, type PhoneState } from "../model/phone";
 import type { LocalRun, RunRepository } from "../ports/run-repository";
 type Action = Command extends infer C
@@ -25,6 +26,7 @@ export class PlayerSession {
     events: readonly NarrativeEvent[];
   };
   readonly content;
+  private readonly deferred: ReadonlySet<string>;
   constructor(
     run: LocalRun,
     private repository: RunRepository,
@@ -37,6 +39,9 @@ export class PlayerSession {
     );
     if (!content.ok) throw Error("incompatible");
     this.content = content.value;
+    this.deferred = run.source.deferredConversationIds
+      ? new Set(run.source.deferredConversationIds)
+      : deferredConversations(run.source.story.chapters);
     this.view = { run, busy: false, error: null, events: [] };
   }
   subscribe = (fn: () => void) => {
@@ -101,7 +106,23 @@ export class PlayerSession {
       [],
     );
   }
+  get visibleConversations() {
+    const { state, source } = this.view.run;
+    const opened = new Set(state.openedConversationIds);
+    const choice =
+      state.wait?.instruction.kind === "choice"
+        ? state.wait.instruction.conversationId
+        : null;
+    return source.story.conversations.filter(
+      (c) =>
+        !this.deferred.has(c.id) ||
+        opened.has(c.id) ||
+        c.id === choice ||
+        !!state.conversations[c.id]?.length,
+    );
+  }
   async openConversation(id: string) {
+    if (!this.visibleConversations.some((c) => c.id === id)) return false;
     return this.phone(
       readConversation(this.view.run.phone, this.view.run.state, id),
     );

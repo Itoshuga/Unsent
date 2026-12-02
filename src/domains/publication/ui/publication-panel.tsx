@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/locales";
 import type { Draft } from "@/domains/stories/model/schema";
 import type { Diagnostic, BlockAddress } from "@/core";
 import type { Release } from "../model/release";
+import { conversationDiagnostics } from "@/domains/player/ui/copy";
 import { publicationCopy } from "./copy";
 export function PublicationPanel({
   draft,
@@ -96,6 +97,7 @@ export function PublicationPanel({
     }
   }
   const diagnosticText: Record<string, string> = {
+    ...conversationDiagnostics(locale),
     "phone.messages_required": t.messagesRequired,
     "phone.apps_unsupported": t.appsUnsupported,
     "publication.age_required": t.age,
