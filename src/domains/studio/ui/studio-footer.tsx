@@ -1,6 +1,14 @@
+import { playerCopy } from "@/domains/player/ui/copy";
+import { Play } from "lucide-react";
 import { CheckCheck, Download, HelpCircle, X } from "lucide-react";
 import type { StudioEditor } from "./use-studio-editor";
-export function StudioFooter({ editor }: { editor: StudioEditor }) {
+export function StudioFooter({
+  editor,
+  onPreview,
+}: {
+  editor: StudioEditor;
+  onPreview: () => void;
+}) {
   const {
     t,
     modal,
@@ -33,6 +41,14 @@ export function StudioFooter({ editor }: { editor: StudioEditor }) {
           <CheckCheck size={15} />
           {t.issues}
           <span className="studio-count">{problems.length}</span>
+        </button>
+        <button
+          className="studio-icon"
+          title={playerCopy(editor.locale).simulation}
+          aria-label={playerCopy(editor.locale).simulation}
+          onClick={onPreview}
+        >
+          <Play size={16} />
         </button>
         <button
           className="studio-icon"

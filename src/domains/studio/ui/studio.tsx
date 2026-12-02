@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { StudioPreview } from "./preview";
 import Link from "next/link";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../model/schema";
@@ -15,6 +17,7 @@ export function Studio(props: {
 }) {
   const { rootRef, ...editor } = useStudioEditor(props);
   const viewport = useStudioViewport();
+  const [preview, setPreview] = useState(false);
   if (editor.closed)
     return (
       <main id="content" className="studio-loading">
@@ -29,19 +32,28 @@ export function Studio(props: {
       </main>
     );
   return (
-    <main
-      ref={rootRef}
-      id="content"
-      style={viewport.style}
-      data-keyboard={viewport.keyboard}
-      className={`studio-app ${editor.leftPanel ? "has-left" : ""} ${editor.showRight ? "has-right" : ""}`}
-      tabIndex={-1}
-      onKeyDown={editor.keyDown}
-    >
-      <StudioToolbar editor={editor} />
-      <StudioAlerts editor={editor} />
-      <StudioWorkspace editor={editor} />
-      <StudioFooter editor={editor} />
-    </main>
+    <>
+      <main
+        ref={rootRef}
+        id="content"
+        style={viewport.style}
+        data-keyboard={viewport.keyboard}
+        className={`studio-app ${editor.leftPanel ? "has-left" : ""} ${editor.showRight ? "has-right" : ""}`}
+        tabIndex={-1}
+        onKeyDown={editor.keyDown}
+      >
+        <StudioToolbar editor={editor} />
+        <StudioAlerts editor={editor} />
+        <StudioWorkspace editor={editor} />
+        <StudioFooter editor={editor} onPreview={() => setPreview(true)} />
+      </main>
+      {preview && (
+        <StudioPreview
+          editor={editor}
+          ownerId={props.ownerId}
+          onClose={() => setPreview(false)}
+        />
+      )}
+    </>
   );
 }

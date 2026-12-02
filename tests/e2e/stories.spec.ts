@@ -1,3 +1,5 @@
+import { assertPlayer } from "./player-checks";
+import { preparePlayerFixture } from "../helpers/player-fixture.mjs";
 import { activate, check } from "./activate";
 import { assertStudio } from "./studio-checks";
 import { randomUUID } from "node:crypto";
@@ -14,7 +16,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
   context,
 }) =>
   withHostedProject(async (stack) => {
-    test.setTimeout(240_000);
+    test.setTimeout(360_000);
     context.setDefaultTimeout(15_000);
     stack.trackContext(context);
     const email = `author-${randomUUID()}@example.test`,
@@ -205,6 +207,18 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     const response = await page.request.get(imageURL!);
     expect(response.status()).toBe(200);
     expect(response.headers()["cache-control"]).toContain("private");
+    const fixtureClient = stack.client();
+    const fixtureLogin = await fixtureClient.auth.signInWithPassword({
+      email,
+      password,
+    });
+    expect(fixtureLogin.error).toBeNull();
+    const fixture = await preparePlayerFixture(
+      fixtureClient,
+      storyURL.split("/").at(-1)!,
+    );
+    await assertPlayer(page, context, storyURL, fixture.sceneId);
+    await page.goto(storyURL);
     await activate(
       page.getByRole("link", { name: "Présentation", exact: true }),
     );

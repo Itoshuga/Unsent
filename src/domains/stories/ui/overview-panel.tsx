@@ -1,3 +1,6 @@
+import { phoneApps, appName } from "@/domains/player/ui/apps";
+import Link from "next/link";
+import { playerCopy } from "@/domains/player/ui/copy";
 import { randomUUID } from "node:crypto";
 import { MutationForm } from "./mutation-form";
 import { storyCopy } from "./copy";
@@ -15,6 +18,14 @@ export function OverviewPanel({ context }: { context: EditorContext }) {
   ];
   return (
     <>
+      <p>
+        <Link
+          className="button button-primary"
+          href={`/${locale}/stories/${draft.storyId}/player`}
+        >
+          {playerCopy(locale).previewAction}
+        </Link>
+      </p>
       <EditorForm
         context={context}
         kind="metadata.update"
@@ -156,6 +167,16 @@ export function SettingsPanel({ context }: { context: EditorContext }) {
             options: draft.characters.map((c) => ({
               value: c.id,
               label: c.displayName,
+            })),
+          },
+          {
+            name: "enabledApps",
+            label: playerCopy(locale).apps,
+            type: "checklist",
+            value: draft.settings.enabledApps,
+            options: phoneApps.map(({ id }) => ({
+              value: id,
+              label: appName(id, locale),
             })),
           },
           {

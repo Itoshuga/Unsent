@@ -17,6 +17,7 @@ export class PlayerSession {
   private listeners = new Set<() => void>();
   private closed = false;
   private pending: LocalRun | null = null;
+  private pendingEvents: readonly NarrativeEvent[] = [];
   private view: {
     run: LocalRun;
     busy: boolean;
@@ -107,11 +108,13 @@ export class PlayerSession {
   }
   private async persist(next: LocalRun, events: readonly NarrativeEvent[]) {
     this.pending = next;
+    this.pendingEvents = events;
     this.publish({ busy: true });
     try {
       await this.repository.commit(this.view.run.version, next);
       if (this.closed) return false;
       this.pending = null;
+      this.pendingEvents = [];
       this.publish({ run: next, busy: false, error: null, events });
       return true;
     } catch (error) {
@@ -133,6 +136,6 @@ export class PlayerSession {
       this.view.error === "conflict"
     )
       return false;
-    return this.persist(this.pending, []);
+    return this.persist(this.pending, this.pendingEvents);
   }
 }

@@ -6,6 +6,7 @@ import { SiteHeader } from "@/ui/site-header";
 import { AppChrome } from "@/ui/app-chrome";
 import { homeCopy } from "@/domains/home/copy";
 import "./globals.css";
+import "@/domains/player/ui/player.css";
 import "@/domains/studio/ui/studio.css";
 
 export const metadata: Metadata = {

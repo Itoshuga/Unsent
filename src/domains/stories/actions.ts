@@ -122,7 +122,9 @@ function commandFromForm(
         playerCharacterId: text(form, "playerCharacterId"),
         defaultPacing: text(form, "defaultPacing"),
         themeId: "default",
-        enabledApps: ["messages", "contacts", "notifications", "settings"],
+        enabledApps: form
+          .getAll("enabledApps")
+          .filter((v): v is string => typeof v === "string"),
       },
     };
   else if (kind === "chapter.create") input = { type: kind, title };
