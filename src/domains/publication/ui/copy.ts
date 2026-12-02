@@ -3,7 +3,7 @@ const fr = {
   title: "Publication",
   back: "Retour au projet",
   intro:
-    "Publiez une copie stable de votre histoire. Vos modifications suivantes resteront dans le brouillon.",
+    "Publiez une copie stable des chapitres choisis, avec les personnages, conversations, variables globales et images prêtes du projet. Vos modifications suivantes resteront dans le brouillon.",
   revision: "Révision du brouillon",
   chapters: "Chapitres à publier",
   visibility: "Accès à cette version",
@@ -47,7 +47,7 @@ const en: typeof fr = {
   title: "Publishing",
   back: "Back to project",
   intro:
-    "Publish a stable copy of your story. Further edits will stay in the draft.",
+    "Publish a stable copy of the selected chapters, with the project’s characters, conversations, global variables and ready images. Further edits will stay in the draft.",
   revision: "Draft revision",
   chapters: "Chapters to publish",
   visibility: "Access to this version",

@@ -4,13 +4,13 @@ Dernière mise à jour : 2 décembre 2026.
 
 ## Phase actuelle
 
-**Phase 6 — Persistance et publication, recette finale en cours.** La demande de poursuivre autorise cette phase. Le [bilan de phase 6](PHASE_6_REVIEW.md) décrit les releases figées, les parties synchronisées, les conflits explicites et la publication progressive. Le Player privé de phase 5 et la simulation restent disponibles ; aucun catalogue communautaire n’est commencé.
+**Phase 6 — Persistance et publication, livrée pour validation.** La demande de poursuivre autorise cette phase. Le [bilan de phase 6](PHASE_6_REVIEW.md) décrit les releases figées, les parties synchronisées, les conflits explicites et la publication progressive. Le Player privé de phase 5 et la simulation restent disponibles ; aucun catalogue communautaire n’est commencé.
 
-La phase a été réalisée dans une copie Git isolée pour préserver le Studio de l’autre agent. Ses commits `693538e` et `2225b9e` ont été intégrés sans modification des fichiers du domaine Studio. Les jalons de phase 6 sont `d29268f` (schéma, contrats et transactions), `cdf320c` (parcours de publication et reprise), `dfbf841` (intégration du Studio) et `b9fe090` (état acquitté, conflits et récupération), poussés sur main. `AGENTS.md` est inchangé.
+La phase a été réalisée dans une copie Git isolée pour préserver le Studio de l’autre agent. Ses commits `693538e`, `2225b9e` et `b2ed9de` ont été intégrés sans modification des fichiers du domaine Studio. Les jalons de phase 6 sont `d29268f` (schéma, contrats et transactions), `cdf320c` (parcours de publication et reprise), `dfbf841` (intégration du Studio) et `b9fe090` (état acquitté, conflits et récupération), poussés sur main. `AGENTS.md` est inchangé.
 
 Depuis **Mes histoires → projet → Publication**, choisir et vérifier les chapitres puis publier une copie privée ou jouable par lien par les membres connectés. **Mes parties**, dans l’en-tête, retrouve les sauvegardes. Une partie reste liée à sa release ; l’ajout de chapitres compatibles nécessite une confirmation et conserve l’ancienne partie. **La phase 7 attend une nouvelle demande après le bilan.**
 
-Contrôles de code, build, 153 tests unitaires et trois gardes passent. Les quatre suites API/Storage passent. La recette globale intégrant le Studio et la vérification CI de 72 parcours sont en cours. Les preuves historiques des phases précédentes restent ci-dessous.
+La [CI de recette `6e3592f`](https://github.com/Itoshuga/Unsent/actions/runs/46901267121) est **verte** : contrôles de code, build, 157 tests unitaires, trois gardes, quatre suites API/Storage et campagne navigateur complète. Les 12 parcours locaux ciblés publication/projet/import passent également sur Chromium, Firefox et Safari mobile. La recette porte sur le Studio intégré `b2ed9de` ; son évolution parallèle ultérieure est conservée sur main. Le dernier ajustement précise le périmètre des ressources partagées dans le formulaire et le bilan ; format/lint/typages/tests/build sont repassés. Les preuves historiques des phases précédentes restent ci-dessous.
 
 ## Refonte de l’accueil après la phase 5
 

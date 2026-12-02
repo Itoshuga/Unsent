@@ -1,4 +1,4 @@
-# ADR 0009 — Releases figées et progression synchronisée
+# ADR 0010 — Releases figées et progression synchronisée
 
 Date : 2 décembre 2026. La demande du propriétaire autorise la phase 6. Le Studio est modifié par un autre agent ; cette phase utilise une copie Git isolée et ne modifie aucun fichier du domaine Studio.
 
