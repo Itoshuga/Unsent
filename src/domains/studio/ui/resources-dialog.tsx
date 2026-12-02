@@ -28,6 +28,7 @@ export function StudioResourcesDialog({ editor }: { editor: StudioEditor }) {
         : common.errors.unavailable,
     );
   async function addCharacter() {
+    const newId = characterId.current;
     setBusy(true);
     setError("");
     setNotice("");
@@ -35,16 +36,14 @@ export function StudioResourcesDialog({ editor }: { editor: StudioEditor }) {
       await resourceCommand({
         type: "character.save",
         character: {
-          id: characterId.current,
+          id: newId,
           displayName: name.trim(),
           biography: "",
           fictionalPhone: "",
           color: "#386b34",
         },
       });
-      setParticipants((prev) =>
-        prev.length === 1 ? [...prev, characterId.current] : prev,
-      );
+      setParticipants((prev) => (prev.length === 1 ? [...prev, newId] : prev));
       characterId.current = crypto.randomUUID();
       setName("");
       setNotice(

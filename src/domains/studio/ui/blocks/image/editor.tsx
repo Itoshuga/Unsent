@@ -125,13 +125,6 @@ function Editor(props: BlockEditorProps) {
           />
           {selection && (
             <>
-              <p className="studio-hint">
-                {say(
-                  props.locale,
-                  "Importez l’image avant de créer ou d’appliquer le bloc.",
-                  "Upload the image before creating or applying the block.",
-                )}
-              </p>
               <button
                 className="studio-primary"
                 type="button"

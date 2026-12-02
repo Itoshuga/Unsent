@@ -2,15 +2,9 @@ import { StudioResourcesDialog } from "./resources-dialog";
 import { StudioDialog } from "./studio-dialog";
 import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import dynamic from "next/dynamic";
-import {
-  X,
-  Copy,
-  Clipboard,
-  CopyPlus,
-  Trash2,
-  Search,
-  Plus,
-} from "lucide-react";
+import { X, Plus, Workflow } from "lucide-react";
+import { WorkspacePanel } from "./workspace-panel";
+import { SceneEditbar } from "./scene-editbar";
 import { BlockLibrary } from "./library";
 import { SceneNavigation } from "./scene-navigation";
 import { Inspector } from "./inspector";
@@ -36,16 +30,8 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
     recovery,
     ready,
     selection,
-    copy,
-    paste,
-    duplicate,
-    remove,
-    query,
-    setQuery,
-    searchResults,
     revealBlock,
     setInsertion,
-    setLeft,
     mode,
     document,
     select,
@@ -56,7 +42,6 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
     discardForm,
     setTrail,
     insert,
-    formEpoch,
     write,
     setWriterDraft,
     showRight,
@@ -64,28 +49,50 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
     selected,
     closePanel,
   } = editor;
+  const insertionBlock =
+    editor.insertion &&
+    document.graph.blocks.find((b) => b.id === editor.insertion?.blockId);
   return (
     <div
       className="studio-workspace"
       data-modal={modal}
       inert={!!recovery || !ready}
     >
-      {modal && <div className="studio-scrim" />}
       {leftPanel && (
-        <aside
-          className="studio-left studio-panel"
-          role={small ? "dialog" : undefined}
-          aria-modal={small ? true : undefined}
-          aria-label={leftPanel === "library" ? t.blocks : t.scenes}
+        <WorkspacePanel
+          compact={small}
+          side="left"
+          title={leftPanel === "library" ? t.blocks : t.scenes}
+          onClose={() => {
+            setMobilePanel(null);
+            setInsertion(null);
+          }}
         >
           {small && (
             <button
               className="studio-panel-close studio-icon"
               aria-label={t.close}
-              onClick={() => setMobilePanel(null)}
+              onClick={() => {
+                setMobilePanel(null);
+                setInsertion(null);
+              }}
             >
               <X size={20} />
             </button>
+          )}
+          {leftPanel === "library" && insertionBlock && (
+            <div className="studio-insert-target" role="status">
+              {t.insertAfter} ·{" "}
+              {blockLabel(insertionBlock, currentSource, locale)}
+              <button
+                className="studio-icon"
+                title={t.cancel}
+                aria-label={t.cancel}
+                onClick={() => setInsertion(null)}
+              >
+                <X size={14} />
+              </button>
+            </div>
           )}
           {leftPanel === "library" ? (
             <BlockLibrary
@@ -100,85 +107,14 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               canNavigate={canNavigate}
             />
           )}
-        </aside>
+        </WorkspacePanel>
       )}
       <section
         className="studio-center"
         aria-label={t.scene}
         inert={modal || !!recovery || !ready}
       >
-        <div className="studio-editbar">
-          <div className="studio-toolbar-group">
-            <button
-              className="studio-icon"
-              title={t.copy}
-              aria-label={t.copy}
-              disabled={!selection.length}
-              onClick={() => void copy()}
-            >
-              <Copy size={16} />
-            </button>
-            <button
-              className="studio-icon"
-              title={t.paste}
-              aria-label={t.paste}
-              onClick={() => void paste()}
-            >
-              <Clipboard size={16} />
-            </button>
-            <button
-              className="studio-icon"
-              title={t.duplicate}
-              aria-label={t.duplicate}
-              disabled={!selection.length}
-              onClick={duplicate}
-            >
-              <CopyPlus size={16} />
-            </button>
-            <button
-              className="studio-icon"
-              title={t.remove}
-              aria-label={t.remove}
-              disabled={!selection.length}
-              onClick={remove}
-            >
-              <Trash2 size={16} />
-            </button>
-          </div>
-          <div className="studio-search">
-            <Search size={15} />
-            <input
-              aria-label={t.search}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.search}
-            />
-            {query && (
-              <div className="studio-search-results">
-                {!searchResults.length && <p>{t.none}</p>}
-                {searchResults.map((b) => (
-                  <button key={b.id} onClick={() => revealBlock(b.id)}>
-                    {blockLabel(b, currentSource, locale)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <button
-            className="studio-add-button"
-            aria-label={t.add}
-            title={t.add}
-            onClick={() => {
-              setInsertion(null);
-              setLeft("library");
-              if (small) setMobilePanel("library");
-            }}
-          >
-            <Plus size={16} />
-            <span>{t.add}</span>
-          </button>
-        </div>
+        {!narrow && <SceneEditbar editor={editor} />}
         <div className="studio-surface">
           {mode === "canvas" ? (
             <>
@@ -187,7 +123,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
                 source={currentSource}
                 locale={locale}
                 selection={selection}
-                onSelect={(ids, show) => select(ids, show)}
+                onSelect={select}
                 editing={editor.blockEditing}
                 api={editor.canvasApi}
                 onCommand={command}
@@ -197,9 +133,20 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               />
               {!document.graph.blocks.length && (
                 <div className="canvas-empty-caption">
-                  <p className="studio-overline">{t.scene} 01</p>
+                  <Workflow size={30} aria-hidden="true" />
                   <h2>{t.empty}</h2>
-                  <p>{t.emptyHint}</p>
+                  <p>
+                    {locale === "fr"
+                      ? "Placez un bloc sur le canvas pour commencer votre scène."
+                      : "Place a block on the canvas to start your scene."}
+                  </p>
+                  <button
+                    className="studio-primary"
+                    onClick={() => create("message.text")}
+                  >
+                    <Plus size={16} />
+                    {locale === "fr" ? "Écrire un message" : "Write a message"}
+                  </button>
                 </div>
               )}
             </>
@@ -215,18 +162,15 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               onPath={(path) => {
                 if (discardForm()) setTrail(path);
               }}
-              onSelect={(ids) => select(ids)}
+              onSelect={select}
               onCommand={command}
               onInsert={insert}
-              onAdd={() => {
-                setLeft("library");
-                if (small) setMobilePanel("library");
-              }}
+              onAdd={editor.openLibrary}
             />
           )}
         </div>
         <QuickWriter
-          key={`${formEpoch}:${currentSource.context.conversations.map((c) => c.id).join(",")}`}
+          onResources={editor.openResources}
           source={currentSource}
           document={document}
           locale={locale}
@@ -245,7 +189,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           busy={editor.importingImage}
         >
           <Inspector
-            key={inspectorKey}
+            fieldsKey={inspectorKey}
             block={selected}
             editing={editor.blockEditing}
             source={currentSource}
@@ -259,14 +203,15 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
         </StudioDialog>
       )}
       {showRight && (
-        <aside
-          className="studio-right studio-panel"
-          role={small ? "dialog" : undefined}
-          aria-modal={small ? true : undefined}
-          aria-label={t.properties}
+        <WorkspacePanel
+          compact={small}
+          side="right"
+          title={t.properties}
+          onClose={closePanel}
         >
           <Inspector
-            key={inspectorKey}
+            onSelectBlock={revealBlock}
+            fieldsKey={inspectorKey}
             block={selected}
             editing={editor.blockEditing}
             source={currentSource}
@@ -276,7 +221,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
             onCommand={command}
             onInsert={insert}
           />
-        </aside>
+        </WorkspacePanel>
       )}
     </div>
   );

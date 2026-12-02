@@ -113,6 +113,7 @@ export async function assertStudio(
       .locator(".studio-right")
       .getByRole("button", { name: "Fermer", exact: true }),
   );
+  await activate(page.locator(".studio-action-menu > summary"));
   await activate(page.getByRole("button", { name: "Dupliquer", exact: true }));
   await expect(page.locator(".sequence-card")).toHaveCount(3); // the copied block is independent of the displayed path
   await expect(page.locator(".studio-statusbar")).toContainText("4 blocs");
@@ -154,6 +155,7 @@ export async function assertStudio(
   );
   await expect(page.locator(".sequence-card")).toHaveCount(4);
   await saved();
+  if (small) await activate(page.locator(".studio-action-menu > summary"));
   await activate(
     page.getByRole("button", { name: "Vérifications", exact: false }),
   );

@@ -94,4 +94,40 @@ export async function checkStudioLayout(page: Page, studioURL: string) {
   await page.screenshot({
     path: test.info().outputPath("studio-sequence-en-dark.png"),
   });
+  await page.locator(".studio-language").click();
+  await expect(page).toHaveURL(/\/fr\/stories\//);
+  await page.setViewportSize({ width: 1240, height: 720 });
+  await page.getByRole("button", { name: "Canvas", exact: true }).click();
+  const canvas = page.locator(".studio-flow");
+  const message = canvas.locator(".react-flow__node").filter({
+    has: page.locator(".studio-node-drag", { hasText: "Message texte" }),
+  });
+  await message.locator(".studio-node-drag").click();
+  await expect(message.getByLabel("Expéditeur", { exact: true })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const pane = await canvas.boundingBox();
+      const node = await message.boundingBox();
+      return (
+        !!pane &&
+        !!node &&
+        node.x >= pane.x - 1 &&
+        node.y >= pane.y - 1 &&
+        node.x + node.width <= pane.x + pane.width + 1 &&
+        node.y + node.height <= pane.y + pane.height + 1
+      );
+    })
+    .toBe(true);
+  const sender = message.getByLabel("Expéditeur", { exact: true });
+  await sender.click();
+  await page.keyboard.press("e");
+  await page.keyboard.press("Enter");
+  await expect(sender.locator("option:checked")).toHaveText("Emma");
+  await expect(page.getByRole("status", { name: "Sauvegarde" })).toHaveText(
+    "Enregistré en ligne",
+    { timeout: 15000 },
+  );
+  await page.screenshot({
+    path: test.info().outputPath("studio-canvas-message-laptop.png"),
+  });
 }

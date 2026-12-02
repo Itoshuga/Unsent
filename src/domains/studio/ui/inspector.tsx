@@ -1,15 +1,39 @@
-import { X, Plus, Unplug } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowDownRight,
+  Cable,
+  Flag,
+  MousePointer2,
+  Plus,
+  SlidersHorizontal,
+  Unplug,
+  X,
+} from "lucide-react";
 import type { DraftBlock } from "@/domains/stories/model/schema";
 import type { StudioScene, SceneDocument } from "../model/schema";
 import { ports, type StudioCommand } from "../model/commands";
 import type { Locale } from "@/i18n/locales";
-import { studioCopy } from "./copy";
-import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
+import { say, studioCopy } from "./copy";
 import { blockContribution } from "./blocks/registry";
 import { blockLabel, portLabel } from "./labels";
 import { Field } from "./blocks/shared";
 import { BlockSelect } from "./block-select";
 import { BlockFields, type BlockEditing } from "./block-fields";
+
+interface InspectorProps {
+  header?: boolean;
+  fieldsKey?: string;
+  block: DraftBlock | undefined;
+  source: StudioScene;
+  document: SceneDocument;
+  locale: Locale;
+  editing: BlockEditing;
+  onCancel: () => void;
+  onSelectBlock?: (id: string) => void;
+  onCommand: (command: StudioCommand) => void;
+  onInsert: (blockId: string, portId: string) => void;
+}
+
 export function Inspector({
   block,
   source,
@@ -19,131 +43,211 @@ export function Inspector({
   onCancel,
   onCommand,
   onInsert,
+  onSelectBlock,
+  fieldsKey,
   header = true,
-}: {
-  header?: boolean;
-  block: DraftBlock | undefined;
-  source: StudioScene;
-  document: SceneDocument;
-  locale: Locale;
-  editing: BlockEditing;
-  onCancel: () => void;
-  onCommand: (command: StudioCommand) => void;
-  onInsert: (blockId: string, portId: string) => void;
-}) {
-  const t = studioCopy(locale),
-    w = studioPreferencesCopy(locale),
-    contribution = blockContribution(block?.type ?? "");
+}: InspectorProps) {
+  const t = studioCopy(locale);
+  const [section, setSection] = useState<"fields" | "connections">("fields");
+  const contribution = block && blockContribution(block.type);
+  const title = contribution?.title(locale) ?? t.properties;
+  const Icon = contribution?.icon ?? MousePointer2;
+  const destinations = document.graph.blocks.map((b, index) => ({
+    id: b.id,
+    label: `${index + 1}. ${blockLabel(b, source, locale)}`,
+  }));
+  const outputs = block ? ports(block) : [];
+  const isEntry = block && document.graph.entryBlockId === block.id;
+
   return (
-    <>
-      {header && (
-        <div className="studio-panel-heading">
-          <div>
-            <p className="studio-overline">{w.editor}</p>
-            <h2>{contribution?.title(locale) ?? t.properties}</h2>
-          </div>
+    <div className={`studio-inspector tone-${contribution?.tone ?? "sage"}`}>
+      <div className="inspector-head">
+        <span className="inspector-type-icon">
+          <Icon size={20} aria-hidden="true" />
+        </span>
+        <h2>{title}</h2>
+        {header && (
           <button
-            className="studio-icon"
+            className="studio-icon inspector-close"
             type="button"
             aria-label={t.close}
             onClick={onCancel}
           >
-            <X size={18} />
+            <X size={17} />
           </button>
+        )}
+      </div>
+      {onSelectBlock && destinations.length > 0 && (
+        <div className="inspector-picker">
+          <BlockSelect
+            label={say(locale, "Bloc à modifier", "Block to edit")}
+            locale={locale}
+            value={block?.id ?? ""}
+            options={destinations}
+            onChange={(id) => {
+              if (id) onSelectBlock(id);
+            }}
+          />
         </div>
       )}
-      {block ? (
-        <BlockFields
-          block={block}
-          source={source}
-          locale={locale}
-          editing={editing}
-        />
+      {!block ? (
+        <p className="inspector-placeholder">
+          {destinations.length
+            ? t.inspectorEmpty
+            : say(
+                locale,
+                "Ajoutez un bloc pour commencer à écrire cette scène.",
+                "Add a block to start writing this scene.",
+              )}
+        </p>
       ) : (
-        <p className="studio-hint">{t.inspectorEmpty}</p>
-      )}
-      {block && (
-        <details className="studio-block-identity">
-          <summary>{t.block} · ID</summary>
-          <Field label={`${t.block} ID`}>
-            <input
-              readOnly
-              value={block.id}
-              onFocus={(e) => e.currentTarget.select()}
-            />
-          </Field>
-        </details>
-      )}
-      {block && (
-        <section className="studio-connections">
-          <h3>{t.connections}</h3>
-          <button
-            className="studio-text-button"
-            onClick={() => onCommand({ type: "entry", blockId: block.id })}
-            disabled={document.graph.entryBlockId === block.id}
+        <>
+          <div
+            className="inspector-sections"
+            role="group"
+            aria-label={say(
+              locale,
+              "Afficher dans le panneau",
+              "Show in panel",
+            )}
           >
-            {t.entry}
-          </button>
-          {ports(block).map((port) => {
-            const edge = document.graph.edges.find(
-              (e) => e.fromBlockId === block.id && e.fromPortId === port.id,
-            );
-            return (
-              <div className="studio-port-editor" key={port.id}>
-                <h4>{portLabel(block, port.id, locale)}</h4>
-                {edge ? (
-                  <div className="studio-connected">
-                    <span>
-                      {blockLabel(
-                        document.graph.blocks.find(
-                          (b) => b.id === edge.toBlockId,
-                        )!,
-                        source,
-                        locale,
-                      )}
-                    </span>
+            <button
+              type="button"
+              aria-pressed={section === "fields"}
+              onClick={() => setSection("fields")}
+            >
+              <SlidersHorizontal size={15} />
+              {t.properties}
+            </button>
+            <button
+              type="button"
+              aria-pressed={section === "connections"}
+              onClick={() => setSection("connections")}
+            >
+              <Cable size={15} />
+              {t.connections}
+            </button>
+          </div>
+          <div className="inspector-body" hidden={section !== "fields"}>
+            <BlockFields
+              key={fieldsKey ?? block.id}
+              block={block}
+              source={source}
+              locale={locale}
+              editing={editing}
+            />
+            <details className="studio-block-identity">
+              <summary>
+                {say(locale, "Identifiant du bloc", "Block identifier")}
+              </summary>
+              <Field label={`${t.block} ID`}>
+                <input
+                  readOnly
+                  value={block.id}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+              </Field>
+            </details>
+          </div>
+          {section === "connections" && (
+            <section
+              className="studio-connections inspector-routing"
+              aria-label={t.connections}
+            >
+              {isEntry ? (
+                <p className="inspector-entry">
+                  <Flag size={14} />
+                  {say(
+                    locale,
+                    "Point de départ de la scène",
+                    "Scene starts here",
+                  )}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="studio-text-button"
+                  onClick={() =>
+                    onCommand({ type: "entry", blockId: block.id })
+                  }
+                >
+                  <Flag size={14} />
+                  {t.entry}
+                </button>
+              )}
+              {outputs.length === 0 && (
+                <p className="studio-hint">
+                  {say(
+                    locale,
+                    "Ce bloc termine ce chemin et ne possède pas de sortie.",
+                    "This block ends this path and has no output.",
+                  )}
+                </p>
+              )}
+              {outputs.map((port) => {
+                const edge = document.graph.edges.find(
+                  (e) => e.fromBlockId === block.id && e.fromPortId === port.id,
+                );
+                const next =
+                  edge &&
+                  destinations.find((option) => option.id === edge.toBlockId);
+                const label = portLabel(block, port.id, locale);
+                return (
+                  <div
+                    className="studio-port-editor inspector-route"
+                    key={port.id}
+                  >
+                    <h3>
+                      <ArrowDownRight size={16} />
+                      {label}
+                    </h3>
+                    {edge && next ? (
+                      <div className="studio-connected">
+                        <span title={next.label}>{next.label}</span>
+                        <button
+                          type="button"
+                          className="studio-icon"
+                          aria-label={`${t.disconnect} · ${label}`}
+                          title={t.disconnect}
+                          onClick={() =>
+                            onCommand({ type: "disconnect", edgeId: edge.id })
+                          }
+                        >
+                          <Unplug size={16} />
+                        </button>
+                      </div>
+                    ) : (
+                      <BlockSelect
+                        label={`${t.target} · ${label}`}
+                        value=""
+                        options={destinations}
+                        locale={locale}
+                        onChange={(target) => {
+                          if (target)
+                            onCommand({
+                              type: "connect",
+                              source: block.id,
+                              port: port.id,
+                              target,
+                            });
+                        }}
+                      />
+                    )}
                     <button
-                      className="studio-icon"
-                      aria-label={`${t.disconnect} · ${portLabel(block, port.id, locale)}`}
-                      onClick={() =>
-                        onCommand({ type: "disconnect", edgeId: edge.id })
-                      }
+                      className="studio-text-button"
+                      type="button"
+                      onClick={() => onInsert(block.id, port.id)}
                     >
-                      <Unplug size={18} />
+                      <Plus size={15} />
+                      {t.insertAfter}
                     </button>
                   </div>
-                ) : (
-                  <BlockSelect
-                    label={`${t.target} · ${portLabel(block, port.id, locale)}`}
-                    value=""
-                    options={document.graph.blocks.map((b) => ({
-                      id: b.id,
-                      label: blockLabel(b, source, locale),
-                    }))}
-                    locale={locale}
-                    onChange={(target) => {
-                      if (target)
-                        onCommand({
-                          type: "connect",
-                          source: block.id,
-                          port: port.id,
-                          target,
-                        });
-                    }}
-                  />
-                )}
-                <button
-                  className="studio-text-button"
-                  onClick={() => onInsert(block.id, port.id)}
-                >
-                  <Plus size={14} />
-                  {t.insertAfter}
-                </button>
-              </div>
-            );
-          })}
-        </section>
+                );
+              })}
+            </section>
+          )}
+        </>
       )}
-    </>
+    </div>
   );
 }

@@ -16,7 +16,7 @@ function Editor(props: BlockEditorProps) {
     t = studioCopy(props.locale);
   return (
     <>
-      <ConversationFields {...props} />
+      <ConversationFields {...props} requirePlayer />
       {options.map((value, i) => {
         const option = record(value);
         const update = (next: typeof option) =>
