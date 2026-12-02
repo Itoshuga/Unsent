@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+  ProjectDialogTarget,
+  StudioLeftPanel,
+} from "./project-panel-types";
 import {
   useState,
   useCallback,
@@ -48,11 +52,13 @@ export function useStudioEditor({
   ownerId,
   locale,
   initialPlacement,
+  initialPanel,
 }: {
   source: StudioScene;
   ownerId: string;
   locale: Locale;
   initialPlacement: EditorPlacement;
+  initialPanel?: "scenes" | undefined;
 }) {
   const t = studioCopy(locale),
     { session, view, recovery, ready, resolveRecovery } = useSceneSession(
@@ -85,10 +91,12 @@ export function useStudioEditor({
       blockId: string;
       portId: string;
     } | null>(null);
-  const [left, setLeft] = useState<"library" | "scenes" | null>("library"),
+  const [left, setLeft] = useState<StudioLeftPanel | null>(
+      initialPanel ?? "library",
+    ),
     [right, setRight] = useState(true),
     [mobilePanel, setMobilePanel] = useState<
-      "library" | "scenes" | "inspector" | null
+      StudioLeftPanel | "inspector" | null
     >(null);
   const [pendingImage, setPendingImage] = useState(false);
   const [writerDraft, setWriterDraft] = useState<WritingInput | null>(null),
@@ -103,6 +111,7 @@ export function useStudioEditor({
     leavingRef = useRef(false),
     rootRef = useRef<HTMLElement>(null);
   const [closed, setClosed] = useState(false);
+  const [switchingScene, setSwitchingScene] = useState(false);
   async function reloadOnline() {
     if (window.confirm(t.confirmReload)) {
       await studioRecovery.remove(session.sessionId).catch(() => undefined);
@@ -126,9 +135,8 @@ export function useStudioEditor({
   const [inspectHere, setInspectHere] = useState(false);
   const placement = inspectHere ? "sidebar" : editorPlacement;
   const [savingPlacement, setSavingPlacement] = useState(false);
-  const [resourceTab, setResourceTab] = useState<
-    "characters" | "conversations" | null
-  >(null);
+  const [projectDialog, setProjectDialog] =
+    useState<ProjectDialogTarget | null>(null);
 
   const canvasApi = useRef<{ center: () => { x: number; y: number } } | null>(
     null,
@@ -154,10 +162,16 @@ export function useStudioEditor({
       setSavingPlacement(false);
     }
   }
-  const { importingImage, uploadImage, resourceCommand } = useStudioResources(
-    session,
-    locale,
-  );
+  const {
+    importingImage,
+    uploadImage,
+    resourceCommand,
+    projectBusy,
+    collapsedChapters,
+    setChapterOpen,
+  } = useStudioResources(session, locale, () => {
+    leavingRef.current = true;
+  });
   const formDirty = pendingImage || writerDraft !== null || importingImage;
   const editingSource = session.source;
   const currentSource = useMemo(
@@ -209,14 +223,40 @@ export function useStudioEditor({
     }
     return true;
   }
-  function openResourceTab(tab: "characters" | "conversations") {
-    if (!importingImage) setResourceTab(tab);
-  }
   function openResources() {
-    openResourceTab("conversations");
+    if (!importingImage) setProjectDialog({ kind: "conversation" });
   }
-  function closeResources() {
-    setResourceTab(null);
+  async function navigateToScene(id: string) {
+    if (
+      switchingScene ||
+      importingImage ||
+      (formDirty && !window.confirm(t.confirmForm))
+    )
+      return;
+    setSwitchingScene(true);
+    session.finishEdit();
+    try {
+      if (!(await session.flushPendingEdits())) {
+        const { status } = session.getSnapshot();
+        setMessage(
+          status === "conflict"
+            ? t.conflict
+            : status === "invalid"
+              ? t.invalid
+              : t.offline,
+        );
+        setSwitchingScene(false);
+        return;
+      }
+      leavingRef.current = true;
+      window.location.assign(
+        `/${locale}/stories/${source.context.storyId}/studio/${id}?panel=scenes`,
+      );
+    } catch {
+      leavingRef.current = false;
+      setSwitchingScene(false);
+      setMessage(t.offline);
+    }
   }
   function canNavigate() {
     return (
@@ -571,7 +611,7 @@ export function useStudioEditor({
     setRight(true);
     if (small) setMobilePanel("inspector");
   }
-  function openLeft(panel: "library" | "scenes") {
+  function openLeft(panel: StudioLeftPanel) {
     if (!discardForm()) return;
     setInsertion(null);
     if (small) setMobilePanel(mobilePanel === panel ? null : panel);
@@ -615,7 +655,7 @@ export function useStudioEditor({
     }
   }
   const leftPanel = small
-      ? mobilePanel === "library" || mobilePanel === "scenes"
+      ? mobilePanel !== "inspector"
         ? mobilePanel
         : null
       : left,
@@ -648,7 +688,7 @@ export function useStudioEditor({
   return {
     t,
     locale,
-    source,
+    source: currentSource,
     session,
     view,
     recovery,
@@ -682,9 +722,12 @@ export function useStudioEditor({
     canvasApi,
     blockEditing,
     dialogEditing,
-    resourceTab,
-    openResourceTab,
-    closeResources,
+    projectDialog,
+    setProjectDialog,
+    projectBusy: projectBusy || switchingScene,
+    collapsedChapters,
+    setChapterOpen,
+    navigateToScene,
     resourceCommand,
     openResources,
     message,

@@ -20,15 +20,27 @@ Une scène vide propose **Écrire un message**. Chaque étape du chemin affiche 
 
 ![Édition d’un message en mode Séquence sur téléphone](reviews/studio-2026-12/sequence-message.png)
 
-## Conversation et expéditeur
+## Organiser les chapitres et les scènes
 
-**Personnages** et **Conversations**, à côté de **Scènes** et **Blocs**, ouvrent les répertoires de l’histoire. Pour créer une conversation, indiquez son titre, choisissez le type privé ou groupe et cochez les participants. **Nouveau personnage** permet d’ajouter un participant au milieu de cette saisie. Après l’enregistrement, la conversation et ses participants sont disponibles dans les blocs de toutes les scènes.
+L’onglet **Scènes** du panneau gauche regroupe les scènes par chapitre. Dépliez un chapitre pour voir ses scènes, leur ordre et leur nombre de blocs. Le nom de la scène ouverte est mis en évidence. **Nouveau chapitre** ajoute un chapitre à l’histoire et **Nouvelle scène** ajoute une scène dans le chapitre choisi.
 
-Une histoire neuve ne contient pas encore de conversation. Le message indique cette situation au lieu de présenter une liste vide sans explication. **Gérer les conversations** ouvre une fenêtre pour créer un personnage puis une conversation avec ses participants, en conservant le texte déjà rédigé.
+Utilisez la poignée à gauche d’une ligne pour réordonner les chapitres ou les scènes. Déposez une scène sur le titre d’un chapitre pour l’y ajouter, ou entre deux scènes pour choisir sa position. Le crayon ouvre également les champs **Chapitre** et **Position**, utilisables au clavier comme sur téléphone. Les transitions suivent la scène lorsqu’elle change de chapitre.
 
-Une fois la conversation choisie, la liste des expéditeurs contient ses participants. Un changement de conversation conserve l’expéditeur s’il appartient à la nouvelle conversation, sinon choisit un participant adapté. Les sélecteurs restent utilisables pendant l’édition ; le test vérifie aussi la conservation du focus et relit les identifiants réellement enregistrés.
+La corbeille demande confirmation. Supprimer un chapitre supprime aussi ses scènes. Si vous supprimez la scène ouverte, le Studio ouvre une scène restante. Après la suppression de la dernière scène, il revient aux chapitres de l’histoire.
 
-Ce dialogue permet la création et la consultation des ressources partagées. Leur modification complète, leurs avatars et leur suppression restent dans les onglets Personnages et Conversations du projet.
+![Chapitres et scènes dans le panneau gauche du Studio](reviews/studio-2026-12/scene-outline.png)
+
+## Personnages et conversations
+
+**Personnages** et **Conversations** ouvrent chacun leur répertoire dans le panneau gauche. Le bouton d’ajout ouvre le formulaire correspondant. Le crayon permet de modifier une fiche et la corbeille de la supprimer. Un personnage ou une conversation utilisés dans l’histoire restent protégés.
+
+Dans **Nouveau personnage**, seul le nom est obligatoire. Choisissez une photo sur votre appareil ou réutilisez une image de l’histoire. Les photos importées passent par la compression WebP et le stockage privé du projet. La couleur, la biographie et le numéro fictif se trouvent dans **Détails du personnage**.
+
+![Modification de la photo d’un personnage dans le Studio](reviews/studio-2026-12/character-photo.png)
+
+Dans **Nouvelle conversation**, donnez un titre, choisissez le type privé ou groupe et cochez les participants. Si un personnage manque, **Nouveau personnage** ouvre sa fiche en conservant la conversation en cours. Les personnages et conversations enregistrés sont immédiatement disponibles dans les blocs de toutes les scènes.
+
+Le bouton **Nouvelle conversation** du bloc de message et de la rédaction rapide ouvre ce même formulaire en conservant le texte en cours. La liste des expéditeurs propose les participants de la conversation sélectionnée.
 
 ![Création d’une conversation privée dans le Studio](reviews/studio-2026-12/new-conversation.png)
 
@@ -54,7 +66,7 @@ Un bloc peut être enregistré avant que tous ses champs soient renseignés. Il 
 
 Les références renseignées doivent toujours être valides. Une version inconnue, un personnage inexistant ou une connexion vers une sortie absente ne sont pas acceptés. Les blocs incomplets et leurs positions sont restaurables et copiables dans le même cadre de validation que les blocs prêts.
 
-La création des ressources passe par les commandes métier existantes et une route limitée aux personnages et conversations, avec vérification de session et d’origine. La session enregistre les modifications avant la transaction, suspend son autosauvegarde, puis adopte le contexte et la révision retournés sans perdre le document local ou son historique. Empreintes, révisions et reçus protègent contre les modifications concurrentes. Une réponse perdue se rejoue avec le même identifiant sans créer de doublon. Les images utilisent cette même coordination et conservent leur import privé avec compression Sharp déjà livré.
+Les commandes du panneau gauche utilisent les contrôles d’origine, de session, de propriété et de révision du brouillon. Une même transaction déplace la scène et actualise les transitions qui la ciblent. Après l’enregistrement, la session recharge le contexte de la scène et adopte la nouvelle révision. Une réponse perdue peut être redemandée avec le même identifiant de commande. L’historique de blocs vérifie les références avant de restaurer un état antérieur.
 
 Les détails du contrat figurent dans l’[ADR 0009](decisions/0009-direct-block-editing.md). Aucune migration, nouvelle dépendance ou modification de RLS n’est nécessaire.
 
@@ -63,5 +75,7 @@ Les détails du contrat figurent dans l’[ADR 0009](decisions/0009-direct-block
 Les tests unitaires couvrent notamment les formulaires de blocs, les participants d’une conversation, les brouillons, les étapes indépendantes, les longues séquences et la conservation du texte en rédaction rapide. Le typage du moteur sans DOM est vérifié indépendamment de celui de l’application.
 
 La recette navigateur utilise des histoires synthétiques sur le build de production. Elle vérifie la création et la relecture d’un message, le choix de son expéditeur, les trois emplacements d’édition, le passage d’un bloc à l’autre dans l’inspecteur, l’insertion depuis une fenêtre, l’annulation et la sauvegarde. Sur ordinateur, elle vérifie aussi le double-clic dans la bibliothèque, le dépôt, les connexions par les ports, la sélection multiple et le déplacement de la vue. Sur téléphone, elle utilise l’ajout au toucher.
+
+Les parcours du panneau gauche vérifient la création et l’édition des fiches, l’import d’un portrait privé, le choix de l’expéditeur, la protection des références et la navigation après suppression de la scène ouverte. Le déplacement entre chapitres est exercé à la souris et avec des événements tactiles Chromium. Le profil iPhone utilise aussi les champs **Chapitre** et **Position**.
 
 Les contrôles de mise en page couvrent des largeurs de 320 à 1440 px, les deux langues et les thèmes clair et sombre. Le contrôle mobile utilise WebKit avec un profil iPhone émulé.

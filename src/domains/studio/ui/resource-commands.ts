@@ -1,10 +1,7 @@
 import { studioSceneSchema } from "../model/schema";
-import type { DraftCommand } from "@/domains/stories/model/schema";
+import type { StudioProjectCommand } from "../model/project-commands";
 import type { Locale } from "@/i18n/locales";
-export type StudioResourceCommand = Extract<
-  DraftCommand,
-  { type: "character.save" | "conversation.save" }
->;
+export type StudioResourceCommand = StudioProjectCommand;
 export interface ResourceRequest {
   commandId: string;
   expectedRevision: number;
@@ -49,5 +46,5 @@ export async function requestStudioResource(
   }
   if (!data || typeof data !== "object" || !("source" in data))
     throw new Error("unavailable");
-  return studioSceneSchema.parse(data.source);
+  return data.source === null ? null : studioSceneSchema.parse(data.source);
 }

@@ -961,60 +961,6 @@
   font-size: 11px;
   color: var(--studio-muted);
 }
-.studio-scene-navigation {
-  padding: 0 10px;
-}
-.studio-scene-navigation section {
-  margin-bottom: 20px;
-}
-.studio-scene-navigation h3 {
-  display: flex;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--studio-muted);
-  font-weight: 500;
-  margin: 0 10px 8px;
-}
-.studio-scene-navigation h3 > span {
-  font-size: 9px;
-  opacity: 0.7;
-}
-.studio-scene-navigation a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 8px 10px;
-  border-radius: 5px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.studio-scene-navigation a > span {
-  font-size: 9px;
-  color: var(--studio-muted);
-}
-.studio-scene-navigation a > small {
-  margin-left: auto;
-}
-.studio-scene-navigation a[aria-current="page"] {
-  background: var(--studio-raised);
-  color: var(--studio-accent);
-}
-.studio-scene-navigation a:hover {
-  background: var(--studio-raised);
-}
-.studio-resource-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin: 12px 20px;
-  padding: 15px 0;
-  border-top: 1px solid var(--studio-line);
-  font-size: 11px;
-  color: var(--studio-muted) !important;
-}
 .studio-alerts {
   grid-area: alerts;
   max-height: 28dvh;

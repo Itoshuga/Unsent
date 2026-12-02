@@ -16,6 +16,7 @@ import { StudioFooter } from "./studio-footer";
 export function Studio(props: {
   source: StudioScene;
   initialPlacement: EditorPlacement;
+  initialPanel?: "scenes" | undefined;
   ownerId: string;
   locale: Locale;
 }) {
@@ -39,6 +40,7 @@ export function Studio(props: {
     <>
       <main
         ref={rootRef}
+        inert={editor.projectBusy}
         id="content"
         style={viewport.style}
         data-keyboard={viewport.keyboard}

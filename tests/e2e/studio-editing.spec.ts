@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { activate, check } from "./activate";
 import { checkStudioLayout } from "./studio-layout-checks";
+import { checkStudioOutline } from "./studio-outline-checks";
 import { checkStudioResourceShortcuts } from "./studio-resource-checks";
 import { checkStudioContextMenus } from "./studio-context-checks";
 import { initialPatch } from "../helpers/draft-fixture.mjs";
@@ -89,15 +90,25 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
       .fill("Un texte conservé pendant la création de la conversation.");
     await activate(
       fields.getByRole("button", {
-        name: "Gérer les conversations",
+        name: "Nouvelle conversation",
         exact: true,
       }),
     );
     const resources = page.getByRole("dialog", {
-      name: "Personnages et conversations",
+      name: "Nouvelle conversation",
       exact: true,
     });
-    await expect(resources).toBeVisible();
+    await resources.getByLabel("Titre", { exact: true }).fill("Emma et vous");
+    await activate(
+      resources.getByRole("button", {
+        name: "Nouveau personnage",
+        exact: true,
+      }),
+    );
+    const person = page.getByRole("dialog", {
+      name: "Nouveau personnage",
+      exact: true,
+    });
     if (test.info().project.name === "chromium") {
       let interrupted = false;
       await page.route("**/studio/*/resources", async (route) => {
@@ -109,45 +120,37 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
         } else await route.continue();
       });
     }
-    await resources.getByLabel("Nom d’affichage", { exact: true }).fill("Emma");
+    await person.getByLabel("Nom d’affichage", { exact: true }).fill("Emma");
     await activate(
-      resources.getByRole("button", {
+      person.getByRole("button", {
         name: "Ajouter le personnage",
         exact: true,
       }),
     );
     if (test.info().project.name === "chromium") {
-      await expect(resources.getByRole("alert")).toBeVisible();
+      await expect(person.getByRole("alert")).toBeVisible();
       await expect(
-        resources.getByLabel("Nom d’affichage", { exact: true }),
+        person.getByLabel("Nom d’affichage", { exact: true }),
       ).toHaveValue("Emma");
       await activate(
-        resources.getByRole("button", {
+        person.getByRole("button", {
           name: "Ajouter le personnage",
           exact: true,
         }),
       );
     }
-    await expect(resources.getByRole("status")).toContainText(
-      "Personnage ajouté",
-      { timeout: 15000 },
+    await expect(person).not.toBeVisible();
+    await expect(resources.getByLabel("Titre", { exact: true })).toHaveValue(
+      "Emma et vous",
     );
-    await resources.getByLabel("Titre", { exact: true }).fill("Emma et vous");
+    await expect(
+      resources.getByRole("checkbox", { name: "Emma", exact: true }),
+    ).toBeChecked();
     await activate(
       resources.getByRole("button", {
         name: "Ajouter la conversation",
         exact: true,
       }),
-    );
-    await expect(resources.getByRole("status")).toContainText(
-      "Conversation ajoutée",
-      { timeout: 15000 },
-    );
-    await page.screenshot({
-      path: test.info().outputPath("studio-conversations.png"),
-    });
-    await activate(
-      resources.getByRole("button", { name: "Fermer", exact: true }),
     );
     await expect(resources).not.toBeVisible();
     await expect(
@@ -189,7 +192,7 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
         expectedRevision: loaded.data.revision,
         fingerprint: "a".repeat(64),
         documentFingerprint: "b".repeat(64),
-        command: { type: "chapter.delete", id: "chapter" },
+        command: { type: "chapter.duplicate", id: "chapter", title: "Copie" },
       },
     });
     expect(denied.status()).toBe(400);
@@ -361,6 +364,7 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
     expect(loaded.data.chapters[0].scenes[0].graph.blocks).toHaveLength(2);
     if (test.info().project.name === "chromium")
       await checkStudioLayout(page, studioURL);
+    await checkStudioOutline(page, studioURL);
     expect(errors).toEqual([]);
   }));
 

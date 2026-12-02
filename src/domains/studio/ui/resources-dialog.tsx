@@ -1,162 +1,171 @@
-import { useRef, useState } from "react";
-import { Check, MessagesSquare, UserRound } from "lucide-react";
-import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
+import { Plus, Pencil, Trash2 } from "lucide-react";
 import { storyCopy } from "@/domains/stories/ui/copy";
-import { say } from "./copy";
-import { CharacterDirectory, CharacterForm } from "./resource-directory";
-import { ResourceConversations } from "./resource-conversations";
-import { StudioDialog } from "./studio-dialog";
+import {
+  CharacterDirectory,
+  ConversationDirectory,
+} from "./resource-directory";
+import { CharacterDialog } from "./character-dialog";
+import { ConversationDialog } from "./resource-conversations";
+import { OutlineDialog } from "./outline-dialog";
+import type { ProjectDialogTarget, ProjectEntity } from "./project-panel-types";
+import { ProjectFormDialog } from "./project-form-dialog";
 import type { StudioEditor } from "./use-studio-editor";
-import type { StudioResourceCommand } from "./resource-commands";
+import { say } from "./copy";
 import "./resource-directory.css";
 
-export type ResourceTab = "characters" | "conversations";
-type ResourceEditor = Pick<
-  StudioEditor,
-  "locale" | "currentSource" | "resourceCommand" | "closeResources"
->;
-
-export function StudioResourcesDialog({
+export function RowActions({
   editor,
-  initialTab = "conversations",
+  id,
+  title,
+  entity,
+  onEdit,
 }: {
-  editor: ResourceEditor;
-  initialTab?: ResourceTab;
+  editor: StudioEditor;
+  id: string;
+  title: string;
+  entity: ProjectEntity;
+  onEdit: () => void;
 }) {
-  const { locale, resourceCommand } = editor;
-  const source = editor.currentSource.context;
-  const t = storyCopy(locale);
-  const [tab, setTab] = useState(initialTab);
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const characterId = useRef<string | null>(null);
-  const characterForm = { locale, name, onChange: setName, busy };
-  function resetFeedback() {
-    setError("");
-    setNotice("");
-  }
-  async function save(command: StudioResourceCommand, message: string) {
-    if (busy) return false;
-    setBusy(true);
-    resetFeedback();
-    try {
-      await resourceCommand(command);
-      setNotice(message);
-      return true;
-    } catch (e) {
-      setError(
-        e instanceof Error && Object.hasOwn(t.errors, e.message)
-          ? t.errors[e.message as keyof typeof t.errors]
-          : t.errors.unavailable,
-      );
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function createCharacter() {
-    if (!name.trim() || busy) return;
-    const id = (characterId.current ??= crypto.randomUUID());
-    const added = await save(
-      {
-        type: "character.save",
-        character: {
-          id,
-          displayName: name.trim(),
-          biography: "",
-          fictionalPhone: "",
-          color: "#386b34",
-        },
-      },
-      say(
-        locale,
-        "Personnage ajouté à l’histoire.",
-        "Character added to your story.",
-      ),
-    );
-    if (added) {
-      characterId.current = null;
-      setName("");
-      return id;
-    }
-  }
+  const t = storyCopy(editor.locale),
+    protectedPlayer =
+      entity === "character" &&
+      id === editor.currentSource.context.settings.playerCharacterId;
   return (
-    <StudioDialog
-      locale={locale}
-      title={studioPreferencesCopy(locale).resources}
-      onClose={editor.closeResources}
-      busy={busy}
-      focusHeading
-    >
-      <div className="resource-directory">
-        <div
-          className="resource-switch"
-          role="group"
-          aria-label={say(
-            locale,
-            "Ressources de l’histoire",
-            "Story resources",
-          )}
+    <span className="studio-row-actions">
+      <button
+        type="button"
+        className="studio-icon"
+        aria-label={t.edit + " · " + title}
+        title={t.edit}
+        onClick={onEdit}
+      >
+        <Pencil size={14} />
+      </button>
+      {!protectedPlayer && (
+        <button
+          type="button"
+          className="studio-icon"
+          aria-label={t.delete + " · " + title}
+          title={t.delete}
+          onClick={() =>
+            editor.setProjectDialog({ kind: "delete", entity, id, title })
+          }
         >
-          {(["characters", "conversations"] as const).map((id) => {
-            const Icon = id === "characters" ? UserRound : MessagesSquare;
-            return (
-              <button
-                type="button"
-                key={id}
-                disabled={busy}
-                aria-pressed={tab === id}
-                onClick={() => {
-                  setTab(id);
-                  resetFeedback();
-                }}
-              >
-                <Icon size={16} aria-hidden="true" />
-                {t[id]}
-              </button>
-            );
-          })}
-        </div>
-        {tab === "characters" && (
-          <>
-            <section className="resource-group">
-              <h3>{t.newCharacter}</h3>
-              <CharacterForm
-                {...characterForm}
-                onSubmit={() => void createCharacter()}
-              />
-            </section>
-            <section className="resource-group">
-              <h3>
-                {t.characters} <span>{source.characters.length}</span>
-              </h3>
-              <CharacterDirectory source={source} locale={locale} />
-            </section>
-          </>
-        )}
-        <ResourceConversations
-          active={tab === "conversations"}
-          source={source}
-          locale={locale}
-          characterForm={characterForm}
-          createCharacter={createCharacter}
-          save={save}
-          resetFeedback={resetFeedback}
-        />
-        {error && (
-          <p role="alert" className="studio-notice">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="resource-feedback">
-            <Check size={16} aria-hidden="true" />
-            {notice}
-          </p>
-        )}
-      </div>
-    </StudioDialog>
+          <Trash2 size={14} />
+        </button>
+      )}
+    </span>
   );
+}
+export function ResourceSidebar({
+  editor,
+  tab,
+}: {
+  editor: StudioEditor;
+  tab: "characters" | "conversations";
+}) {
+  const { locale, currentSource, setProjectDialog } = editor,
+    t = storyCopy(locale),
+    source = currentSource.context;
+  const kind = tab === "characters" ? "character" : "conversation";
+  const Directory =
+    kind === "character" ? CharacterDirectory : ConversationDirectory;
+  return (
+    <section className="studio-project-directory">
+      <header>
+        <h2>{t[tab]}</h2>
+        <span>{source[tab].length}</span>
+      </header>
+      <button
+        type="button"
+        className="studio-secondary directory-create"
+        onClick={() => setProjectDialog({ kind })}
+      >
+        <Plus size={16} />
+        {kind === "character" ? t.newCharacter : t.newConversation}
+      </button>
+      <Directory
+        source={source}
+        locale={locale}
+        actions={(id, title) => (
+          <RowActions
+            editor={editor}
+            entity={kind}
+            id={id}
+            title={title}
+            onEdit={() => setProjectDialog({ kind, id })}
+          />
+        )}
+      />
+    </section>
+  );
+}
+export function ProjectDialogs({
+  editor,
+  target,
+}: {
+  editor: StudioEditor;
+  target: ProjectDialogTarget;
+}) {
+  const close = () => editor.setProjectDialog(null);
+  switch (target.kind) {
+    case "character":
+      return <CharacterDialog editor={editor} id={target.id} onClose={close} />;
+    case "conversation":
+      return (
+        <ConversationDialog editor={editor} id={target.id} onClose={close} />
+      );
+    case "scene":
+      return <OutlineDialog editor={editor} {...target} onClose={close} />;
+    case "chapter":
+      return (
+        <OutlineDialog
+          editor={editor}
+          kind="chapter"
+          id={target.id}
+          onClose={close}
+        />
+      );
+    case "delete": {
+      const { locale, currentSource } = editor,
+        t = storyCopy(locale);
+      const chapter =
+        target.entity === "chapter"
+          ? currentSource.context.chapters.find((c) => c.id === target.id)
+          : null;
+      const active =
+        (target.entity === "scene" && target.id === currentSource.scene.id) ||
+        chapter?.id === currentSource.chapterId;
+      return (
+        <ProjectFormDialog
+          locale={locale}
+          title={t.delete + " · " + target.title}
+          onClose={close}
+          submitLabel={t.delete}
+          danger
+          onSave={async () => {
+            if (active && !editor.canNavigate()) return false;
+            await editor.resourceCommand({
+              type: `${target.entity}.delete`,
+              id: target.id,
+            });
+          }}
+        >
+          <p>
+            {chapter
+              ? say(
+                  locale,
+                  `Ce chapitre et ses scènes (${chapter.scenes.length}) seront supprimés de l’histoire.`,
+                  `This chapter and its scenes (${chapter.scenes.length}) will be deleted from the story.`,
+                )
+              : say(
+                  locale,
+                  `Supprimer « ${target.title} » de cette histoire ?`,
+                  `Delete “${target.title}” from this story?`,
+                )}
+          </p>
+        </ProjectFormDialog>
+      );
+    }
+  }
 }

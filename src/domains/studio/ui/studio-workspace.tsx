@@ -1,4 +1,6 @@
-import { StudioResourcesDialog } from "./resources-dialog";
+import { ProjectDialogs, ResourceSidebar } from "./resources-dialog";
+import { storyCopy } from "@/domains/stories/ui/copy";
+import "./project-sidebar.css";
 import { useState } from "react";
 import {
   StudioContextMenu,
@@ -32,7 +34,6 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
     locale,
     create,
     currentSource,
-    canNavigate,
     recovery,
     ready,
     selection,
@@ -68,7 +69,13 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
         <WorkspacePanel
           compact={small}
           side="left"
-          title={leftPanel === "library" ? t.blocks : t.scenes}
+          title={
+            leftPanel === "library"
+              ? t.blocks
+              : leftPanel === "scenes"
+                ? t.scenes
+                : storyCopy(locale)[leftPanel]
+          }
           onClose={() => {
             setMobilePanel(null);
             setInsertion(null);
@@ -106,12 +113,10 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               compact={small}
               onCreate={(type) => create(type)}
             />
+          ) : leftPanel === "scenes" ? (
+            <SceneNavigation editor={editor} />
           ) : (
-            <SceneNavigation
-              source={currentSource}
-              locale={locale}
-              canNavigate={canNavigate}
-            />
+            <ResourceSidebar key={leftPanel} editor={editor} tab={leftPanel} />
           )}
         </WorkspacePanel>
       )}
@@ -256,10 +261,11 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           />
         </WorkspacePanel>
       )}
-      {editor.resourceTab && (
-        <StudioResourcesDialog
+      {editor.projectDialog && (
+        <ProjectDialogs
+          key={JSON.stringify(editor.projectDialog)}
           editor={editor}
-          initialTab={editor.resourceTab}
+          target={editor.projectDialog}
         />
       )}
     </div>

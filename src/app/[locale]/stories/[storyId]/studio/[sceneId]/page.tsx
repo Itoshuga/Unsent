@@ -8,7 +8,9 @@ import { createSceneRepository } from "@/infrastructure/supabase/scene-repositor
 import { Studio } from "@/domains/studio/ui/studio";
 export default async function StudioPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ panel?: string }>;
   params: Promise<{ locale: string; storyId: string; sceneId: string }>;
 }) {
   const { locale, storyId, sceneId } = await params;
@@ -31,6 +33,9 @@ export default async function StudioPage({
     <Studio
       key={`${storyId}:${sceneId}:${locale}`}
       source={source}
+      initialPanel={
+        (await searchParams).panel === "scenes" ? "scenes" : undefined
+      }
       initialPlacement={readEditorPlacement(user.user_metadata)}
       ownerId={user.id}
       locale={locale}

@@ -140,7 +140,7 @@ it("keeps a quick-writing draft and resolves the conversation and sender as reso
   await user.click(screen.getByText("Rédaction rapide"));
   await user.click(
     screen.getByRole("button", {
-      name: "Gérer les personnages et conversations",
+      name: "Nouvelle conversation",
     }),
   );
   expect(manage).toHaveBeenCalledOnce();

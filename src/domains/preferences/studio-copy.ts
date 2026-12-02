@@ -33,7 +33,7 @@ const fr = {
   missingVariable:
     "Ajoutez une variable à votre histoire pour pouvoir la sélectionner ici.",
   resources: "Personnages et conversations",
-  manageConversations: "Gérer les conversations",
+  newConversation: "Nouvelle conversation",
   manageVariables: "Gérer les variables",
   independent:
     "Bloc ajouté séparément : reliez ses sorties pour choisir la suite du récit.",
@@ -75,7 +75,7 @@ const en: Copy = {
     "Create a conversation to choose its participants and the message sender.",
   missingVariable: "Add a variable to your story to select it here.",
   resources: "Characters and conversations",
-  manageConversations: "Manage conversations",
+  newConversation: "New conversation",
   manageVariables: "Manage variables",
   independent:
     "Block added separately: connect its outputs to choose what happens next.",

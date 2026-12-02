@@ -100,7 +100,7 @@ export function BlockFields({
             onClick={editing.openResources}
           >
             <UsersRound size={15} aria-hidden="true" />
-            {t.manageConversations}
+            {t.newConversation}
           </button>
         </div>
       )}

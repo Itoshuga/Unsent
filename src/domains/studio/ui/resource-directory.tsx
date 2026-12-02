@@ -1,18 +1,17 @@
 import { useState } from "react";
-import {
-  MessageCircle,
-  MessagesSquare,
-  Search,
-  UserRoundPlus,
-} from "lucide-react";
+import { MessageCircle, MessagesSquare, Search } from "lucide-react";
 import { CharacterAvatar } from "@/domains/stories/ui/project-components";
 import { storyCopy } from "@/domains/stories/ui/copy";
 import type { Locale } from "@/i18n/locales";
 import type { StudioContext } from "../model/schema";
-import { Field } from "./blocks/shared";
+import type { ReactNode } from "react";
 import { say } from "./copy";
 
-type DirectoryProps = { source: StudioContext; locale: Locale };
+type DirectoryProps = {
+  source: StudioContext;
+  locale: Locale;
+  actions?: (id: string, title: string) => ReactNode;
+};
 
 function matches(text: string, query: string, locale: Locale) {
   const normalize = (value: string) =>
@@ -46,6 +45,7 @@ function DirectorySearch({
 export function CharacterDirectory({
   source,
   locale,
+  actions,
   selection,
   onToggle,
   limit,
@@ -111,7 +111,10 @@ export function CharacterDirectory({
                   />
                 </label>
               ) : (
-                <div className="resource-person-row">{identity}</div>
+                <div className="resource-person-row">
+                  {identity}
+                  {actions?.(person.id, person.displayName)}
+                </div>
               )}
             </li>
           );
@@ -126,7 +129,11 @@ export function CharacterDirectory({
   );
 }
 
-export function ConversationDirectory({ source, locale }: DirectoryProps) {
+export function ConversationDirectory({
+  source,
+  locale,
+  actions,
+}: DirectoryProps) {
   const [query, setQuery] = useState("");
   const names = new Map(source.characters.map((c) => [c.id, c.displayName]));
   const conversations = source.conversations
@@ -168,6 +175,7 @@ export function ConversationDirectory({ source, locale }: DirectoryProps) {
                 <strong>{chat.title}</strong>
                 <small>{members}</small>
               </span>
+              {actions?.(chat.id, chat.title)}
             </li>
           );
         })}
@@ -182,50 +190,5 @@ export function ConversationDirectory({ source, locale }: DirectoryProps) {
         </p>
       )}
     </>
-  );
-}
-
-export function CharacterForm({
-  locale,
-  name,
-  onChange,
-  onSubmit,
-  busy,
-}: {
-  locale: Locale;
-  name: string;
-  onChange: (name: string) => void;
-  onSubmit: () => void;
-  busy: boolean;
-}) {
-  const t = storyCopy(locale);
-  return (
-    <form
-      className="resource-person-form"
-      aria-label={t.newCharacter}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (name.trim() && !busy) onSubmit();
-      }}
-    >
-      <Field label={t.name}>
-        <input
-          required
-          disabled={busy}
-          maxLength={80}
-          autoComplete="off"
-          value={name}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </Field>
-      <button
-        className="studio-secondary"
-        disabled={busy || !name.trim()}
-        type="submit"
-      >
-        <UserRoundPlus size={16} aria-hidden="true" />
-        {say(locale, "Ajouter le personnage", "Add character")}
-      </button>
-    </form>
   );
 }

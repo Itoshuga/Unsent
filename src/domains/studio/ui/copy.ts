@@ -29,9 +29,8 @@ const fr = {
   inspectorEmpty:
     "Sélectionnez un bloc pour écrire ses propriétés et connecter sa suite.",
   empty: "Votre premier bloc",
-  emptyHint:
-    "Commencez par un message ou ajoutez un bloc à votre scène. Les conversations se créent dans les ressources du projet.",
-  projectResources: "Gérer les personnages et conversations",
+  emptyHint: "Commencez par un message ou ajoutez un bloc à votre scène.",
+  newConversation: "Nouvelle conversation",
   connect: "Connecter",
   output: "Sortie",
   target: "Destination",
@@ -191,9 +190,8 @@ const en: Record<keyof typeof fr, string> = {
   inspectorEmpty:
     "Select a block to write its properties and connect what follows.",
   empty: "Your first block",
-  emptyHint:
-    "Start with a message or add a block to your scene. Manage conversations in the project resources.",
-  projectResources: "Manage characters and conversations",
+  emptyHint: "Start with a message or add a block to your scene.",
+  newConversation: "New conversation",
   connect: "Connect",
   output: "Output",
   target: "Destination",

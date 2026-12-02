@@ -26,6 +26,10 @@ La mutation de ressource utilise les commandes métier et dépôts existants. L�
 
 Cette coordination est également utilisée par les imports d’images existants. Les transactions de ressources n’exécutent jamais de JavaScript provenant d’une histoire.
 
+### Évolution du panneau gauche
+
+Le Studio propose désormais des répertoires dans le panneau gauche et des formulaires distincts pour les personnages et les conversations. La route accepte également les commandes explicites de création, édition, placement et suppression des chapitres et des scènes. Elle vérifie les empreintes avant la mutation et charge la scène à la révision du reçu après la mutation. Le déplacement entre chapitres peut actualiser le graphe lorsque des transitions ciblent la scène déplacée. Les parcours correspondants figurent dans le [guide du Studio](../STUDIO_REVIEW.md).
+
 ## Vérification
 
 Tests de modèle : brouillons explicites, refus de lecture, ports, références, presse-papiers, insertion avant l’entrée, historique groupé et adoption de ressources avec modifications locales conservées. Les neuf formulaires sont exercés contre les commandes réelles. Des parcours navigateur relisent les données distantes, les positions et la préférence du compte ; ils couvrent aussi sélection conversation/expéditeur et réessai après réponse interrompue. Le bilan de recette du Studio documente les navigateurs et limites observés.

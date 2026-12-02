@@ -114,9 +114,8 @@ export function StudioToolbar({
             className="studio-icon"
             title={story.characters}
             aria-label={story.characters}
-            aria-haspopup="dialog"
-            disabled={editor.importingImage}
-            onClick={() => editor.openResourceTab("characters")}
+            aria-pressed={leftPanel === "characters"}
+            onClick={() => editor.openLeft("characters")}
           >
             <ContactRound size={17} />
             <span>{story.characters}</span>
@@ -126,9 +125,8 @@ export function StudioToolbar({
             className="studio-icon"
             title={story.conversations}
             aria-label={story.conversations}
-            aria-haspopup="dialog"
-            disabled={editor.importingImage}
-            onClick={() => editor.openResourceTab("conversations")}
+            aria-pressed={leftPanel === "conversations"}
+            onClick={() => editor.openLeft("conversations")}
           >
             <MessagesSquare size={17} />
             <span>{story.conversations}</span>

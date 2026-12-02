@@ -124,7 +124,7 @@ export function QuickWriter({
             onClick={onResources}
           >
             <Users size={15} />
-            {t.projectResources}
+            {t.newConversation}
           </button>
         </p>
       ) : (
