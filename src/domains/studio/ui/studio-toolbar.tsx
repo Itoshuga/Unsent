@@ -1,3 +1,4 @@
+import { StudioPreferencesMenu } from "./preferences-menu";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -166,15 +167,18 @@ export function StudioToolbar({ editor }: { editor: StudioEditor }) {
           >
             <Scan size={17} />
           </button>
+          <StudioPreferencesMenu editor={editor} />
           <button
             className="studio-icon"
             title={showRight ? t.hideProperties : t.showProperties}
             aria-label={showRight ? t.hideProperties : t.showProperties}
-            aria-pressed={showRight}
+            aria-pressed={editor.editorOpen}
+            disabled={!editor.selected}
             onClick={() => {
               if (!discardForm()) return;
-              if (small) setMobilePanel(showRight ? null : "inspector");
-              else setRight(!showRight);
+              if (small && editor.editorPlacement === "sidebar")
+                setMobilePanel(showRight ? null : "inspector");
+              else setRight(!editor.editorOpen);
             }}
           >
             <PanelRight size={18} />

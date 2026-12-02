@@ -1,7 +1,9 @@
 "use client";
+import "./editing.css";
 import { useState } from "react";
 import { StudioPreview } from "./preview";
 import Link from "next/link";
+import type { EditorPlacement } from "@/domains/preferences/model/studio-preferences";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../model/schema";
 import { useStudioViewport } from "./use-studio-viewport";
@@ -12,6 +14,7 @@ import { StudioWorkspace } from "./studio-workspace";
 import { StudioFooter } from "./studio-footer";
 export function Studio(props: {
   source: StudioScene;
+  initialPlacement: EditorPlacement;
   ownerId: string;
   locale: Locale;
 }) {

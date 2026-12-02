@@ -127,7 +127,11 @@ export function PlayerLauncher({
           <ul>
             {diagnostics.slice(0, 30).map((d, i) => (
               <li key={i}>
-                <code>{d.code}</code>
+                {d.code === "studio.block_incomplete" ? (
+                  <span>{t.incomplete}</span>
+                ) : (
+                  <code>{d.code}</code>
+                )}
                 {d.address && (
                   <span>
                     {" "}

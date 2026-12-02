@@ -1,3 +1,6 @@
+import { StudioResourcesDialog } from "./resources-dialog";
+import { StudioDialog } from "./studio-dialog";
+import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import dynamic from "next/dynamic";
 import {
   X,
@@ -58,10 +61,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
     setWriterDraft,
     showRight,
     inspectorKey,
-    creation,
     selected,
-    apply,
-    setProperties,
     closePanel,
   } = editor;
   return (
@@ -88,7 +88,11 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
             </button>
           )}
           {leftPanel === "library" ? (
-            <BlockLibrary locale={locale} onCreate={(type) => create(type)} />
+            <BlockLibrary
+              locale={locale}
+              compact={small}
+              onCreate={(type) => create(type)}
+            />
           ) : (
             <SceneNavigation
               source={currentSource}
@@ -163,6 +167,8 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           </div>
           <button
             className="studio-add-button"
+            aria-label={t.add}
+            title={t.add}
             onClick={() => {
               setInsertion(null);
               setLeft("library");
@@ -181,7 +187,9 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
                 source={currentSource}
                 locale={locale}
                 selection={selection}
-                onSelect={(ids) => select(ids, false)}
+                onSelect={(ids, show) => select(ids, show)}
+                editing={editor.blockEditing}
+                api={editor.canvasApi}
                 onCommand={command}
                 onCreate={create}
                 fitSignal={fitSignal}
@@ -202,6 +210,8 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
               locale={locale}
               selection={selection}
               trail={trail}
+              editing={editor.blockEditing}
+              onDrop={(type, target) => create(type, undefined, target)}
               onPath={(path) => {
                 if (discardForm()) setTrail(path);
               }}
@@ -216,7 +226,7 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           )}
         </div>
         <QuickWriter
-          key={formEpoch}
+          key={`${formEpoch}:${currentSource.context.conversations.map((c) => c.id).join(",")}`}
           source={currentSource}
           document={document}
           locale={locale}
@@ -226,6 +236,28 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
           onDirty={setWriterDraft}
         />
       </section>
+      {editor.resourcesOpen && <StudioResourcesDialog editor={editor} />}
+      {editor.dialogEditing && !editor.resourcesOpen && (
+        <StudioDialog
+          locale={locale}
+          title={studioPreferencesCopy(locale).editor}
+          onClose={closePanel}
+          busy={editor.importingImage}
+        >
+          <Inspector
+            key={inspectorKey}
+            block={selected}
+            editing={editor.blockEditing}
+            source={currentSource}
+            document={document}
+            locale={locale}
+            onCancel={closePanel}
+            onCommand={command}
+            onInsert={insert}
+            header={false}
+          />
+        </StudioDialog>
+      )}
       {showRight && (
         <aside
           className="studio-right studio-panel"
@@ -235,15 +267,11 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
         >
           <Inspector
             key={inspectorKey}
-            block={creation ? undefined : selected}
-            creation={creation}
+            block={selected}
+            editing={editor.blockEditing}
             source={currentSource}
             document={document}
             locale={locale}
-            onApply={apply}
-            uploadImage={editor.uploadImage}
-            importingImage={editor.importingImage}
-            onDirty={setProperties}
             onCancel={closePanel}
             onCommand={command}
             onInsert={insert}

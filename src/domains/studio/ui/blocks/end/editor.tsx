@@ -35,5 +35,6 @@ export const endEditor: BlockContribution = {
     ),
   defaults: () => ({ endingId: crypto.randomUUID() }),
   Editor,
-  summary: (c) => text(record(c).endingId),
+  summary: (_c, _s, l) =>
+    say(l, "Terminer le récit sur ce chemin.", "End the story on this path."),
 };

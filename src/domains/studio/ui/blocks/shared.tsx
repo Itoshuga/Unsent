@@ -75,6 +75,7 @@ export function ConversationFields({
       <Field label={t.conversation}>
         <select
           required
+          disabled={!source.context.conversations.length}
           value={text(c.conversationId)}
           onChange={(e) => {
             const next = source.context.conversations.find(
@@ -84,12 +85,27 @@ export function ConversationFields({
               ...c,
               conversationId: e.target.value,
               ...(withSender
-                ? { senderId: next?.participantIds[0] ?? "" }
+                ? {
+                    senderId: next?.participantIds.includes(text(c.senderId))
+                      ? text(c.senderId)
+                      : (next?.participantIds.find(
+                          (id) =>
+                            id !== source.context.settings.playerCharacterId,
+                        ) ??
+                        next?.participantIds[0] ??
+                        ""),
+                  }
                 : {}),
             });
           }}
         >
-          <option value="">{t.choose}</option>
+          <option value="">
+            {source.context.conversations.length
+              ? t.choose
+              : locale === "fr"
+                ? "Aucune conversation"
+                : "No conversations"}
+          </option>
           {source.context.conversations.map((x) => (
             <option key={x.id} value={x.id}>
               {x.title}
@@ -101,6 +117,7 @@ export function ConversationFields({
         <Field label={t.sender}>
           <select
             required
+            disabled={!conversation}
             value={text(c.senderId)}
             onChange={(e) => onChange({ ...c, senderId: e.target.value })}
           >

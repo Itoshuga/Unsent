@@ -1,0 +1,71 @@
+.account-studio-preferences {
+  margin: 36px 0;
+  scroll-margin-top: 24px;
+}
+.account-studio-preferences > p {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 720px;
+  margin-bottom: 24px;
+}
+.studio-preferences-form {
+  display: grid;
+  gap: 20px;
+}
+.studio-preferences-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.studio-preferences-form legend {
+  font-weight: 550;
+  margin-bottom: 16px;
+}
+.studio-placement-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.studio-placement-options > label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  padding: 20px;
+  cursor: pointer;
+}
+.studio-placement-options > label:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.studio-placement-options input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.studio-placement-options svg {
+  justify-self: end;
+  color: var(--accent);
+}
+.studio-placement-options strong,
+.studio-placement-options span {
+  grid-column: 1 / -1;
+}
+.studio-placement-options strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.studio-placement-options span {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.studio-preferences-form > button {
+  justify-self: start;
+}
+@media (max-width: 700px) {
+  .studio-placement-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

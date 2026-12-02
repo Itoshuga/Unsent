@@ -1,3 +1,4 @@
+import { readEditorPlacement } from "@/domains/preferences/model/studio-preferences";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
@@ -30,6 +31,7 @@ export default async function StudioPage({
     <Studio
       key={`${storyId}:${sceneId}:${locale}`}
       source={source}
+      initialPlacement={readEditorPlacement(user.user_metadata)}
       ownerId={user.id}
       locale={locale}
     />

@@ -1,6 +1,8 @@
 "use client";
+
 import {
   useState,
+  useCallback,
   useRef,
   useEffect,
   useMemo,
@@ -8,7 +10,12 @@ import {
   type KeyboardEvent,
 } from "react";
 import type { JsonValue } from "@/core/shared/json";
-import type { NarrativeBlock } from "@/core/story/schema";
+import { configureBlock } from "../model/block-editing";
+import { ports } from "../model/commands";
+import { sequencePath } from "../model/projection";
+import { saveStudioPreferences } from "@/domains/preferences/studio-actions";
+import type { EditorPlacement } from "@/domains/preferences/model/studio-preferences";
+import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../model/schema";
 import type { StudioCommand } from "../model/commands";
@@ -18,12 +25,10 @@ import { writeMessages, type WritingInput } from "../model/writing";
 import { studioCopy } from "./copy";
 import { blockContribution } from "./blocks/registry";
 import { blockLabel } from "./labels";
+import { useStudioResources } from "./use-studio-resources";
 import { useSceneSession, exportScene } from "./use-scene-session";
 import { studioRecovery } from "@/infrastructure/indexed-db/studio-recovery";
-import type { BlockDraft } from "./inspector";
-import type { ImageUploadHandler } from "./blocks/shared";
-import { uploadPrivateImage } from "@/domains/stories/ui/private-image-upload";
-import { studioMediaSnapshot } from "../model/media-snapshot";
+
 const mediaSubscribe = (fn: () => void) => {
   const media = window.matchMedia("(max-width: 767px)");
   media.addEventListener("change", fn);
@@ -41,10 +46,12 @@ export function useStudioEditor({
   source,
   ownerId,
   locale,
+  initialPlacement,
 }: {
   source: StudioScene;
   ownerId: string;
   locale: Locale;
+  initialPlacement: EditorPlacement;
 }) {
   const t = studioCopy(locale),
     { session, view, recovery, ready, resolveRecovery } = useSceneSession(
@@ -73,7 +80,6 @@ export function useStudioEditor({
           : "canvas"
         : preferredView;
   const [selection, setSelection] = useState<string[]>([]),
-    [creation, setCreation] = useState<BlockDraft | null>(null),
     [insertion, setInsertion] = useState<{
       blockId: string;
       portId: string;
@@ -83,8 +89,8 @@ export function useStudioEditor({
     [mobilePanel, setMobilePanel] = useState<
       "library" | "scenes" | "inspector" | null
     >(null);
-  const [properties, setProperties] = useState<JsonValue | null>(null),
-    [writerDraft, setWriterDraft] = useState<WritingInput | null>(null),
+  const [pendingImage, setPendingImage] = useState(false);
+  const [writerDraft, setWriterDraft] = useState<WritingInput | null>(null),
     [formEpoch, setFormEpoch] = useState(0),
     [message, setMessage] = useState("");
   const [query, setQuery] = useState(""),
@@ -115,32 +121,38 @@ export function useStudioEditor({
     };
     return () => channel.close();
   }, [session, ownerId]);
-  const [importingImage, setImportingImage] = useState(false);
-  const uploadImage: ImageUploadHandler = async (selection, commandId) => {
-    setImportingImage(true);
+  const [editorPlacement, setEditorPlacement] = useState(initialPlacement);
+  const [savingPlacement, setSavingPlacement] = useState(false);
+  const [resourcesOpen, setResourcesOpen] = useState(false);
+
+  const canvasApi = useRef<{ center: () => { x: number; y: number } } | null>(
+    null,
+  );
+  async function changePlacement(value: EditorPlacement) {
+    if (!discardForm()) return;
+    setSavingPlacement(true);
     try {
-      return await session.importResource(async (revision, current, base) => {
-        const digest = await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode(studioMediaSnapshot(current, base)),
-        );
-        const fingerprint = Array.from(new Uint8Array(digest))
-          .map((byte) => byte.toString(16).padStart(2, "0"))
-          .join("");
-        return uploadPrivateImage({
-          locale,
-          storyId: source.context.storyId,
-          revision,
-          commandId,
-          selection,
-          scene: { id: source.scene.id, fingerprint },
-        });
-      });
+      const form = new FormData();
+      form.set("editorPlacement", value);
+      const result = await saveStudioPreferences({}, form);
+      if (result.status !== "saved" || !result.value)
+        setMessage(studioPreferencesCopy(locale).unavailable);
+      else {
+        setEditorPlacement(result.value);
+        setMobilePanel(null);
+        setRight(true);
+      }
+    } catch {
+      setMessage(studioPreferencesCopy(locale).unavailable);
     } finally {
-      setImportingImage(false);
+      setSavingPlacement(false);
     }
-  };
-  const formDirty = properties !== null || writerDraft !== null;
+  }
+  const { importingImage, uploadImage, resourceCommand } = useStudioResources(
+    session,
+    locale,
+  );
+  const formDirty = pendingImage || writerDraft !== null || importingImage;
   const editingSource = session.source;
   const currentSource = useMemo(
     () => ({
@@ -190,13 +202,24 @@ export function useStudioEditor({
     };
   }, [small, mobilePanel]);
   function discardForm() {
+    if (importingImage) return false;
     if (formDirty && !window.confirm(t.confirmForm)) return false;
     if (formDirty) {
-      setProperties(null);
+      setPendingImage(false);
       setWriterDraft(null);
       setFormEpoch((n) => n + 1);
     }
     return true;
+  }
+  function openResources() {
+    if (!discardForm()) return;
+    setResourcesOpen(true);
+    setMobilePanel(null);
+  }
+  function closeResources() {
+    setResourcesOpen(false);
+    if (small && editorPlacement === "sidebar" && selected)
+      setMobilePanel("inspector");
   }
   function canNavigate() {
     return (
@@ -224,17 +247,16 @@ export function useStudioEditor({
     ) {
       if (show && ids.length) {
         setRight(true);
-        if (small) setMobilePanel("inspector");
+        if (small && editorPlacement === "sidebar") setMobilePanel("inspector");
       }
       return;
     }
     if (!discardForm()) return;
     setSelection(ids);
-    setCreation(null);
     setMessage("");
     if (show && ids.length) {
       setRight(true);
-      if (small) setMobilePanel("inspector");
+      if (small && editorPlacement === "sidebar") setMobilePanel("inspector");
     }
   }
   function command(value: StudioCommand) {
@@ -247,25 +269,114 @@ export function useStudioEditor({
     setMessage("");
     return true;
   }
-  function create(type: string, position?: { x: number; y: number }) {
-    if (!blockContribution(type) || !discardForm()) return;
-    const point = insertion
-      ? document.layout.nodes.find((p) => p.id === insertion.blockId)
+  function create(
+    type: string,
+    position?: { x: number; y: number },
+    target?: {
+      after?: { blockId: string; portId: string };
+      before?: { blockId: string };
+    },
+  ) {
+    const contribution = blockContribution(type);
+    if (!contribution || !discardForm()) return;
+    session.finishEdit();
+    const current = session.getSnapshot().document,
+      id = crypto.randomUUID();
+    const block = configureBlock(
+      { id, type, version: 1, config: {} },
+      contribution.defaults(session.source),
+      session.source,
+      current.graph,
+    );
+    let placement = target ?? (insertion ? { after: insertion } : undefined);
+    if (!placement && mode === "sequence") {
+      const path = sequencePath(
+        current.graph,
+        trail.at(-1) ?? current.graph.entryBlockId,
+      );
+      const previous =
+        current.graph.blocks.find((b) => b.id === selection.at(-1)) ??
+        current.graph.blocks.find((b) => b.id === path.ids.at(-1));
+      if (previous && ports(previous).length === 1)
+        placement = {
+          after: { blockId: previous.id, portId: ports(previous)[0]!.id },
+        };
+    }
+    const point = placement?.after
+      ? current.layout.nodes.find((n) => n.id === placement.after!.blockId)
       : undefined;
-    setCreation({
-      id: crypto.randomUUID(),
-      type,
-      position: position ?? {
-        x: Math.min(990000, (point?.x ?? 0) + 360),
-        y: point?.y ?? Math.min(990000, document.graph.blocks.length * 180),
-      },
-      ...(insertion ? { after: insertion } : {}),
+    const center = canvasApi.current?.center() ?? { x: 80, y: 80 };
+    let at =
+      position ??
+      (point
+        ? { x: point.x + 420, y: point.y }
+        : mode === "canvas"
+          ? center
+          : { x: 48, y: Math.min(990000, current.graph.blocks.length * 220) });
+    if (!position && !point) {
+      for (
+        let offset = 0;
+        offset < 100 &&
+        current.layout.nodes.some(
+          (n) => Math.abs(n.x - at.x) < 32 && Math.abs(n.y - at.y) < 32,
+        );
+        offset++
+      )
+        at = { x: at.x + 36, y: at.y + 36 };
+    }
+    at = {
+      x: Math.max(-990000, Math.min(990000, at.x)),
+      y: Math.max(-990000, Math.min(990000, at.y)),
+    };
+    let result = session.command({
+      type: "block.add",
+      block,
+      position: { id, ...at },
+      ...placement,
     });
+    if (
+      !result.ok &&
+      result.diagnostics.some((d) => d.code === "studio.insertion_ambiguous")
+    ) {
+      result = session.command({
+        type: "block.add",
+        block,
+        position: { id, ...at },
+      });
+      if (result.ok) setMessage(studioPreferencesCopy(locale).independent);
+    } else setMessage("");
+    if (!result.ok) {
+      error(result.diagnostics[0]?.code);
+      return;
+    }
     setInsertion(null);
-    setProperties(null);
+    setSelection([id]);
     setRight(true);
-    if (small) setMobilePanel("inspector");
-    setMessage("");
+    if (small)
+      setMobilePanel(editorPlacement === "sidebar" ? "inspector" : null);
+    if (
+      mode === "sequence" &&
+      !sequencePath(
+        result.value.graph,
+        trail.at(-1) ?? result.value.graph.entryBlockId,
+      ).ids.includes(id)
+    )
+      setTrail([...trail, id]);
+    if (mode === "canvas" && !position)
+      setReveal((previous) => ({ id, serial: (previous?.serial ?? 0) + 1 }));
+  }
+  function changeMode(next: "canvas" | "sequence") {
+    if (!discardForm()) return;
+    if (
+      next === "sequence" &&
+      selected &&
+      !sequencePath(
+        document.graph,
+        trail.at(-1) ?? document.graph.entryBlockId,
+      ).ids.includes(selected.id)
+    )
+      setTrail([...trail, selected.id]);
+    setPreferredView(next);
   }
   function insert(blockId: string, portId: string) {
     if (!discardForm()) return;
@@ -273,40 +384,40 @@ export function useStudioEditor({
     setLeft("library");
     if (small) setMobilePanel("library");
   }
-  function apply(block: NarrativeBlock) {
-    const result = session.command(
-      creation
-        ? {
-            type: "block.add",
-            block,
-            position: { id: block.id, ...creation.position },
-            ...(creation.after ? { after: creation.after } : {}),
-          }
-        : { type: "block.update", block },
-    );
-    if (!result.ok) {
-      error(result.diagnostics[0]?.code);
-      return false;
-    }
-    setProperties(null);
-    setCreation(null);
-    setSelection([block.id]);
-    setMessage("");
-    return true;
-  }
+  const editBlock = useCallback(
+    (id: string, config: JsonValue) => {
+      const current = session.getSnapshot().document,
+        block = current.graph.blocks.find((b) => b.id === id);
+      if (!block) return;
+      const result = session.command(
+        {
+          type: "block.update",
+          block: configureBlock(block, config, session.source, current.graph),
+        },
+        id,
+      );
+      if (!result.ok) setMessage(studioCopy(locale).invalid);
+    },
+    [session, locale],
+  );
+  const finishEdit = useCallback(() => session.finishEdit(), [session]);
   function undo() {
     if (discardForm()) {
-      setCreation(null);
       session.undo();
-      setSelection([]);
+      const ids = new Set(
+        session.getSnapshot().document.graph.blocks.map((b) => b.id),
+      );
+      setSelection((previous) => previous.filter((id) => ids.has(id)));
       setMessage("");
     }
   }
   function redo() {
     if (discardForm()) {
-      setCreation(null);
       session.redo();
-      setSelection([]);
+      const ids = new Set(
+        session.getSnapshot().document.graph.blocks.map((b) => b.id),
+      );
+      setSelection((previous) => previous.filter((id) => ids.has(id)));
       setMessage("");
     }
   }
@@ -354,11 +465,10 @@ export function useStudioEditor({
       command({ type: "blocks.remove", ids: selection })
     ) {
       setSelection([]);
-      setCreation(null);
     }
   }
   function revealBlock(id: string) {
-    select([id], false);
+    select([id], true);
     setReveal((previous) => ({ id, serial: (previous?.serial ?? 0) + 1 }));
     setTrail([id]);
     setQuery("");
@@ -388,8 +498,7 @@ export function useStudioEditor({
   function closePanel() {
     if (discardForm()) {
       setMobilePanel(null);
-      if (!small) setRight(false);
-      setCreation(null);
+      if (!small || editorPlacement !== "sidebar") setRight(false);
     }
   }
   function keyDown(e: KeyboardEvent<HTMLElement>) {
@@ -450,7 +559,9 @@ export function useStudioEditor({
         ? mobilePanel
         : null
       : left,
-    showRight = small ? mobilePanel === "inspector" : right,
+    showRight =
+      editorPlacement === "sidebar" &&
+      (small ? mobilePanel === "inspector" : right),
     modal = small && mobilePanel !== null;
   const searchResults = query
     ? document.graph.blocks
@@ -461,7 +572,19 @@ export function useStudioEditor({
         )
         .slice(0, 40)
     : [];
-  const inspectorKey = `${creation?.id ?? selected?.id ?? "none"}:${creation ? "new" : JSON.stringify(selected?.config)}:${formEpoch}`;
+  const inspectorKey = `${selected?.id ?? "none"}:${formEpoch}`;
+  const inlineEditing = editorPlacement === "inline" && right;
+  const dialogEditing = editorPlacement === "dialog" && right && !!selected;
+  const blockEditing = {
+    onClose: closePanel,
+    activeId: inlineEditing ? (selected?.id ?? null) : null,
+    onChange: editBlock,
+    onFocus: finishEdit,
+    onImagePending: setPendingImage,
+    uploadImage,
+    importingImage,
+    openResources,
+  };
   return {
     t,
     locale,
@@ -475,7 +598,6 @@ export function useStudioEditor({
     narrow,
     mode,
     selection,
-    creation,
     currentSource,
     uploadImage,
     importingImage,
@@ -484,6 +606,7 @@ export function useStudioEditor({
     problems,
     leftPanel,
     showRight,
+    editorOpen: small && editorPlacement === "sidebar" ? showRight : right,
     modal,
     query,
     fitSignal,
@@ -491,8 +614,18 @@ export function useStudioEditor({
     trail,
     formEpoch,
     inspectorKey,
+    editorPlacement,
+    changePlacement,
+    savingPlacement,
+    canvasApi,
+    blockEditing,
+    dialogEditing,
+    resourcesOpen,
+    closeResources,
+    resourceCommand,
+    setResourcesOpen,
+    openResources,
     message,
-    properties,
     checksOpen,
     rootRef,
     reloadOnline,
@@ -502,7 +635,6 @@ export function useStudioEditor({
     command,
     create,
     insert,
-    apply,
     undo,
     redo,
     copy,
@@ -514,7 +646,7 @@ export function useStudioEditor({
     openLeft,
     closePanel,
     keyDown,
-    setPreferredView,
+    setPreferredView: changeMode,
     setFitSignal,
     setMobilePanel,
     setRight,
@@ -525,8 +657,10 @@ export function useStudioEditor({
     setTrail,
     setWriterDraft,
     exportCurrent: () =>
-      exportScene(currentSource, document, { properties, writer: writerDraft }),
-    setProperties,
+      exportScene(currentSource, document, {
+        pendingImage,
+        writer: writerDraft,
+      }),
     setChecksOpen,
     searchResults,
     select,

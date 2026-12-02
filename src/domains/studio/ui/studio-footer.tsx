@@ -1,3 +1,4 @@
+import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
 import { playerCopy } from "@/domains/player/ui/copy";
 import { Play } from "lucide-react";
 import { CheckCheck, Download, HelpCircle, X } from "lucide-react";
@@ -91,11 +92,13 @@ export function StudioFooter({
                     }}
                     disabled={!p.address}
                   >
-                    {p.code === "studio.entry_required"
-                      ? t.requiredEntry
-                      : p.code === "studio.unreachable"
-                        ? t.orphan
-                        : t.requiredOutput}
+                    {p.code === "studio.block_incomplete"
+                      ? studioPreferencesCopy(editor.locale).unfinished
+                      : p.code === "studio.entry_required"
+                        ? t.requiredEntry
+                        : p.code === "studio.unreachable"
+                          ? t.orphan
+                          : t.requiredOutput}
                     {p.path.length ? ` · ${p.path.join(" / ")}` : ""}
                     {p.address ? ` · ${p.address.blockId.slice(0, 8)}` : ""}
                   </button>
