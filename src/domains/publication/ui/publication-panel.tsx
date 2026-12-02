@@ -96,6 +96,8 @@ export function PublicationPanel({
     }
   }
   const diagnosticText: Record<string, string> = {
+    "phone.messages_required": t.messagesRequired,
+    "phone.apps_unsupported": t.appsUnsupported,
     "publication.age_required": t.age,
     "publication.synopsis_required": t.synopsis,
     "studio.block_incomplete": t.unfinished,

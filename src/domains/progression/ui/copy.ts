@@ -36,7 +36,7 @@ const fr = {
   updateConfirm:
     "Créer une copie de votre progression avec les nouveaux chapitres ? La partie d’origine restera disponible.",
   noUpdate:
-    "Cette mise à jour modifie le contenu déjà joué. Votre partie reste sur sa version actuelle.",
+    "La reprise avec cette mise à jour n’est pas disponible pour cette partie. Vous conservez votre version actuelle.",
   withdrawn:
     "Cette version est retirée. Les parties existantes restent accessibles.",
   import: "Importer une sauvegarde",
@@ -82,7 +82,7 @@ const en: typeof fr = {
   updateConfirm:
     "Create a copy of your progress with the new chapters? The original game will remain available.",
   noUpdate:
-    "This update changes previously played content. Your game stays on its current version.",
+    "This update cannot continue this game. Your game stays on its current version.",
   withdrawn:
     "This version has been withdrawn. Existing games remain available.",
   import: "Import save",

@@ -4,6 +4,7 @@ import {
   prepareContent,
   type BlockAddress,
   type Result,
+  type Diagnostic,
   type StoryDocument,
 } from "@/core";
 import { storySchema } from "@/core/story/schema";
@@ -20,6 +21,22 @@ export const playerSourceSchema = z.strictObject({
   assets: z.array(draftAssetSchema),
 });
 export type PlayerSource = z.infer<typeof playerSourceSchema>;
+/** Validate the phone features needed by precisely the scenes being shipped. */
+export function phoneAppDiagnostics(
+  enabledApps: readonly string[],
+  blocks: readonly { readonly type: string }[],
+): readonly Diagnostic[] {
+  const available = ["messages", "contacts", "notifications", "settings"];
+  if (enabledApps.some((id) => !available.includes(id)))
+    return [diagnostic("phone.apps_unsupported")];
+  if (
+    !enabledApps.includes("messages") &&
+    blocks.some((b) => b.type.startsWith("message.") || b.type === "choice")
+  )
+    return [diagnostic("phone.messages_required")];
+  return [];
+}
+
 /** Only include scenes transitively referenced from the requested start. No invented endings. */
 export function sourceFromDraft(
   draft: Draft,
@@ -84,20 +101,11 @@ export function sourceFromDraft(
     ),
   );
   if (unfinished.length) return { ok: false, diagnostics: unfinished };
-  const available = ["messages", "contacts", "notifications", "settings"];
-  if (draft.settings.enabledApps.some((id) => !available.includes(id)))
-    return { ok: false, diagnostics: [diagnostic("phone.apps_unsupported")] };
-  if (
-    !draft.settings.enabledApps.includes("messages") &&
-    chapters.some((c) =>
-      c.scenes.some((s) =>
-        s.graph.blocks.some(
-          (b) => b.type.startsWith("message.") || b.type === "choice",
-        ),
-      ),
-    )
-  )
-    return { ok: false, diagnostics: [diagnostic("phone.messages_required")] };
+  const appIssues = phoneAppDiagnostics(
+    draft.settings.enabledApps,
+    chapters.flatMap((c) => c.scenes.flatMap((s) => s.graph.blocks)),
+  );
+  if (appIssues.length) return { ok: false, diagnostics: appIssues };
   const validated = validateStory(
     {
       formatVersion: "1.0.0",

@@ -78,3 +78,32 @@ describe("release validation", () => {
     expect(additiveCompatibility(source, next)).toBe(false);
   });
 });
+
+it("rejects messages in selected future chapters when their phone app is disabled", () => {
+  const draft = fixture(),
+    first = draft.chapters[0]!,
+    later = structuredClone(first);
+  later.id = "later";
+  later.scenes[0]!.id = "later-scene";
+  later.scenes[0]!.graph.sceneId = "later-scene";
+  first.scenes[0]!.graph = {
+    sceneId: first.scenes[0]!.id,
+    entryBlockId: "end",
+    blocks: [
+      {
+        id: "end",
+        type: "story.end",
+        version: 1,
+        config: { endingId: "finished" },
+      },
+    ],
+    edges: [],
+  };
+  draft.chapters.push(later);
+  draft.settings.enabledApps = ["contacts"];
+  const result = publicationSource(draft, [first.id, later.id]);
+  expect(result.source).toBeNull();
+  expect(result.diagnostics.map((d) => d.code)).toContain(
+    "phone.messages_required",
+  );
+});

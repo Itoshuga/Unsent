@@ -38,6 +38,9 @@ const fr = {
   entry: "Définissez l’entrée de cette scène.",
   required: "Choisissez au moins un chapitre complet.",
   emptyChapter: "Ce chapitre ne contient aucune scène.",
+  messagesRequired:
+    "Activez l’application Messages dans les paramètres du récit pour publier ces chapitres.",
+  appsUnsupported: "Une application sélectionnée n’est pas encore disponible.",
   accessSaved: "Accès enregistré.",
 };
 const en: typeof fr = {
@@ -79,6 +82,9 @@ const en: typeof fr = {
   entry: "Set this scene’s entry.",
   required: "Select at least one complete chapter.",
   emptyChapter: "This chapter contains no scenes.",
+  messagesRequired:
+    "Enable the Messages app in story settings before publishing these chapters.",
+  appsUnsupported: "A selected app is not available yet.",
   accessSaved: "Access saved.",
 };
 export const publicationCopy = (locale: Locale) => (locale === "fr" ? fr : en);

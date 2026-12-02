@@ -6,6 +6,7 @@ import { diagnostic } from "@/core/shared/diagnostics";
 import {
   playerSourceSchema,
   sourceFromDraft,
+  phoneAppDiagnostics,
   type PlayerSource,
 } from "@/domains/player/model/source";
 import type { Draft } from "@/domains/stories/model/schema";
@@ -59,6 +60,12 @@ export function publicationSource(
           );
     }
   }
+  issues.push(
+    ...phoneAppDiagnostics(
+      draft.settings.enabledApps,
+      chapters.flatMap((c) => c.scenes.flatMap((s) => s.graph.blocks)),
+    ),
+  );
   if (issues.length) return { source: null, diagnostics: issues };
   const base = sourceFromDraft({ ...draft, chapters });
   if (!base.ok) return { source: null, diagnostics: base.diagnostics };
