@@ -77,6 +77,7 @@ export function SavedGames({
                 <p>
                   {new Date(r.updatedAt).toLocaleString(
                     locale === "fr" ? "fr-FR" : "en-GB",
+                    { timeZone: "Europe/Paris" },
                   )}{" "}
                   ·{" "}
                   {[r.local ? t.local : null, r.cloud ? t.cloud : null]
@@ -103,7 +104,9 @@ export function SavedGames({
             <article className="publication-release" key={r.key}>
               <p>
                 {r.source.story.metadata.title} ·{" "}
-                {new Date(r.updatedAt).toLocaleString(locale)}
+                {new Date(r.updatedAt).toLocaleString(locale, {
+                  timeZone: "Europe/Paris",
+                })}
               </p>
               <button
                 className="button button-quiet"
