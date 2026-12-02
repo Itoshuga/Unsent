@@ -271,6 +271,148 @@ export type Database = {
         };
         Relationships: [];
       };
+      player_batches: {
+        Row: {
+          batch_id: string;
+          created_at: string;
+          events: NonNullable<Json>;
+          head: number;
+          request_hash: string;
+          run_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          batch_id: string;
+          created_at?: string;
+          events: NonNullable<Json>;
+          head: number;
+          request_hash: string;
+          run_id: string;
+        };
+        Update: {
+          batch_id?: string;
+          created_at?: string;
+          events?: NonNullable<Json>;
+          head?: number;
+          request_hash?: string;
+          run_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_batches_run_id_fkey";
+            columns: ["run_id"];
+            isOneToOne: false;
+            referencedRelation: "player_runs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      player_checkpoints: {
+        Row: {
+          control: NonNullable<Json>;
+          created_at: string;
+          head: number;
+          run_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          control: NonNullable<Json>;
+          created_at?: string;
+          head: number;
+          run_id: string;
+        };
+        Update: {
+          control?: NonNullable<Json>;
+          created_at?: string;
+          head?: number;
+          run_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_checkpoints_run_id_fkey";
+            columns: ["run_id"];
+            isOneToOne: false;
+            referencedRelation: "player_runs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      player_messages: {
+        Row: {
+          conversation_id: string;
+          message: NonNullable<Json>;
+          run_id: string;
+          sequence: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          message: NonNullable<Json>;
+          run_id: string;
+          sequence: number;
+        };
+        Update: {
+          conversation_id?: string;
+          message?: NonNullable<Json>;
+          run_id?: string;
+          sequence?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_messages_run_id_fkey";
+            columns: ["run_id"];
+            isOneToOne: false;
+            referencedRelation: "player_runs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      player_runs: {
+        Row: {
+          control: NonNullable<Json>;
+          head: number;
+          id: string;
+          owner_id: string;
+          parent_id: string | null;
+          release_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          control: NonNullable<Json>;
+          head: number;
+          id: string;
+          owner_id: string;
+          parent_id?: string | null;
+          release_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          control?: NonNullable<Json>;
+          head?: number;
+          id?: string;
+          owner_id?: string;
+          parent_id?: string | null;
+          release_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "player_runs_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "player_runs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "player_runs_release_id_fkey";
+            columns: ["release_id"];
+            isOneToOne: false;
+            referencedRelation: "story_releases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -292,6 +434,37 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [];
+      };
+      release_assets: {
+        Row: {
+          asset_id: string;
+          release_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asset_id: string;
+          release_id: string;
+        };
+        Update: {
+          asset_id?: string;
+          release_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "release_assets_asset_id_fkey";
+            columns: ["asset_id"];
+            isOneToOne: false;
+            referencedRelation: "media_objects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "release_assets_release_id_fkey";
+            columns: ["release_id"];
+            isOneToOne: false;
+            referencedRelation: "story_releases";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       stories: {
         Row: {
@@ -423,6 +596,60 @@ export type Database = {
           },
         ];
       };
+      story_releases: {
+        Row: {
+          command_id: string;
+          content_hash: string;
+          continuations: NonNullable<Json>;
+          created_at: string;
+          draft_revision: number;
+          id: string;
+          number: number;
+          owner_id: string;
+          request_hash: string;
+          source: NonNullable<Json>;
+          story_id: string;
+          visibility: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          command_id: string;
+          content_hash: string;
+          continuations?: NonNullable<Json>;
+          created_at?: string;
+          draft_revision: number;
+          id: string;
+          number: number;
+          owner_id: string;
+          request_hash: string;
+          source: NonNullable<Json>;
+          story_id: string;
+          visibility: string;
+        };
+        Update: {
+          command_id?: string;
+          content_hash?: string;
+          continuations?: NonNullable<Json>;
+          created_at?: string;
+          draft_revision?: number;
+          id?: string;
+          number?: number;
+          owner_id?: string;
+          request_hash?: string;
+          source?: NonNullable<Json>;
+          story_id?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "story_releases_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       story_write_receipts: {
         Row: {
           command_id: string;
@@ -474,6 +701,34 @@ export type Database = {
           p_width: number;
         };
         Returns: Json;
+      };
+      commit_player_batch: {
+        Args: {
+          p_actor: string;
+          p_batch_id: string;
+          p_control: Json;
+          p_events: Json;
+          p_expected: number;
+          p_messages: Json;
+          p_parent_id: string;
+          p_release_id: string;
+          p_run_id: string;
+        };
+        Returns: number;
+      };
+      commit_story_release: {
+        Args: {
+          p_actor: string;
+          p_command_id: string;
+          p_continuations: Json;
+          p_hash: string;
+          p_release_id: string;
+          p_revision: number;
+          p_source: Json;
+          p_story_id: string;
+          p_visibility: string;
+        };
+        Returns: string;
       };
       complete_image_removal: {
         Args: { p_actor: string; p_asset_id: string };

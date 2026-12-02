@@ -1,7 +1,9 @@
-import type { NarrativeState } from "@/core";
+import type { NarrativeState, NarrativeEvent } from "@/core";
 import type { PlayerSource } from "../model/source";
 import type { PhoneState } from "../model/phone";
 export interface LocalRun {
+  published?: boolean;
+  parentRunId?: string;
   key: string;
   ownerId: string;
   version: number;
@@ -14,7 +16,11 @@ export interface LocalRun {
 }
 export interface RunRepository {
   load(key: string): Promise<LocalRun | null>;
-  commit(expectedVersion: number | null, next: LocalRun): Promise<void>;
+  commit(
+    expectedVersion: number | null,
+    next: LocalRun,
+    events?: readonly NarrativeEvent[],
+  ): Promise<void>;
   remove(key: string, expectedVersion: number): Promise<void>;
 }
 export const runKey = (
