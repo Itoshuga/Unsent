@@ -122,7 +122,7 @@ export async function processStoryImage(
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality: 82 })
+      .webp({ quality: 80, effort: 5 })
       .timeout({ seconds: 10 })
       .toBuffer({ resolveWithObject: true });
     if (normalized.data.byteLength > MAX_OUTPUT_BYTES) {
@@ -135,7 +135,7 @@ export async function processStoryImage(
         fit: "inside",
         withoutEnlargement: true,
       })
-      .webp({ quality: 82 })
+      .webp({ quality: 74, effort: 4 })
       .timeout({ seconds: 10 })
       .toBuffer();
     if (thumbnail.byteLength > MAX_THUMBNAIL_BYTES) {

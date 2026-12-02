@@ -21,6 +21,9 @@ import { blockLabel } from "./labels";
 import { useSceneSession, exportScene } from "./use-scene-session";
 import { studioRecovery } from "@/infrastructure/indexed-db/studio-recovery";
 import type { BlockDraft } from "./inspector";
+import type { ImageUploadHandler } from "./blocks/shared";
+import { uploadPrivateImage } from "@/domains/stories/ui/private-image-upload";
+import { studioMediaSnapshot } from "../model/media-snapshot";
 const mediaSubscribe = (fn: () => void) => {
   const media = window.matchMedia("(max-width: 767px)");
   media.addEventListener("change", fn);
@@ -112,24 +115,50 @@ export function useStudioEditor({
     };
     return () => channel.close();
   }, [session, ownerId]);
+  const [importingImage, setImportingImage] = useState(false);
+  const uploadImage: ImageUploadHandler = async (selection, commandId) => {
+    setImportingImage(true);
+    try {
+      return await session.importResource(async (revision, current, base) => {
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(studioMediaSnapshot(current, base)),
+        );
+        const fingerprint = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
+        return uploadPrivateImage({
+          locale,
+          storyId: source.context.storyId,
+          revision,
+          commandId,
+          selection,
+          scene: { id: source.scene.id, fingerprint },
+        });
+      });
+    } finally {
+      setImportingImage(false);
+    }
+  };
   const formDirty = properties !== null || writerDraft !== null;
+  const editingSource = session.source;
   const currentSource = useMemo(
     () => ({
-      ...source,
-      scene: { ...source.scene, graph: document.graph },
+      ...editingSource,
+      scene: { ...editingSource.scene, graph: document.graph },
       context: {
-        ...source.context,
-        chapters: source.context.chapters.map((c) => ({
+        ...editingSource.context,
+        chapters: editingSource.context.chapters.map((c) => ({
           ...c,
           scenes: c.scenes.map((s) =>
-            s.id === source.scene.id
+            s.id === editingSource.scene.id
               ? { ...s, blockIds: document.graph.blocks.map((b) => b.id) }
               : s,
           ),
         })),
       },
     }),
-    [source, document.graph],
+    [editingSource, document.graph],
   );
   const selected = document.graph.blocks.find((b) => b.id === selection.at(-1)),
     problems = useMemo(() => sceneProblems(document.graph), [document.graph]);
@@ -448,6 +477,8 @@ export function useStudioEditor({
     selection,
     creation,
     currentSource,
+    uploadImage,
+    importingImage,
     document,
     selected,
     problems,

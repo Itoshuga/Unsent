@@ -30,6 +30,12 @@ Médias `0e4f415` et interface/tests `7b1474f` poussés sur main. Contrôles de 
 
 Format/lint/typages, 135 tests unitaires et build passent. Les trois parcours bibliothèque Chromium/Firefox/Safari mobile sont validés sur le build de production ; le parcours auteur complet Chromium, y compris couverture privée, Studio/Player, duplication et suppression, passe aussi. Contrôle visuel sur sept largeurs de 320 à 1440 px en FR/EN et clair/sombre, sans débordement de page ou de dialogue. Les comptes de recette et leurs sessions sont nettoyés ; le serveur de développement est préservé.
 
+## Refonte de l’espace d’une histoire
+
+Les six onglets de `/[locale]/stories/[storyId]` ont une navigation cohérente, des synthèses lisibles et des dialogues de modification. Variables dispose d’un guide et de saisies adaptées aux cinq types. Paramètres regroupe duplication et suppression avec confirmation. L’onglet Images est retiré ; couverture, avatars et blocs image du Studio importent directement les fichiers. Sharp optimise les nouveaux imports en WebP et conserve le stockage privé. Les contrôles de révision, reçus de commande et empreintes de contenu protègent les saisies concurrentes, y compris pendant un import et l’autosauvegarde. Le [bilan de l’espace projet](WORKSPACE_REVIEW.md) détaille les choix. Aucun changement de schéma ni début de phase 6.
+
+Format/lint/typages et build passent, ainsi que 140 tests unitaires. Les 12 parcours E2E ciblés sur Chromium, Firefox et Safari mobile valident bibliothèque, onglets, images compressées, conflits, Studio/Player et suppression. Les six onglets et les dialogues sont vérifiés sur sept largeurs de 320 à 1440 px, avec captures FR/EN et clair/sombre. Le bilan documente aussi la limite du pilote de clic WebKit desktop sur cet hôte macOS ; aucune validation souris de ce profil n’est revendiquée.
+
 ## Vérification de phase 5
 
 135 tests unitaires et trois gardes offline passent, avec format/lint/typages et build de production. Les cas ajoutés vérifient image et restauration, variables de simulation protégées, commit avant présentation, réessai exact après panne, CAS et horloges. Les formulaires comprennent désormais neuf types de blocs, testés contre les commandes métier réelles.

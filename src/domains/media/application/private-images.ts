@@ -52,7 +52,7 @@ export async function uploadStoryImage(
   });
   if (reserved.error) throw storyDatabaseError(reserved.error);
   const result = reservationSchema.parse(reserved.data);
-  if (result.state === "ready") return;
+  if (result.state === "ready") return result.assetId;
   try {
     for (const [path, bytes] of [
       [result.imagePath, image.image],
@@ -75,6 +75,7 @@ export async function uploadStoryImage(
       p_asset_id: result.assetId,
     });
     if (completed.error) throw storyDatabaseError(completed.error);
+    return result.assetId;
   } catch (error) {
     // Deletion can win while storage requests are in flight. Once those requests
     // return, remove their known immutable paths if the reservation was retired.

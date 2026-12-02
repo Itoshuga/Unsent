@@ -10,6 +10,11 @@ import { useRouter } from "next/navigation";
 import { storyCopy } from "./copy";
 import type { Locale } from "@/i18n/locales";
 import type { StoryError } from "../model/faults";
+import { type ImageContext } from "./inline-image-field";
+import { workspaceCopy } from "./workspace-copy";
+import { MutationField } from "./mutation-field";
+import { useInlineImageUploads } from "./use-inline-image-uploads";
+import { ImageUploadFault } from "./private-image-upload";
 export interface MutationState {
   error?: StoryError;
   destination?: string;
@@ -25,13 +30,19 @@ export interface Field {
     | "checkbox"
     | "color"
     | "file"
-    | "hidden";
+    | "hidden"
+    | "image"
+    | "variable-value"
+    | "enum-values"
+    | "language";
   value?: string | readonly string[];
   options?: readonly { value: string; label: string }[];
   required?: boolean;
   maxLength?: number;
   hint?: string;
   accept?: string;
+  group?: string;
+  placeholder?: string;
 }
 export type MutationAction = (
   previous: MutationState,
@@ -47,6 +58,8 @@ export function MutationForm({
   label,
   danger = false,
   pendingLabel,
+  clientNavigation = false,
+  imageContext,
 }: {
   locale: Locale;
   fields: readonly Field[];
@@ -54,7 +67,11 @@ export function MutationForm({
   label: string;
   danger?: boolean;
   pendingLabel?: string;
+  clientNavigation?: boolean;
+  imageContext?: ImageContext | undefined;
 }) {
+  const router = useRouter(),
+    w = workspaceCopy(locale);
   const t = storyCopy(locale),
     prefix = useId();
   const hydrated = useSyncExternalStore(
@@ -75,15 +92,81 @@ export function MutationForm({
   // Keep the command and its base revision tied to the displayed inputs.
   // A failed server action can rerender newer server props before the user reloads.
   const [boundAction] = useState(() => action);
+  const { images, setImages, uploadImages } = useInlineImageUploads(
+    locale,
+    imageContext,
+  );
   const [files, setFiles] = useState<Record<string, File>>({});
   const [state, submit, pending] = useActionState(
     async (previous: MutationState, form: FormData) => {
       for (const [name, file] of Object.entries(files)) form.set(name, file);
-      const result = await boundAction(previous, form);
-      if (result.destination) window.location.assign(result.destination);
-      return result;
+      try {
+        await uploadImages(form);
+        const result = await boundAction(previous, form);
+        if (result.destination) {
+          if (clientNavigation) router.push(result.destination);
+          else window.location.assign(result.destination);
+        }
+        return result;
+      } catch (error) {
+        return {
+          error:
+            error instanceof ImageUploadFault
+              ? error.code
+              : ("unavailable" as const),
+        };
+      }
     },
     {},
+  );
+  const groups: { title: string | undefined; fields: Field[] }[] = [];
+  for (const field of fields) {
+    const last = groups.at(-1);
+    if (last && last.title === field.group) last.fields.push(field);
+    else groups.push({ title: field.group, fields: [field] });
+  }
+  const setField = (name: string, value: string | readonly string[]) =>
+    setValues((prev) => {
+      if (name === "valueType")
+        return {
+          ...prev,
+          valueType: value,
+          initialValue:
+            value === "boolean"
+              ? "false"
+              : value === "integer" || value === "decimal"
+                ? "0"
+                : value === "enum"
+                  ? (String(prev.values ?? "")
+                      .split("\n")
+                      .filter(Boolean)[0] ?? "")
+                  : "",
+        };
+      return { ...prev, [name]: value };
+    });
+  const renderField = (field: Field) => (
+    <MutationField
+      key={field.name}
+      field={field}
+      prefix={prefix}
+      locale={locale}
+      values={values}
+      files={files}
+      onSet={setField}
+      imageContext={imageContext}
+      images={images}
+      onImage={(name, selection) =>
+        setImages((prev) => ({ ...prev, [name]: selection }))
+      }
+      onFile={(name, file) =>
+        setFiles((prev) => {
+          const next = { ...prev };
+          if (file) next[name] = file;
+          else delete next[name];
+          return next;
+        })
+      }
+    />
   );
   return (
     <form
@@ -93,130 +176,26 @@ export function MutationForm({
         startTransition(() => submit(form));
       }}
       className="form-stack mutation-form"
+      aria-busy={pending}
+      onInvalidCapture={(event) => {
+        let parent = (event.target as HTMLElement).closest("details");
+        while (parent) {
+          parent.open = true;
+          parent = parent.parentElement?.closest("details") ?? null;
+        }
+      }}
     >
       <fieldset className="mutation-fields" disabled={!hydrated || pending}>
-        {fields.map((field) => {
-          const id = `${prefix}-${field.name}`;
-          const value = values[field.name] ?? "";
-          const set = (v: string | readonly string[]) =>
-            setValues((prev) => ({ ...prev, [field.name]: v }));
-          if (field.type === "hidden")
-            return (
-              <input
-                key={id}
-                type="hidden"
-                name={field.name}
-                value={String(value)}
-              />
-            );
-          if (field.type === "checklist")
-            return (
-              <fieldset key={id} className="checklist">
-                <legend>{field.label}</legend>
-                {field.options?.map((option) => (
-                  <label className="option" key={option.value}>
-                    <input
-                      type="checkbox"
-                      name={field.name}
-                      value={option.value}
-                      checked={
-                        Array.isArray(value) && value.includes(option.value)
-                      }
-                      onChange={(event) =>
-                        set(
-                          event.target.checked
-                            ? [
-                                ...(Array.isArray(value) ? value : []),
-                                option.value,
-                              ]
-                            : (Array.isArray(value) ? value : []).filter(
-                                (v) => v !== option.value,
-                              ),
-                        )
-                      }
-                    />
-                    {option.label}
-                  </label>
-                ))}
-                {field.hint && <p className="field-hint">{field.hint}</p>}
-              </fieldset>
-            );
-          if (field.type === "checkbox")
-            return (
-              <label className="option" key={id}>
-                <input
-                  type="checkbox"
-                  name={field.name}
-                  value="yes"
-                  checked={value === "yes"}
-                  required={field.required}
-                  onChange={(event) => set(event.target.checked ? "yes" : "")}
-                />
-                {field.label}
-              </label>
-            );
-          return (
-            <div key={id} className="field">
-              <label htmlFor={id}>{field.label}</label>
-              {field.type === "textarea" ? (
-                <textarea
-                  id={id}
-                  name={field.name}
-                  value={String(value)}
-                  required={field.required}
-                  maxLength={field.maxLength}
-                  rows={4}
-                  onChange={(e) => set(e.target.value)}
-                />
-              ) : field.type === "select" ? (
-                <select
-                  id={id}
-                  name={field.name}
-                  value={String(value)}
-                  required={field.required}
-                  onChange={(e) => set(e.target.value)}
-                >
-                  {field.options?.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              ) : field.type === "file" ? (
-                <input
-                  id={id}
-                  type="file"
-                  name={field.name}
-                  required={field.required && !files[field.name]}
-                  accept={field.accept}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    setFiles((previous) => {
-                      const next = { ...previous };
-                      if (file) next[field.name] = file;
-                      else delete next[field.name];
-                      return next;
-                    });
-                  }}
-                />
-              ) : (
-                <input
-                  id={id}
-                  type={field.type || "text"}
-                  name={field.name}
-                  value={String(value)}
-                  required={field.required}
-                  maxLength={field.maxLength}
-                  onChange={(e) => set(e.target.value)}
-                />
-              )}
-              {field.hint && <p className="field-hint">{field.hint}</p>}
-              {field.type === "file" && files[field.name] && (
-                <p className="field-hint">{files[field.name]?.name}</p>
-              )}
-            </div>
-          );
-        })}
+        {groups.map((group, index) =>
+          group.title ? (
+            <section className="project-form-section" key={index}>
+              <h3>{group.title}</h3>
+              <div>{group.fields.map(renderField)}</div>
+            </section>
+          ) : (
+            group.fields.map(renderField)
+          ),
+        )}
       </fieldset>
       {state.error && (
         <div className="notice notice-error" role="alert">
@@ -229,63 +208,12 @@ export function MutationForm({
         disabled={pending || !hydrated}
         type="submit"
       >
-        {pending ? pendingLabel || t.saving : label}
+        {pending
+          ? Object.values(images).some(Boolean)
+            ? w.imageProcessing
+            : pendingLabel || t.saving
+          : label}
       </button>
     </form>
-  );
-}
-export function ImageUploadForm({
-  locale,
-  storyId,
-  commandId,
-  revision,
-  fields,
-}: {
-  locale: Locale;
-  storyId: string;
-  commandId: string;
-  revision: number;
-  fields: readonly Field[];
-}) {
-  const router = useRouter(),
-    t = storyCopy(locale);
-  const action: MutationAction = async (_prev, form) => {
-    form.set("commandId", commandId);
-    form.set("revision", String(revision));
-    try {
-      const response = await fetch(
-        `/${locale}/stories/${storyId}/assets/upload`,
-        { method: "POST", body: form },
-      );
-      const data: unknown = await response.json();
-      if (response.ok) {
-        router.replace(
-          `/${locale}/stories/${storyId}?view=assets&notice=saved`,
-        );
-        router.refresh();
-        return {};
-      }
-      if (
-        data &&
-        typeof data === "object" &&
-        "error" in data &&
-        typeof data.error === "string" &&
-        Object.hasOwn(t.errors, data.error)
-      )
-        return { error: data.error as StoryError };
-    } catch {
-      /* Preserve the selected file and text so an interrupted upload can be retried. */
-    }
-    return { error: "unavailable" };
-  };
-  return (
-    <MutationForm
-      key={revision}
-      locale={locale}
-      fields={fields}
-      action={action}
-      label={t.upload}
-      pendingLabel={t.uploading}
-    />
   );
 }

@@ -4,10 +4,13 @@ import type { Draft, DraftCommand } from "../model/schema";
 import { editStoryAction } from "../actions";
 import { MutationForm, type Field } from "./mutation-form";
 import { storyCopy } from "./copy";
+import { ProjectDialog } from "./project-dialog";
 export interface EditorContext {
   locale: Locale;
   draft: Draft;
   view: string;
+  baselineHash: string;
+  mediaOpen?: boolean;
 }
 export function EditorForm({
   context,
@@ -42,6 +45,16 @@ export function EditorForm({
       }
       label={label || (remove ? t.delete : t.save)}
       danger={remove}
+      clientNavigation
+      imageContext={
+        fields.some((field) => field.type === "image")
+          ? {
+              storyId: context.draft.storyId,
+              revision: context.draft.revision,
+              assets: context.draft.assets,
+            }
+          : undefined
+      }
       action={editStoryAction.bind(
         null,
         context.locale,
@@ -51,6 +64,7 @@ export function EditorForm({
         kind,
         id,
         context.view,
+        context.baselineHash,
       )}
     />
   );
@@ -66,11 +80,15 @@ export function DeleteEntity({
 }) {
   const t = storyCopy(context.locale);
   return (
-    <details className="danger-zone">
-      <summary>{t.delete}</summary>
+    <ProjectDialog
+      locale={context.locale}
+      label={t.delete}
+      title={t.delete}
+      danger
+    >
       <p className="field-hint">{t.deleteHint}</p>
       <EditorForm context={context} kind={kind} id={id} remove />
-    </details>
+    </ProjectDialog>
   );
 }
 export const titleField = (label: string, value = ""): Field => ({

@@ -241,6 +241,8 @@ export function StudioWorkspace({ editor }: { editor: StudioEditor }) {
             document={document}
             locale={locale}
             onApply={apply}
+            uploadImage={editor.uploadImage}
+            importingImage={editor.importingImage}
             onDirty={setProperties}
             onCancel={closePanel}
             onCommand={command}

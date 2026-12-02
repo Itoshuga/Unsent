@@ -148,3 +148,96 @@ it("waits for queued recovery cleanup when undo returns to the saved document", 
   expect(removed).toBe(true);
   expect(session.getSnapshot().localPending).toBe(false);
 });
+
+const imageAsset = {
+  id: "2acbe782-f917-41fb-b55a-7431ac21da5a",
+  label: "Image",
+  altText: "Un paysage",
+  rightsBasis: "original" as const,
+  source: "",
+  mimeType: "image/webp" as const,
+  state: "ready" as const,
+  width: 1200,
+  height: 800,
+  bytes: 4200,
+};
+it("adopts an imported image without losing edits or undo and uses its revision for the next save", async () => {
+  const requests: SaveScene[] = [];
+  const { session, source, local } = fixture(async (request) => {
+    requests.push(request);
+    return {
+      storyId: source.context.storyId,
+      sceneId: source.scene.id,
+      revision: request.expectedRevision + 1,
+      intentHash: "a".repeat(64),
+    };
+  });
+  add(session, "saved");
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const importing = session.importResource(async (revision, current, base) => {
+    expect(revision).toBe(1);
+    expect(current.scene.id).toBe(source.scene.id);
+    expect(base.graph.blocks).toHaveLength(1);
+    await pending;
+    return { asset: imageAsset, revision: 3 };
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(session.getSnapshot().status).toBe("saving");
+  add(session, "during-upload");
+  await session.flush();
+  expect(requests).toHaveLength(1);
+  await expect(
+    session.importResource(async () => ({ asset: imageAsset, revision: 3 })),
+  ).rejects.toThrow("unavailable");
+  release();
+  await importing;
+  expect(session.source.context.assets).toEqual([imageAsset]);
+  expect(session.getSnapshot().document.graph.blocks).toHaveLength(2);
+  expect(session.getSnapshot()).toMatchObject({
+    revision: 3,
+    dirty: true,
+    canUndo: true,
+  });
+  expect(SceneSaveQueue.recover(local())?.revision).toBe(3);
+  session.undo();
+  expect(session.getSnapshot().document.graph.blocks).toHaveLength(1);
+  session.redo();
+  await session.flush();
+  expect(requests[1]?.expectedRevision).toBe(3);
+  expect(session.getSnapshot()).toMatchObject({ dirty: false, revision: 4 });
+});
+it("keeps recovery and blocks writes after a scene conflict during an image import", async () => {
+  const { session } = fixture(async () => {
+    throw Error("No write expected");
+  });
+  await expect(
+    session.importResource(async () => {
+      throw Error("conflict");
+    }),
+  ).rejects.toThrow("conflict");
+  expect(session.getSnapshot().status).toBe("conflict");
+  add(session, "local");
+  await session.flush();
+  expect(session.getSnapshot().dirty).toBe(true);
+  expect(session.source.context.assets).toHaveLength(0);
+});
+it("allows a failed image import to be retried", async () => {
+  const { session } = fixture(async () => {
+    throw Error("No write expected");
+  });
+  await expect(
+    session.importResource(async () => {
+      throw Error("network");
+    }),
+  ).rejects.toThrow("network");
+  expect(session.getSnapshot().status).toBe("ready");
+  await session.importResource(async () => ({
+    asset: imageAsset,
+    revision: 2,
+  }));
+  expect(session.source.context.assets).toEqual([imageAsset]);
+  expect(session.getSnapshot()).toMatchObject({ revision: 2, dirty: false });
+});

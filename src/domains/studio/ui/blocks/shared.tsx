@@ -9,11 +9,19 @@ import type { JsonValue } from "@/core/shared/json";
 import type { Locale } from "@/i18n/locales";
 import type { StudioScene } from "../../model/schema";
 import { studioCopy } from "../copy";
+import type { ImageSelection } from "@/domains/stories/ui/inline-image-field";
+import type { DraftAsset } from "@/domains/stories/model/schema";
+export type ImageUploadHandler = (
+  selection: ImageSelection,
+  commandId: string,
+) => Promise<DraftAsset>;
 export interface BlockEditorProps {
   config: JsonValue;
   onChange: (config: JsonValue) => void;
   source: StudioScene;
   locale: Locale;
+  uploadImage?: ImageUploadHandler | undefined;
+  onImagePending?: ((pending: boolean) => void) | undefined;
 }
 export interface BlockContribution {
   type: string;

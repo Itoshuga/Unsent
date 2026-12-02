@@ -1,28 +1,27 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, LockKeyhole, Play } from "lucide-react";
 import { z } from "zod";
 import { notFound, redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
 import { createServerSupabase } from "@/infrastructure/supabase/server";
 import { createStoryRepository } from "@/infrastructure/supabase/story-repository";
 import { storyCopy } from "@/domains/stories/ui/copy";
-import {
-  OverviewPanel,
-  SettingsPanel,
-} from "@/domains/stories/ui/overview-panel";
+import { OverviewPanel } from "@/domains/stories/ui/overview-panel";
+import { SettingsPanel } from "@/domains/stories/ui/settings-panel";
 import { ChaptersPanel } from "@/domains/stories/ui/chapters-panel";
-import {
-  CharactersPanel,
-  ConversationsPanel,
-  VariablesPanel,
-} from "@/domains/stories/ui/entities-panel";
-import { AssetsPanel } from "@/domains/stories/ui/assets-panel";
+import { CharactersPanel } from "@/domains/stories/ui/characters-panel";
+import { ConversationsPanel } from "@/domains/stories/ui/conversations-panel";
+import { VariablesPanel } from "@/domains/stories/ui/variables-panel";
+import { ProjectNavigation } from "@/domains/stories/ui/project-navigation";
+import { workspaceCopy } from "@/domains/stories/ui/workspace-copy";
+import "@/domains/stories/ui/workspace.css";
+import { draftContentHash } from "@/infrastructure/supabase/story-command-identity";
 const views = [
   "metadata",
   "chapters",
   "characters",
   "conversations",
   "variables",
-  "assets",
   "settings",
 ] as const;
 export default async function StoryPage({
@@ -30,7 +29,12 @@ export default async function StoryPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; storyId: string }>;
-  searchParams: Promise<{ view?: string; notice?: string }>;
+  searchParams: Promise<{
+    view?: string;
+    notice?: string;
+    commit?: string;
+    media?: string;
+  }>;
 }) {
   const { locale, storyId } = await params;
   if (!isLocale(locale) || !z.uuid().safeParse(storyId).success) notFound();
@@ -43,46 +47,79 @@ export default async function StoryPage({
   if (!user || error) redirect(`/${locale}/sign-in`);
   const draft = await createStoryRepository(client).load(storyId);
   if (!draft) notFound();
-  const query = await searchParams,
-    view = z.enum(views).catch("metadata").parse(query.view),
+  const query = await searchParams;
+  if (query.view === "assets")
+    redirect(`/${locale}/stories/${storyId}?view=settings&media=1`);
+  const view = z.enum(views).catch("metadata").parse(query.view),
     t = storyCopy(locale),
-    context = { locale, draft, view };
+    w = workspaceCopy(locale),
+    context = {
+      locale,
+      draft,
+      view,
+      mediaOpen: query.media === "1",
+      baselineHash: draftContentHash(draft),
+    };
+  const scenes = draft.chapters.flatMap((c) => c.scenes);
+  const start = scenes.find((s) => s.id === draft.entrySceneId) ?? scenes[0];
   return (
     <main id="content" className="shell story-workspace">
-      <Link className="workspace-back" href={`/${locale}/stories`}>
+      <Link className="project-back" href={`/${locale}/stories`}>
+        <ArrowLeft size={15} aria-hidden="true" />
         {t.back}
       </Link>
-      <div className="workspace-heading">
+      <header className="project-heading">
         <div>
-          <p className="eyebrow">{t.draft}</p>
+          <p className="project-status">
+            <LockKeyhole size={12} aria-hidden="true" />
+            {t.draft}
+          </p>
           <h1>{draft.metadata.title}</h1>
+          <p className="project-story-count">
+            {draft.chapters.length}{" "}
+            {draft.chapters.length === 1 ? w.chapter : w.chapters}
+            <span>·</span>
+            {scenes.length} {scenes.length === 1 ? w.scene : w.scenes}
+          </p>
         </div>
-        <p className="field-hint">
-          {draft.chapters.flatMap((c) => c.scenes)[0] && (
-            <Link
-              className="button button-primary"
-              href={`/${locale}/stories/${storyId}/studio/${draft.chapters.flatMap((c) => c.scenes)[0]!.id}`}
-            >
-              {locale === "fr" ? "Ouvrir le Studio" : "Open Studio"}
-            </Link>
-          )}
-          {t.revision} {draft.revision}
-        </p>
-      </div>
-      <div className="workspace-grid">
-        <nav className="workspace-navigation" aria-label={t.title}>
-          {views.map((v) => (
-            <Link
-              key={v}
-              href={`/${locale}/stories/${storyId}?view=${v}`}
-              aria-current={view === v ? "page" : undefined}
-            >
-              {t[v]}
-            </Link>
-          ))}
-        </nav>
-        <section className="workspace-panel" aria-labelledby="panel-title">
-          <h2 id="panel-title">{t[view]}</h2>
+        <div className="project-heading-actions">
+          <Link
+            className="project-button"
+            href={`/${locale}/stories/${storyId}/player`}
+          >
+            <Play size={15} aria-hidden="true" />
+            {w.player}
+          </Link>
+          <Link
+            className="project-button is-primary"
+            href={
+              start
+                ? `/${locale}/stories/${storyId}/studio/${start.id}`
+                : `/${locale}/stories/${storyId}?view=chapters`
+            }
+          >
+            {start ? w.studio : t.chapters}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </header>
+      <div className="project-workspace-grid">
+        <ProjectNavigation
+          locale={locale}
+          storyId={storyId}
+          view={view}
+          counts={{
+            chapters: draft.chapters.length,
+            characters: draft.characters.length,
+            conversations: draft.conversations.length,
+            variables: draft.variables.length,
+          }}
+        />
+        <section
+          key={query.commit ?? "initial"}
+          className="project-panel"
+          aria-labelledby="panel-title"
+        >
           {query.notice === "saved" && (
             <p className="notice" role="status">
               {t.saved}
@@ -98,8 +135,6 @@ export default async function StoryPage({
             <ConversationsPanel context={context} />
           ) : view === "variables" ? (
             <VariablesPanel context={context} />
-          ) : view === "assets" ? (
-            <AssetsPanel context={context} />
           ) : (
             <SettingsPanel context={context} />
           )}

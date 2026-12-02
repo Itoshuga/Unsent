@@ -1,3 +1,4 @@
+import type { DraftAsset } from "@/domains/stories/model/schema";
 import type { SceneDocument, StudioScene, SaveScene } from "../model/schema";
 import { validateSceneDocument } from "../model/validation";
 import { SceneHistory } from "../model/history";
@@ -26,6 +27,11 @@ export interface SessionView {
 }
 export class SceneSession {
   private closed = false;
+  private resourceInFlight = false;
+  private _source: StudioScene;
+  get source() {
+    return this._source;
+  }
   private history: SceneHistory;
   private queue: SceneSaveQueue;
   private listeners = new Set<() => void>();
@@ -37,10 +43,11 @@ export class SceneSession {
   private view: SessionView;
   readonly sessionId: string;
   constructor(
-    readonly source: StudioScene,
+    source: StudioScene,
     readonly ownerId: string,
     private ports: SessionPorts,
   ) {
+    this._source = source;
     const document = { graph: source.scene.graph, layout: source.layout };
     this.history = new SceneHistory(document);
     this.queue = new SceneSaveQueue(document, source.context.revision);
@@ -160,6 +167,7 @@ export class SceneSession {
   restore(record: RecoveryRecord) {
     if (
       this.inFlight ||
+      this.resourceInFlight ||
       record.ownerId !== this.ownerId ||
       record.storyId !== this.source.context.storyId ||
       record.sceneId !== this.source.scene.id
@@ -181,8 +189,67 @@ export class SceneSession {
       canonicalJson(record.document) === canonicalJson(this.queue.base)
     );
   }
+  async importResource(
+    upload: (
+      revision: number,
+      source: StudioScene,
+      document: SceneDocument,
+    ) => Promise<{ asset: DraftAsset; revision: number }>,
+  ) {
+    if (this.closed || this.resourceInFlight) throw new Error("unavailable");
+    await this.flush();
+    if (
+      this.closed ||
+      this.resourceInFlight ||
+      this.queue.pending ||
+      this.status !== "ready"
+    )
+      throw new Error(this.status === "conflict" ? "conflict" : "unavailable");
+    const baseRevision = this.queue.revision,
+      base = this.queue.base;
+    this.resourceInFlight = true;
+    this.status = "saving";
+    this.publish();
+    try {
+      const result = await upload(baseRevision, this.source, base);
+      if (
+        this.closed ||
+        !Number.isSafeInteger(result.revision) ||
+        result.revision < baseRevision ||
+        result.asset.state !== "ready"
+      )
+        throw new Error("invalid");
+      this._source = {
+        ...this.source,
+        context: {
+          ...this.source.context,
+          revision: result.revision,
+          assets: [
+            ...this.source.context.assets.filter(
+              (a) => a.id !== result.asset.id,
+            ),
+            result.asset,
+          ],
+        },
+      };
+      // Keep local edits, the acknowledged server base and undo history intact.
+      this.queue.revision = result.revision;
+      this.status = "ready";
+      await this.checkpoint();
+      return result.asset;
+    } catch (error) {
+      this.status =
+        error instanceof Error && error.message === "conflict"
+          ? "conflict"
+          : "ready";
+      throw error;
+    } finally {
+      this.resourceInFlight = false;
+      this.publish();
+    }
+  }
   flush = (): Promise<void> => {
-    if (this.closed) return Promise.resolve();
+    if (this.closed || this.resourceInFlight) return Promise.resolve();
     if (this.inFlight) return this.inFlight;
     if (this.status === "conflict" || this.status === "invalid")
       return Promise.resolve();

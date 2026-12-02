@@ -105,8 +105,13 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await activate(
       page.getByRole("link", { name: "Chapitres et scènes", exact: true }),
     );
-    await activate(page.getByText("Nouveau chapitre", { exact: true }));
-    let form = page.locator(".add-entity[open] > form").last();
+    await activate(
+      page.getByRole("button", { name: "Nouveau chapitre", exact: true }),
+    );
+    let form = page.getByRole("dialog", {
+      name: "Nouveau chapitre",
+      exact: true,
+    });
     await form.getByLabel("Titre", { exact: true }).fill("Le lendemain");
     await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
@@ -115,8 +120,13 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     let section = page.locator("section.author-section").filter({
       has: page.getByRole("heading", { name: "Le lendemain", exact: true }),
     });
-    await activate(section.getByText("Nouvelle scène", { exact: true }));
-    form = section.locator(".add-entity[open] form");
+    await activate(
+      section.getByRole("button", { name: "Nouvelle scène", exact: true }),
+    );
+    form = page.getByRole("dialog", {
+      name: "Nouvelle scène · Le lendemain",
+      exact: true,
+    });
     await form.getByLabel("Titre", { exact: true }).fill("Un appel");
     await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
@@ -125,8 +135,13 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await activate(
       page.getByRole("link", { name: "Personnages", exact: true }),
     );
-    await activate(page.getByText("Nouveau personnage", { exact: true }));
-    form = page.locator(".add-entity[open] form");
+    await activate(
+      page.getByRole("button", { name: "Nouveau personnage", exact: true }),
+    );
+    form = page.getByRole("dialog", {
+      name: "Nouveau personnage",
+      exact: true,
+    });
     await form.getByLabel("Nom d’affichage", { exact: true }).fill("Emma");
     await form.getByLabel("Biographie").fill("Elle garde les conversations.");
     await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
@@ -136,8 +151,13 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await activate(
       page.getByRole("link", { name: "Conversations", exact: true }),
     );
-    await activate(page.getByText("Nouvelle conversation", { exact: true }));
-    form = page.locator(".add-entity[open] form");
+    await activate(
+      page.getByRole("button", { name: "Nouvelle conversation", exact: true }),
+    );
+    form = page.getByRole("dialog", {
+      name: "Nouvelle conversation",
+      exact: true,
+    });
     await form.getByLabel("Titre", { exact: true }).fill("Emma et vous");
     await check(form.getByLabel("Vous", { exact: true }));
     await check(form.getByLabel("Emma", { exact: true }));
@@ -151,15 +171,26 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     section = page.locator("section.author-section").filter({
       has: page.getByRole("heading", { name: "Emma", exact: true }),
     });
-    await activate(section.getByText("Supprimer", { exact: true }).first());
-    await check(section.getByLabel("Je confirme la suppression définitive"));
     await activate(
       section.getByRole("button", { name: "Supprimer", exact: true }),
     );
-    await expect(section.getByRole("alert")).toContainText("encore utilisé");
+    const deletion = page.getByRole("dialog", {
+      name: "Supprimer",
+      exact: true,
+    });
+    await check(deletion.getByLabel("Je confirme la suppression définitive"));
+    await activate(
+      deletion.getByRole("button", { name: "Supprimer", exact: true }),
+    );
+    await expect(deletion.getByRole("alert")).toContainText("encore utilisé");
+    await activate(
+      deletion.getByRole("button", { name: "Fermer", exact: true }),
+    );
     await activate(page.getByRole("link", { name: "Variables", exact: true }));
-    await activate(page.getByText("Nouvelle variable", { exact: true }));
-    form = page.locator(".add-entity[open] form");
+    await activate(
+      page.getByRole("button", { name: "Nouvelle variable", exact: true }),
+    );
+    form = page.getByRole("dialog", { name: "Nouvelle variable", exact: true });
     await form.getByLabel("Nom", { exact: true }).fill("Confiance");
     await form.getByLabel("Type de valeur").selectOption("integer");
     await form.getByLabel("Valeur initiale").fill("10");
@@ -169,43 +200,39 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     ).toBeVisible();
     const studioURL = await assertStudio(page, context, storyURL);
     await activate(page.locator(".studio-project-back"));
-    await activate(page.getByRole("link", { name: "Images", exact: true }));
     await activate(
-      page.getByText("Importer une image", { exact: true }).first(),
+      page.getByRole("link", { name: "Présentation", exact: true }),
     );
-    form = page.locator(".add-entity[open] form");
-    await form.getByLabel("Image", { exact: true }).setInputFiles({
+    form = page.getByRole("main");
+    await form.getByLabel("Couverture", { exact: true }).setInputFiles({
       name: "invalid.png",
       mimeType: "image/png",
       buffer: Buffer.from("not an image"),
     });
-    await form.getByLabel("Nom de la ressource").fill("Couverture nocturne");
     await form
-      .getByLabel("Description visuelle accessible")
+      .getByLabel("Description de l’image", { exact: true })
       .fill("Une couleur verte");
     await activate(
-      form.getByRole("button", { name: "Importer une image", exact: true }),
+      form.getByRole("button", { name: "Enregistrer", exact: true }),
     );
     await expect(form.getByRole("alert")).toContainText("pas valides");
-    await expect(form.getByLabel("Nom de la ressource")).toHaveValue(
-      "Couverture nocturne",
-    );
     const image = await sharp({
       create: { width: 96, height: 72, channels: 3, background: "#c3ec98" },
     })
       .png()
       .toBuffer();
-    await form.getByLabel("Image", { exact: true }).setInputFiles({
+    await form.getByLabel("Couverture", { exact: true }).setInputFiles({
       name: "cover.png",
       mimeType: "image/png",
       buffer: image,
     });
+    await form
+      .getByLabel("Description de l’image", { exact: true })
+      .fill("Une couleur verte");
     await activate(
-      form.getByRole("button", { name: "Importer une image", exact: true }),
+      form.getByRole("button", { name: "Enregistrer", exact: true }),
     );
-    await expect(
-      page.getByRole("heading", { name: "Couverture nocturne", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("enregistrées");
     const img = page.getByRole("img", { name: "Une couleur verte" });
     await expect(img).toBeVisible();
     const imageURL = await img.getAttribute("src");
@@ -225,17 +252,8 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     );
     await assertPlayer(page, context, storyURL, fixture);
     await page.goto(storyURL);
-    await activate(
-      page.getByRole("link", { name: "Présentation", exact: true }),
-    );
-    await page
-      .getByLabel("Couverture", { exact: true })
-      .selectOption({ label: "Couverture nocturne" });
-    await activate(
-      page.getByRole("button", { name: "Enregistrer", exact: true }).first(),
-    );
-    await expect(page.getByRole("status")).toBeVisible();
-    await page.goto("/fr/stories");
+    await activate(page.locator(".project-back"));
+    await expect(page).toHaveURL(/\/fr\/stories$/);
     const libraryCard = page.locator(".story-card").filter({
       has: page.getByRole("heading", {
         name: "Après minuit, encore",
@@ -244,15 +262,24 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     });
     await expect(libraryCard.locator("img")).toBeVisible();
     await activate(libraryCard.getByRole("link"));
-    await page.getByLabel("Titre de la copie").fill("Copie après minuit");
+    await activate(page.getByRole("link", { name: "Paramètres", exact: true }));
     await activate(
       page.getByRole("button", { name: "Dupliquer", exact: true }),
+    );
+    await page
+      .getByRole("dialog")
+      .getByLabel("Titre de la copie")
+      .fill("Copie après minuit");
+    await activate(
+      page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Dupliquer", exact: true }),
     );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Copie après minuit",
     );
     expect(page.url().split("?")[0]).not.toBe(storyURL);
-    await activate(page.getByRole("link", { name: "Images", exact: true }));
+    await page.goto(page.url().split("?")[0] + "?view=assets");
     await expect(
       page.getByRole("img", { name: "Une couleur verte" }),
     ).toBeVisible();
@@ -261,15 +288,20 @@ test("creates and edits a private world, protects concurrent edits, imports imag
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await activate(
-      page.getByRole("link", { name: "Présentation", exact: true }),
-    );
-    await activate(
-      page.getByText("Supprimer cette histoire", { exact: true }).first(),
-    );
-    await check(page.getByLabel("Je confirme la suppression définitive"));
+    await activate(page.getByRole("link", { name: "Paramètres", exact: true }));
     await activate(
       page.getByRole("button", {
+        name: "Supprimer cette histoire",
+        exact: true,
+      }),
+    );
+    await check(
+      page
+        .getByRole("dialog")
+        .getByLabel("Je confirme la suppression définitive"),
+    );
+    await activate(
+      page.getByRole("dialog").getByRole("button", {
         name: "Supprimer cette histoire",
         exact: true,
       }),

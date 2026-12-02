@@ -10,6 +10,7 @@ import { blockContribution } from "./blocks/registry";
 import { blockLabel, portLabel } from "./labels";
 import { Field } from "./blocks/shared";
 import { BlockSelect } from "./block-select";
+import type { ImageUploadHandler } from "./blocks/shared";
 export interface BlockDraft {
   id: string;
   type: string;
@@ -27,6 +28,8 @@ export function Inspector({
   onCancel,
   onCommand,
   onInsert,
+  uploadImage,
+  importingImage = false,
 }: {
   block: NarrativeBlock | undefined;
   creation: BlockDraft | null;
@@ -38,6 +41,8 @@ export function Inspector({
   onCancel: () => void;
   onCommand: (command: StudioCommand) => void;
   onInsert: (blockId: string, portId: string) => void;
+  uploadImage?: ImageUploadHandler;
+  importingImage?: boolean;
 }) {
   const t = studioCopy(locale),
     type = creation?.type ?? block?.type ?? "",
@@ -48,6 +53,7 @@ export function Inspector({
       : (contribution?.defaults(source) ?? {}),
   );
   const [dirty, setDirty] = useState(false);
+  const [imagePending, setImagePending] = useState(false);
   if (!contribution)
     return (
       <div className="inspector-empty">
@@ -105,21 +111,25 @@ export function Inspector({
           }
         }}
       >
-        <Editor
-          config={config}
-          onChange={(value) => {
-            setConfig(value);
-            setDirty(true);
-            onDirty(value);
-          }}
-          source={source}
-          locale={locale}
-        />
+        <fieldset className="studio-editor-fields" disabled={importingImage}>
+          <Editor
+            config={config}
+            onChange={(value) => {
+              setConfig(value);
+              setDirty(true);
+              onDirty(value);
+            }}
+            source={source}
+            locale={locale}
+            uploadImage={uploadImage}
+            onImagePending={setImagePending}
+          />
+        </fieldset>
         <div className="studio-form-actions">
           <button
             className="studio-primary"
             type="submit"
-            disabled={!creation && !dirty}
+            disabled={imagePending || importingImage || (!creation && !dirty)}
           >
             {creation ? t.create : t.apply}
           </button>

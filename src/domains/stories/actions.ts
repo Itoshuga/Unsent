@@ -10,6 +10,7 @@ import {
 import {
   commandIds,
   intentHash,
+  draftContentHash,
 } from "@/infrastructure/supabase/story-command-identity";
 import { createDraft } from "./model/create";
 import { initialPatch } from "./model/patch";
@@ -206,22 +207,68 @@ export async function editStoryAction(
   kind: DraftCommand["type"],
   id: string,
   view: string,
+  baselineHash: string,
   _previous: MutationState,
   form: FormData,
 ): Promise<MutationState> {
   try {
-    const { repository } = await context(locale);
+    const { repository, client } = await context(locale);
     if (kind.endsWith(".delete") && text(form, "confirm") !== "yes")
       throw new StoryFault("invalid");
     const command = commandFromForm(kind, id, form);
+    let expectedRevision = revision;
+    if (text(form, "__imageCommand")) {
+      if (kind !== "metadata.update" && kind !== "character.save")
+        throw new StoryFault("invalid");
+      expectedRevision = z.coerce
+        .number()
+        .int()
+        .min(revision)
+        .max(Number.MAX_SAFE_INTEGER)
+        .parse(form.get("__imageRevision"));
+      const uploadCommand = z.uuid().parse(form.get("__imageCommand"));
+      const receipt = await client
+        .from("story_write_receipts")
+        .select("result")
+        .eq("command_id", uploadCommand)
+        .eq("story_id", storyId)
+        .maybeSingle();
+      const uploaded = z
+        .object({ storyId: z.uuid(), assetId: z.uuid() })
+        .safeParse(receipt.data?.result);
+      if (
+        receipt.error ||
+        !uploaded.success ||
+        uploaded.data.storyId !== storyId
+      )
+        throw new StoryFault("invalid");
+      const hash = intentHash({ storyId, revision: expectedRevision, command });
+      if (!(await repository.receipt(commandId, storyId, hash))) {
+        const current = await repository.load(storyId);
+        if (
+          !current ||
+          current.revision !== expectedRevision ||
+          !current.assets.some(
+            (asset) =>
+              asset.id === uploaded.data.assetId && asset.state === "ready",
+          ) ||
+          draftContentHash(current) !== baselineHash
+        )
+          throw new StoryFault("conflict");
+      }
+    }
     await editDraft(
       repository,
       {
         storyId,
         commandId,
-        expectedRevision: revision,
+        expectedRevision,
         command,
-        intentHash: intentHash({ storyId, revision, command }),
+        intentHash: intentHash({
+          storyId,
+          revision: expectedRevision,
+          command,
+        }),
       },
       commandIds(commandId),
     );
@@ -230,7 +277,7 @@ export async function editStoryAction(
   }
   revalidatePath(`/${locale}/stories`);
   return {
-    destination: `/${locale}/stories/${storyId}?view=${encodeURIComponent(view)}&notice=saved`,
+    destination: `/${locale}/stories/${storyId}?view=${encodeURIComponent(view)}&notice=saved&commit=${commandId}`,
   };
 }
 export async function duplicateStoryAction(
@@ -326,6 +373,6 @@ export async function assetAction(
   }
   revalidatePath(`/${locale}/stories`);
   return {
-    destination: `/${locale}/stories/${storyId}?view=assets&notice=saved`,
+    destination: `/${locale}/stories/${storyId}?view=settings&media=1&notice=saved&commit=${commandId}`,
   };
 }

@@ -1,42 +1,43 @@
-import { phoneApps, appName } from "@/domains/player/ui/apps";
-import Link from "next/link";
-import { playerCopy } from "@/domains/player/ui/copy";
-import { randomUUID } from "node:crypto";
-import { MutationForm } from "./mutation-form";
-import { storyCopy } from "./copy";
 import { EditorForm, titleField, type EditorContext } from "./editor-context";
-import { deleteStoryAction, duplicateStoryAction } from "../actions";
+import { storyCopy } from "./copy";
+import { workspaceCopy } from "./workspace-copy";
+import { PanelHeading } from "./project-components";
 export function OverviewPanel({ context }: { context: EditorContext }) {
   const { draft, locale } = context,
     t = storyCopy(locale),
+    w = workspaceCopy(locale),
     m = draft.metadata;
-  const images = [
-    { value: "", label: t.none },
-    ...draft.assets
-      .filter((a) => a.state === "ready")
-      .map((a) => ({ value: a.id, label: a.label })),
-  ];
   return (
     <>
-      <p>
-        <Link
-          className="button button-primary"
-          href={`/${locale}/stories/${draft.storyId}/player`}
-        >
-          {playerCopy(locale).previewAction}
-        </Link>
-      </p>
+      <PanelHeading title={t.metadata} description={w.metadataIntro} />
       <EditorForm
         context={context}
         kind="metadata.update"
         fields={[
-          titleField(t.titleField, m.title),
+          { ...titleField(t.titleField, m.title), group: w.identity },
+          {
+            name: "language",
+            label: w.language,
+            type: "language",
+            value: m.language,
+            required: true,
+            maxLength: 64,
+            group: w.identity,
+          },
+          {
+            name: "coverAssetId",
+            label: t.cover,
+            type: "image",
+            value: m.coverAssetId || "",
+            group: w.identity,
+          },
           {
             name: "synopsis",
             label: t.synopsis,
             type: "textarea",
             value: m.synopsis,
             maxLength: 2000,
+            group: w.writing,
           },
           {
             name: "description",
@@ -44,25 +45,23 @@ export function OverviewPanel({ context }: { context: EditorContext }) {
             type: "textarea",
             value: m.description,
             maxLength: 20000,
-          },
-          {
-            name: "language",
-            label: t.language,
-            value: m.language,
-            required: true,
-            maxLength: 64,
+            group: w.writing,
           },
           {
             name: "genres",
-            label: t.genres,
+            label: w.genres,
             value: m.genres.join(", "),
             maxLength: 2600,
+            hint: w.genresHint,
+            group: w.discovery,
           },
           {
             name: "tags",
-            label: t.tags,
+            label: w.tags,
             value: m.tags.join(", "),
             maxLength: 4100,
+            hint: w.tagsHint,
+            group: w.discovery,
           },
           {
             name: "ageRating",
@@ -74,20 +73,16 @@ export function OverviewPanel({ context }: { context: EditorContext }) {
               { value: "all", label: t.all },
               ...["12", "16", "18"].map((v) => ({ value: v, label: v + "+" })),
             ],
+            group: w.discovery,
           },
           {
             name: "contentWarnings",
-            label: t.warnings,
+            label: w.warnings,
             type: "textarea",
             value: m.contentWarnings.join("\n"),
             maxLength: 10100,
-          },
-          {
-            name: "coverAssetId",
-            label: t.cover,
-            type: "select",
-            value: m.coverAssetId || "",
-            options: images,
+            hint: w.warningsHint,
+            group: w.discovery,
           },
           {
             name: "entrySceneId",
@@ -103,91 +98,8 @@ export function OverviewPanel({ context }: { context: EditorContext }) {
                 })),
               ),
             ],
-          },
-        ]}
-      />
-      <section className="author-section">
-        <h2>{t.duplicate}</h2>
-        <MutationForm
-          locale={locale}
-          fields={[titleField(t.duplicateTitle, `${m.title} (${t.duplicate})`)]}
-          label={t.duplicate}
-          action={duplicateStoryAction.bind(
-            null,
-            locale,
-            draft.storyId,
-            randomUUID(),
-            draft.revision,
-            randomUUID(),
-          )}
-        />
-      </section>
-      <details className="danger-zone">
-        <summary>{t.deleteStory}</summary>
-        <p>{t.storyDeleteHint}</p>
-        <MutationForm
-          locale={locale}
-          fields={[
-            {
-              name: "confirm",
-              label: t.confirm,
-              type: "checkbox",
-              required: true,
-            },
-          ]}
-          label={t.deleteStory}
-          danger
-          action={deleteStoryAction.bind(
-            null,
-            locale,
-            draft.storyId,
-            draft.revision,
-            randomUUID(),
-          )}
-        />
-      </details>
-    </>
-  );
-}
-export function SettingsPanel({ context }: { context: EditorContext }) {
-  const { draft, locale } = context,
-    t = storyCopy(locale);
-  return (
-    <>
-      <p className="notice">{t.settingsHint}</p>
-      <EditorForm
-        context={context}
-        kind="settings.update"
-        fields={[
-          {
-            name: "playerCharacterId",
-            label: t.playerCharacter,
-            type: "select",
-            value: draft.settings.playerCharacterId,
-            options: draft.characters.map((c) => ({
-              value: c.id,
-              label: c.displayName,
-            })),
-          },
-          {
-            name: "enabledApps",
-            label: playerCopy(locale).apps,
-            type: "checklist",
-            value: draft.settings.enabledApps,
-            options: phoneApps.map(({ id }) => ({
-              value: id,
-              label: appName(id, locale),
-            })),
-          },
-          {
-            name: "defaultPacing",
-            label: t.pacing,
-            type: "select",
-            value: draft.settings.defaultPacing,
-            options: ["standard", "slow", "fast"].map((v) => ({
-              value: v,
-              label: t[v as "standard" | "slow" | "fast"],
-            })),
+            hint: w.entryHint,
+            group: w.reading,
           },
         ]}
       />

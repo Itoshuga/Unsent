@@ -1,10 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { canonicalJson } from "@/core/shared/json";
-import type { IdFactory } from "@/domains/stories/model/schema";
+import type { Draft, IdFactory } from "@/domains/stories/model/schema";
 
 export const intentHash = (input: unknown): string =>
   createHash("sha256").update(canonicalJson(input)).digest("hex");
+// Uploads may add resources, but may never silently replace concurrent edits.
+export const draftContentHash = (draft: Draft): string =>
+  intentHash({ ...draft, revision: 0, assets: [] });
 // Replaying a command must allocate the same entity IDs, including concurrent retries.
 export function commandIds(commandId: string): IdFactory {
   let ordinal = 0;
