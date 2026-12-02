@@ -1,5 +1,10 @@
 import type { DraftAsset } from "@/domains/stories/model/schema";
-import type { SceneDocument, StudioScene, SaveScene } from "../model/schema";
+import type {
+  SceneDocument,
+  StudioScene,
+  StudioContext,
+  SaveScene,
+} from "../model/schema";
 import { validateSceneDocument } from "../model/validation";
 import { SceneHistory } from "../model/history";
 import { SceneSaveQueue, type RecoveryRecord } from "../model/save-queue";
@@ -31,6 +36,10 @@ export class SceneSession {
   private _source: StudioScene;
   get source() {
     return this._source;
+  }
+  private editGroup: { key: string; at: number } | null = null;
+  finishEdit() {
+    this.editGroup = null;
   }
   private history: SceneHistory;
   private queue: SceneSaveQueue;
@@ -118,24 +127,37 @@ export class SceneSession {
       });
     return this.localWrites;
   }
-  private accept(document: SceneDocument) {
+  private accept(document: SceneDocument, merge = false) {
     if (this.status === "invalid") this.status = "ready";
-    this.history.push(document);
+    this.history.push(document, merge);
     this.queue.edit(this.history.present);
     void this.checkpoint();
     this.publish();
   }
-  command(command: StudioCommand) {
+  command(command: StudioCommand, editKey?: string) {
     const result = applyStudioCommand(
       this.history.present,
       command,
       this.source,
       this.ports.id,
     );
-    if (result.ok) this.accept(result.value);
+    if (result.ok) {
+      const at = this.ports.now(),
+        merge =
+          command.type === "block.update" &&
+          !!editKey &&
+          this.editGroup?.key === editKey &&
+          at - this.editGroup.at < 1000;
+      this.editGroup =
+        editKey && command.type === "block.update"
+          ? { key: editKey, at }
+          : null;
+      this.accept(result.value, merge);
+    }
     return result;
   }
   paste(input: unknown) {
+    this.finishEdit();
     const result = pasteBlocks(
       this.history.present,
       input,
@@ -146,11 +168,13 @@ export class SceneSession {
     return result;
   }
   replace(document: SceneDocument) {
+    this.finishEdit();
     const result = validateSceneDocument(document, this.source);
     if (result.ok) this.accept(result.value);
     return result;
   }
   undo() {
+    this.finishEdit();
     if (this.history.undo()) {
       this.queue.edit(this.history.present);
       void this.checkpoint();
@@ -158,6 +182,7 @@ export class SceneSession {
     }
   }
   redo() {
+    this.finishEdit();
     if (this.history.redo()) {
       this.queue.edit(this.history.present);
       void this.checkpoint();
@@ -189,13 +214,13 @@ export class SceneSession {
       canonicalJson(record.document) === canonicalJson(this.queue.base)
     );
   }
-  async importResource(
-    upload: (
+  private async resourceTransaction<T>(
+    operation: (
       revision: number,
       source: StudioScene,
       document: SceneDocument,
-    ) => Promise<{ asset: DraftAsset; revision: number }>,
-  ) {
+    ) => Promise<{ context: StudioContext; value: T }>,
+  ): Promise<T> {
     if (this.closed || this.resourceInFlight) throw new Error("unavailable");
     await this.flush();
     if (
@@ -211,32 +236,20 @@ export class SceneSession {
     this.status = "saving";
     this.publish();
     try {
-      const result = await upload(baseRevision, this.source, base);
+      const result = await operation(baseRevision, this.source, base);
       if (
         this.closed ||
-        !Number.isSafeInteger(result.revision) ||
-        result.revision < baseRevision ||
-        result.asset.state !== "ready"
+        !Number.isSafeInteger(result.context.revision) ||
+        result.context.revision < baseRevision ||
+        result.context.storyId !== this.source.context.storyId
       )
         throw new Error("invalid");
-      this._source = {
-        ...this.source,
-        context: {
-          ...this.source.context,
-          revision: result.revision,
-          assets: [
-            ...this.source.context.assets.filter(
-              (a) => a.id !== result.asset.id,
-            ),
-            result.asset,
-          ],
-        },
-      };
+      this._source = { ...this.source, context: result.context };
       // Keep local edits, the acknowledged server base and undo history intact.
-      this.queue.revision = result.revision;
+      this.queue.revision = result.context.revision;
       this.status = "ready";
       await this.checkpoint();
-      return result.asset;
+      return result.value;
     } catch (error) {
       this.status =
         error instanceof Error && error.message === "conflict"
@@ -247,6 +260,47 @@ export class SceneSession {
       this.resourceInFlight = false;
       this.publish();
     }
+  }
+  importResource(
+    upload: (
+      revision: number,
+      source: StudioScene,
+      document: SceneDocument,
+    ) => Promise<{ asset: DraftAsset; revision: number }>,
+  ) {
+    return this.resourceTransaction(async (revision, source, document) => {
+      const result = await upload(revision, source, document);
+      if (result.asset.state !== "ready") throw new Error("invalid");
+      return {
+        context: {
+          ...source.context,
+          revision: result.revision,
+          assets: [
+            ...source.context.assets.filter((a) => a.id !== result.asset.id),
+            result.asset,
+          ],
+        },
+        value: result.asset,
+      };
+    });
+  }
+  changeResources(
+    change: (
+      revision: number,
+      source: StudioScene,
+      document: SceneDocument,
+    ) => Promise<StudioScene>,
+  ) {
+    return this.resourceTransaction(async (revision, source, document) => {
+      const result = await change(revision, source, document);
+      if (
+        result.scene.id !== source.scene.id ||
+        canonicalJson(result.scene.graph) !== canonicalJson(document.graph) ||
+        canonicalJson(result.layout) !== canonicalJson(document.layout)
+      )
+        throw new Error("conflict");
+      return { context: result.context, value: result };
+    });
   }
   flush = (): Promise<void> => {
     if (this.closed || this.resourceInFlight) return Promise.resolve();

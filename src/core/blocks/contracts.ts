@@ -98,6 +98,7 @@ export interface BlockDefinition<Config> {
   readonly category: "communication" | "logic" | "immersion" | "system";
   readonly schema: z.ZodType<Config>;
   ports(config: DeepReadonly<Config>): readonly Port[];
+  draftPorts?(input: unknown): readonly Port[];
   validate(
     config: DeepReadonly<Config>,
     context: BlockValidationContext,
@@ -120,6 +121,7 @@ export interface BlockModule {
   readonly version: number;
   readonly category: BlockDefinition<unknown>["category"];
   prepare(input: unknown): Result<PreparedBlock>;
+  draftPorts(input: unknown): readonly Port[];
 }
 export interface BlockRegistry {
   readonly modules: readonly Pick<
@@ -127,4 +129,5 @@ export interface BlockRegistry {
     "type" | "version" | "category"
   >[];
   prepare(block: NarrativeBlock): Result<PreparedBlock>;
+  draftPorts(block: NarrativeBlock): readonly Port[];
 }

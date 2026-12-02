@@ -7,6 +7,7 @@ export const chapterWaitBlock = defineBlock({
   category: "system",
   schema: chapterWaitSchema,
   ports: () => [],
+  draftPorts: () => [],
   validate: () => [],
   execute: executeChapterWait,
 });

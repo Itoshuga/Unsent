@@ -7,6 +7,7 @@ export const imageBlock = defineBlock({
   category: "communication",
   schema: imageSchema,
   ports: () => [{ id: "next", required: true }],
+  draftPorts: () => [{ id: "next", required: true }],
   validate(config, { story }) {
     const issues = [];
     if (

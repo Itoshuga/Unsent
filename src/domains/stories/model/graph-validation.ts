@@ -1,3 +1,4 @@
+import { validDraftReferences } from "./draft-references";
 import { builtinRegistry } from "@/core/blocks/builtins";
 import { diagnostic, type Diagnostic } from "@/core/shared/diagnostics";
 import type { StoryIndex } from "@/core/story/schema";
@@ -51,7 +52,25 @@ export function validateDraftGraph(
       blockId: block.id,
     };
     const prepared = builtinRegistry.prepare(block);
-    if (!prepared.ok)
+    if (block.draft) {
+      if (
+        !block.config ||
+        typeof block.config !== "object" ||
+        Array.isArray(block.config) ||
+        !validDraftReferences(block.config, story)
+      )
+        issues.push(diagnostic("draft.references_invalid", [], address));
+      if (
+        !builtinRegistry.modules.some(
+          (m) => m.type === block.type && m.version === block.version,
+        )
+      )
+        issues.push(diagnostic("block.unsupported_version", [], address));
+      const ports = new Set(builtinRegistry.draftPorts(block).map((p) => p.id));
+      for (const port of edgePorts.get(block.id) ?? [])
+        if (!ports.has(port))
+          issues.push(diagnostic("draft.graph_invalid", [], address));
+    } else if (!prepared.ok)
       issues.push(
         ...prepared.diagnostics.map((issue) => ({ ...issue, address })),
       );

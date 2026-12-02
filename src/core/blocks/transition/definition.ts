@@ -8,6 +8,7 @@ export const transitionBlock = defineBlock({
   category: "system",
   schema: transitionSchema,
   ports: () => [],
+  draftPorts: () => [],
   validate({ target }, { story }) {
     if (story.sceneChapters.get(target.sceneId) !== target.chapterId)
       return [diagnostic("transition.invalid_scene", ["target"])];

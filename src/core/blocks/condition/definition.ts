@@ -11,6 +11,10 @@ export const conditionBlock = defineBlock({
     { id: "true", required: true },
     { id: "false", required: true },
   ],
+  draftPorts: () => [
+    { id: "true", required: true },
+    { id: "false", required: true },
+  ],
   validate: (config, { story, address }) =>
     validateExpression(config.expression, story.variables, address.sceneId),
   execute: executeCondition,

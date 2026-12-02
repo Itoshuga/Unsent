@@ -25,6 +25,12 @@ export function createBlockRegistry(
         Object.freeze({ type, version, category }),
       ),
     ),
+    draftPorts(block: NarrativeBlock) {
+      return (
+        index.get(`${block.type}@${block.version}`)?.draftPorts(block.config) ??
+        []
+      );
+    },
     prepare(block: NarrativeBlock): Result<PreparedBlock> {
       const blockModule = index.get(`${block.type}@${block.version}`);
       return blockModule

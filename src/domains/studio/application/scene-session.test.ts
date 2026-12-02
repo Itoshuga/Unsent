@@ -241,3 +241,94 @@ it("allows a failed image import to be retried", async () => {
   expect(session.source.context.assets).toEqual([imageAsset]);
   expect(session.getSnapshot()).toMatchObject({ revision: 2, dirty: false });
 });
+
+it("groups typing into one undo step and starts a new step on focus changes", () => {
+  const { session } = fixture(async () => {
+    throw Error("No write expected");
+  });
+  add(session, "delay");
+  const update = (durationMs: number) =>
+    session.command(
+      {
+        type: "block.update",
+        block: {
+          id: "delay",
+          type: "delay",
+          version: 1,
+          config: { durationMs, mode: "active" },
+        },
+      },
+      "delay",
+    );
+  update(1);
+  update(12);
+  update(125);
+  session.undo();
+  expect(session.getSnapshot().document.graph.blocks[0]?.config).toMatchObject({
+    durationMs: 0,
+  });
+  session.redo();
+  expect(session.getSnapshot().document.graph.blocks[0]?.config).toMatchObject({
+    durationMs: 125,
+  });
+  session.finishEdit();
+  update(500);
+  session.undo();
+  expect(session.getSnapshot().document.graph.blocks[0]?.config).toMatchObject({
+    durationMs: 125,
+  });
+});
+it("adopts new characters without losing edits made while the resource transaction is in flight", async () => {
+  const requests: SaveScene[] = [];
+  const { session, source } = fixture(async (request) => {
+    requests.push(request);
+    return {
+      storyId: source.context.storyId,
+      sceneId: source.scene.id,
+      revision: request.expectedRevision + 1,
+      intentHash: "a".repeat(64),
+    };
+  });
+  add(session, "first");
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const resource = session.changeResources(async (revision, current, base) => {
+    await wait;
+    return {
+      ...current,
+      scene: { ...current.scene, graph: base.graph },
+      layout: base.layout,
+      context: {
+        ...current.context,
+        revision: revision + 1,
+        characters: [
+          ...current.context.characters,
+          {
+            ...current.context.characters[0]!,
+            id: "emma",
+            displayName: "Emma",
+          },
+        ],
+      },
+    };
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  add(session, "later");
+  await session.flush();
+  expect(requests).toHaveLength(1);
+  release();
+  await resource;
+  expect(session.source.context.characters.some((c) => c.id === "emma")).toBe(
+    true,
+  );
+  expect(session.getSnapshot()).toMatchObject({
+    revision: 2,
+    dirty: true,
+    canUndo: true,
+  });
+  expect(session.getSnapshot().document.graph.blocks).toHaveLength(2);
+  await session.flush();
+  expect(requests[1]?.expectedRevision).toBe(2);
+});

@@ -11,6 +11,12 @@ export function toNarrativeDocument(draft: Draft): Result<StoryDocument> {
   const scene = chapter?.scenes.find(({ id }) => id === draft.entrySceneId);
   if (!chapter || !scene?.graph.entryBlockId)
     return { ok: false, diagnostics: [diagnostic("draft.not_playable")] };
+  if (
+    draft.chapters.some((c) =>
+      c.scenes.some((s) => s.graph.blocks.some((b) => b.draft)),
+    )
+  )
+    return { ok: false, diagnostics: [diagnostic("studio.block_incomplete")] };
   const validated = validateStory(
     {
       formatVersion: "1.0.0",

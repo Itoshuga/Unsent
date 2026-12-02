@@ -1,4 +1,4 @@
-import type { NarrativeBlock } from "@/core/story/schema";
+import type { DraftBlock as NarrativeBlock } from "@/domains/stories/model/schema";
 import { builtinRegistry } from "@/core/blocks/builtins";
 import {
   diagnostic,
@@ -15,6 +15,7 @@ export type StudioCommand =
       block: NarrativeBlock;
       position: Point;
       after?: { blockId: string; portId: string };
+      before?: { blockId: string };
     }
   | { type: "block.update"; block: NarrativeBlock }
   | { type: "blocks.remove"; ids: readonly string[] }
@@ -27,7 +28,11 @@ export function ports(
   block: NarrativeBlock,
 ): readonly { id: string; required: boolean }[] {
   const parsed = builtinRegistry.prepare(block);
-  return parsed.ok ? parsed.value.ports : [];
+  return block.draft
+    ? builtinRegistry.draftPorts(block)
+    : parsed.ok
+      ? parsed.value.ports
+      : [];
 }
 export function applyStudioCommand(
   before: SceneDocument,
@@ -52,6 +57,27 @@ export function applyStudioCommand(
           command.position.id !== command.block.id
         )
           throw new NarrativeFault("studio.duplicate_id");
+        if (command.before) {
+          if (command.after)
+            throw new NarrativeFault("studio.insertion_ambiguous");
+          const target = block(command.before.blockId),
+            incoming = edges.filter((e) => e.toBlockId === target.id),
+            output = ports(command.block);
+          if (incoming.length > 1 || output.length !== 1)
+            throw new NarrativeFault("studio.insertion_ambiguous");
+          edges = edges.map((e) =>
+            e.toBlockId === target.id
+              ? { ...e, toBlockId: command.block.id }
+              : e,
+          );
+          edges.push({
+            id: id(),
+            fromBlockId: command.block.id,
+            fromPortId: output[0]!.id,
+            toBlockId: target.id,
+          });
+          if (entry === target.id) entry = command.block.id;
+        }
         if (command.after) {
           const from = block(command.after.blockId);
           if (!ports(from).some((p) => p.id === command.after?.portId))

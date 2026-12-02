@@ -7,6 +7,7 @@ export const delayBlock = defineBlock({
   category: "immersion",
   schema: delaySchema,
   ports: () => [{ id: "next", required: true }],
+  draftPorts: () => [{ id: "next", required: true }],
   validate: () => [],
   execute: executeDelay,
   resume: resumeDelay,

@@ -103,6 +103,14 @@ export function sceneProblems(graph: StudioGraph): Diagnostic[] {
     graph.edges.map((e) => `${e.fromBlockId}:${e.fromPortId}`),
   );
   for (const node of graph.blocks) {
+    if (node.draft)
+      problems.push(
+        diagnostic("studio.block_incomplete", [], {
+          chapterId: "",
+          sceneId: graph.sceneId,
+          blockId: node.id,
+        }),
+      );
     if (!seen.has(node.id))
       problems.push({
         ...diagnostic("studio.unreachable"),

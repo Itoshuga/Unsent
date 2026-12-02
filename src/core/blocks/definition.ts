@@ -9,6 +9,7 @@ export function defineBlock<Config>(
     type: definition.type,
     version: definition.version,
     category: definition.category,
+    draftPorts: (input: unknown) => definition.draftPorts?.(input) ?? [],
     prepare(input: unknown) {
       const parsed = parseData(definition.schema, input);
       if (!parsed.ok)

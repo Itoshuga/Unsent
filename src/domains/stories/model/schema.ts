@@ -19,9 +19,13 @@ export const draftCharacterSchema = characterSchema.extend({
     .regex(/^#[0-9a-f]{6}$/i)
     .default("#386b34"),
 });
+export const draftBlockSchema = blockSchema.extend({
+  draft: z.literal(true).optional(),
+});
+export type DraftBlock = DeepReadonly<z.infer<typeof draftBlockSchema>>;
 export const draftGraphSchema = graphSchema.extend({
   entryBlockId: identifierSchema.nullable(),
-  blocks: z.array(blockSchema).max(20_000),
+  blocks: z.array(draftBlockSchema).max(20_000),
 });
 export const draftSceneSchema = z.strictObject({
   id: identifierSchema,

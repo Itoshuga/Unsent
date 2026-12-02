@@ -16,9 +16,9 @@ export class SceneHistory {
   get canRedo() {
     return this.future.length > 0;
   }
-  push(next: SceneDocument) {
+  push(next: SceneDocument, merge = false) {
     if (fingerprint(next) === fingerprint(this.present)) return false;
-    this.past.push(this.present);
+    if (!merge || !this.past.length) this.past.push(this.present);
     this.present = next;
     this.future = [];
     let bytes = this.past.reduce((n, s) => n + fingerprint(s).length * 2, 0);

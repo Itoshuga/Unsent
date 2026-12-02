@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blockSchema } from "@/core/story/schema";
+import { draftBlockSchema } from "@/domains/stories/model/schema";
 import { draftGraphSchema } from "@/domains/stories/model/schema";
 import { parseData } from "@/core/shared/json";
 import { diagnostic, type Result } from "@/core/shared/diagnostics";
@@ -10,7 +10,7 @@ export const clipboardSchema = z.strictObject({
   version: z.literal(1),
   storyId: z.uuid(),
   sceneId: z.string(),
-  blocks: z.array(blockSchema).min(1).max(20_000),
+  blocks: z.array(draftBlockSchema).min(1).max(20_000),
   edges: draftGraphSchema.shape.edges,
   positions: z.array(pointSchema).max(20_000),
 });

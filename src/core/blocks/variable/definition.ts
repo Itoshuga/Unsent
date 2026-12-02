@@ -14,6 +14,7 @@ export const assignmentBlock = defineBlock({
   category: "logic",
   schema: assignmentSchema,
   ports: () => [{ id: "next", required: true }],
+  draftPorts: () => [{ id: "next", required: true }],
   validate(config, { story, address }) {
     const definition = story.variables.find(
       (item) =>

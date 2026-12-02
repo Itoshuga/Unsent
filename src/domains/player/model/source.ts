@@ -70,6 +70,20 @@ export function sourceFromDraft(
         })),
     }))
     .filter((c) => c.scenes.length);
+  const unfinished = chapters.flatMap((c) =>
+    c.scenes.flatMap((s) =>
+      s.graph.blocks
+        .filter((b) => b.draft)
+        .map((b) =>
+          diagnostic("studio.block_incomplete", [], {
+            chapterId: c.id,
+            sceneId: s.id,
+            blockId: b.id,
+          }),
+        ),
+    ),
+  );
+  if (unfinished.length) return { ok: false, diagnostics: unfinished };
   const available = ["messages", "contacts", "notifications", "settings"];
   if (draft.settings.enabledApps.some((id) => !available.includes(id)))
     return { ok: false, diagnostics: [diagnostic("phone.apps_unsupported")] };

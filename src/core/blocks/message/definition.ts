@@ -9,6 +9,7 @@ export const messageBlock = defineBlock({
   category: "communication",
   schema: messageSchema,
   ports: () => [{ id: "next", required: true }],
+  draftPorts: () => [{ id: "next", required: true }],
   validate(config, { story }) {
     const conversation = story.conversations.get(config.conversationId);
     if (!conversation)

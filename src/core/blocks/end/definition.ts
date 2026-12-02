@@ -7,6 +7,7 @@ export const endingBlock = defineBlock({
   category: "system",
   schema: endingSchema,
   ports: () => [],
+  draftPorts: () => [],
   validate: () => [],
   execute: executeEnding,
 });
