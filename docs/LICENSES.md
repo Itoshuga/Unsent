@@ -59,3 +59,17 @@ Aucun média, police ou son tiers ajouté ; le symbole typographique et les styl
 ## Ressources ajoutées en phase 5
 
 Le son de notification est synthétisé par le code du projet avec Web Audio, sans fichier audio tiers ni bibliothèque supplémentaire. Les captures de recette du Player utilisent une histoire originale synthétique et une image unie générée pour les tests ; elles ne présentent pas une œuvre communautaire publiée. Aucune dépendance ou police nouvelle n’est ajoutée ; l’inventaire npm verrouillé reste inchangé.
+
+### Vidéo d’accueil fournie par le propriétaire
+
+Le 2 décembre 2026, le propriétaire a transmis `7280532-uhd_3840_2160_25fps.mp4` avec demande explicite d’intégration en fond du hero. Source : 3840 × 2160, 25 images/s, 19,32 secondes ; SHA-256 `dd74d9af964dba06e4954a1e0a4e676a9d71afb2ecaeebfcfc500922c4a252a5`. Aucun auteur, site de stock ou régime de licence tiers n’est inféré du nom du fichier. Comme pour le logo, l’autorisation d’intégration est explicite ; les justificatifs de droits et d’attribution pour la diffusion commerciale restent à rattacher à cet inventaire.
+
+Trois dérivés sont versionnés dans `public/media/`, sans l’original ni les fichiers intermédiaires :
+
+| Actif | Traitement | SHA-256 |
+| --- | --- | --- |
+| `intro-desktop.mp4` | H.264, 1920 × 1080, 25 images/s, cible 1,2 Mbit/s, piste vidéo seule, démarrage progressif | `c65a88c53a0b41e15f047dc9ccf5d5c76d6bce7d601ee8b1fcd3e2134d318309` |
+| `intro-mobile.mp4` | H.264, 1280 × 720, 25 images/s, cible 650 kbit/s, piste vidéo seule, démarrage progressif | `99545acd30ebd7928b27ec1bb02cf25255c72de09c59979f4fc2490cd8f1a10a` |
+| `intro-still.webp` | Image du dérivé desktop à 19,24 s, 1920 × 1080, qualité WebP 88 | `4eaea566f72500f53ce5a57d0d1166c7ffed5fa6fe734c5c5bed52f8e4af7213` |
+
+Le transcodage a été effectué avec AVFoundation fourni par macOS ; aucune dépendance d’exécution supplémentaire n’a été installée. Les séquences d’illustration du téléphone et du Studio sont des compositions HTML/CSS/SVG originales, explicitement présentées comme des exemples et sans ressources provenant d’un autre jeu.
