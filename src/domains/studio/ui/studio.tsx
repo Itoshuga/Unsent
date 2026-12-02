@@ -1,5 +1,6 @@
 "use client";
 import "./editing.css";
+import "./workspace-shell.css";
 import { useState } from "react";
 import { StudioPreview } from "./preview";
 import Link from "next/link";
@@ -45,10 +46,10 @@ export function Studio(props: {
         tabIndex={-1}
         onKeyDown={editor.keyDown}
       >
-        <StudioToolbar editor={editor} />
+        <StudioToolbar editor={editor} onPreview={() => setPreview(true)} />
         <StudioAlerts editor={editor} />
         <StudioWorkspace editor={editor} />
-        <StudioFooter editor={editor} onPreview={() => setPreview(true)} />
+        <StudioFooter editor={editor} />
       </main>
       {preview && (
         <StudioPreview

@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  ArrowUpRight,
+  Users,
   CornerDownLeft,
   MessageSquare,
   ChevronDown,
@@ -12,6 +11,7 @@ import type { WritingInput } from "../model/writing";
 import { ports } from "../model/commands";
 import { sequencePath } from "../model/projection";
 import { studioCopy } from "./copy";
+import { sequenceCopy } from "./sequence-copy";
 import { Field } from "./blocks/shared";
 import { blockLabel, portLabel } from "./labels";
 import { BlockSelect } from "./block-select";
@@ -21,6 +21,7 @@ export function QuickWriter({
   locale,
   selected,
   compact,
+  onResources,
   onWrite,
   onDirty,
 }: {
@@ -29,26 +30,33 @@ export function QuickWriter({
   locale: Locale;
   selected: string | undefined;
   compact: boolean;
+  onResources: () => void;
   onWrite: (input: WritingInput) => boolean;
   onDirty: (draft: WritingInput | null) => void;
 }) {
-  const t = studioCopy(locale),
-    first = source.context.conversations[0];
-  const [conversationId, setConversation] = useState(first?.id ?? ""),
-    [senderId, setSender] = useState(
-      first?.participantIds.find(
-        (id) => id !== source.context.settings.playerCharacterId,
-      ) ??
-        first?.participantIds[0] ??
-        "",
-    ),
+  const t = studioCopy(locale);
+  const s = sequenceCopy(locale);
+  const [pickedConversation, setConversation] = useState(""),
+    [pickedSender, setSender] = useState(""),
     [text, setText] = useState(""),
     [batch, setBatch] = useState(false),
     [placement, setPlacement] = useState("auto");
-  const conversation = source.context.conversations.find(
-      (c) => c.id === conversationId,
+  const conversation =
+    source.context.conversations.find(
+      (chat) => chat.id === pickedConversation,
+    ) ?? source.context.conversations[0];
+  const conversationId = conversation?.id ?? "";
+  const senderId = conversation?.participantIds.includes(pickedSender)
+    ? pickedSender
+    : (conversation?.participantIds.find(
+        (id) => id !== source.context.settings.playerCharacterId,
+      ) ??
+      conversation?.participantIds[0] ??
+      "");
+  const path = useMemo(
+      () => sequencePath(document.graph, document.graph.entryBlockId),
+      [document.graph],
     ),
-    path = sequencePath(document.graph, document.graph.entryBlockId),
     tail = selected ?? path.ids.at(-1),
     node = document.graph.blocks.find((b) => b.id === tail),
     output = node ? ports(node) : [];
@@ -56,11 +64,15 @@ export function QuickWriter({
     node && output.length === 1
       ? { blockId: node.id, portId: output[0]!.id }
       : undefined;
-  const targets = document.graph.blocks.flatMap((b) =>
-    ports(b).map((p) => ({
-      id: `${b.id}:${p.id}`,
-      label: `${blockLabel(b, source, locale)} / ${portLabel(b, p.id, locale)}`,
-    })),
+  const targets = useMemo(
+    () =>
+      document.graph.blocks.flatMap((b) =>
+        ports(b).map((p) => ({
+          id: `${b.id}:${p.id}`,
+          label: `${blockLabel(b, source, locale)} / ${portLabel(b, p.id, locale)}`,
+        })),
+      ),
+    [document.graph.blocks, locale, source],
   );
   function input(
     overrides: Partial<WritingInput> = {},
@@ -105,13 +117,15 @@ export function QuickWriter({
       </summary>
       {!source.context.conversations.length ? (
         <p className="studio-writer-empty">
-          {t.noConversation}{" "}
-          <Link
-            href={`/${locale}/stories/${source.context.storyId}?view=conversations`}
+          {s.writerConversation}{" "}
+          <button
+            type="button"
+            className="sequence-quiet-button"
+            onClick={onResources}
           >
+            <Users size={15} />
             {t.projectResources}
-            <ArrowUpRight size={14} />
-          </Link>
+          </button>
         </p>
       ) : (
         <form
@@ -205,6 +219,7 @@ export function QuickWriter({
             <Field label={t.text}>
               <textarea
                 required
+                placeholder={s.placeholder}
                 rows={2}
                 maxLength={batch ? 400000 : 8000}
                 value={text}

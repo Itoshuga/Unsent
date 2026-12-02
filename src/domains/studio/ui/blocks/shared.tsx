@@ -64,23 +64,27 @@ export function ConversationFields({
   source,
   locale,
   withSender = false,
-}: BlockEditorProps & { withSender?: boolean }) {
+  requirePlayer = false,
+}: BlockEditorProps & { withSender?: boolean; requirePlayer?: boolean }) {
   const t = studioCopy(locale),
     c = record(config),
-    conversation = source.context.conversations.find(
-      (x) => x.id === c.conversationId,
-    );
+    conversations = requirePlayer
+      ? source.context.conversations.filter((item) =>
+          item.participantIds.includes(
+            source.context.settings.playerCharacterId,
+          ),
+        )
+      : source.context.conversations,
+    conversation = conversations.find((x) => x.id === c.conversationId);
   return (
-    <>
+    <div className="conversation-fields" data-with-sender={withSender}>
       <Field label={t.conversation}>
         <select
           required
-          disabled={!source.context.conversations.length}
+          disabled={!conversations.length}
           value={text(c.conversationId)}
           onChange={(e) => {
-            const next = source.context.conversations.find(
-              (x) => x.id === e.target.value,
-            );
+            const next = conversations.find((x) => x.id === e.target.value);
             onChange({
               ...c,
               conversationId: e.target.value,
@@ -100,13 +104,13 @@ export function ConversationFields({
           }}
         >
           <option value="">
-            {source.context.conversations.length
+            {conversations.length
               ? t.choose
               : locale === "fr"
                 ? "Aucune conversation"
                 : "No conversations"}
           </option>
-          {source.context.conversations.map((x) => (
+          {conversations.map((x) => (
             <option key={x.id} value={x.id}>
               {x.title}
             </option>
@@ -132,6 +136,6 @@ export function ConversationFields({
           </select>
         </Field>
       )}
-    </>
+    </div>
   );
 }

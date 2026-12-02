@@ -122,6 +122,8 @@ export function useStudioEditor({
     return () => channel.close();
   }, [session, ownerId]);
   const [editorPlacement, setEditorPlacement] = useState(initialPlacement);
+  const [inspectHere, setInspectHere] = useState(false);
+  const placement = inspectHere ? "sidebar" : editorPlacement;
   const [savingPlacement, setSavingPlacement] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
 
@@ -139,6 +141,7 @@ export function useStudioEditor({
         setMessage(studioPreferencesCopy(locale).unavailable);
       else {
         setEditorPlacement(result.value);
+        setInspectHere(false);
         setMobilePanel(null);
         setRight(true);
       }
@@ -172,7 +175,10 @@ export function useStudioEditor({
     }),
     [editingSource, document.graph],
   );
-  const selected = document.graph.blocks.find((b) => b.id === selection.at(-1)),
+  const selected =
+      selection.length === 1
+        ? document.graph.blocks.find((b) => b.id === selection[0])
+        : undefined,
     problems = useMemo(() => sceneProblems(document.graph), [document.graph]);
   useEffect(() => {
     const unload = (e: BeforeUnloadEvent) => {
@@ -189,24 +195,13 @@ export function useStudioEditor({
     window.addEventListener("beforeunload", unload);
     return () => window.removeEventListener("beforeunload", unload);
   }, [session, formDirty]);
-  useEffect(() => {
-    if (!small || !mobilePanel) return;
-    const previous = window.document.activeElement;
-    const panel =
-      rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
-    panel
-      ?.querySelector<HTMLElement>("button,input,select,textarea,a[href]")
-      ?.focus();
-    return () => {
-      if (previous instanceof HTMLElement) previous.focus();
-    };
-  }, [small, mobilePanel]);
+  // The writer stays mounted across views and panels. Only a pending file
+  // belongs to a block form that may be unmounted by this interaction.
   function discardForm() {
     if (importingImage) return false;
-    if (formDirty && !window.confirm(t.confirmForm)) return false;
-    if (formDirty) {
+    if (pendingImage && !window.confirm(t.confirmForm)) return false;
+    if (pendingImage) {
       setPendingImage(false);
-      setWriterDraft(null);
       setFormEpoch((n) => n + 1);
     }
     return true;
@@ -218,7 +213,7 @@ export function useStudioEditor({
   }
   function closeResources() {
     setResourcesOpen(false);
-    if (small && editorPlacement === "sidebar" && selected)
+    if (small && placement === "sidebar" && selected)
       setMobilePanel("inspector");
   }
   function canNavigate() {
@@ -247,17 +242,18 @@ export function useStudioEditor({
     ) {
       if (show && ids.length) {
         setRight(true);
-        if (small && editorPlacement === "sidebar") setMobilePanel("inspector");
+        if (small && placement === "sidebar") setMobilePanel("inspector");
       }
-      return;
+      return true;
     }
-    if (!discardForm()) return;
+    if (!discardForm()) return false;
     setSelection(ids);
     setMessage("");
     if (show && ids.length) {
       setRight(true);
-      if (small && editorPlacement === "sidebar") setMobilePanel("inspector");
+      if (small && placement === "sidebar") setMobilePanel("inspector");
     }
+    return true;
   }
   function command(value: StudioCommand) {
     if (value.type !== "layout" && !discardForm()) return false;
@@ -288,8 +284,9 @@ export function useStudioEditor({
       session.source,
       current.graph,
     );
-    let placement = target ?? (insertion ? { after: insertion } : undefined);
-    if (!placement && mode === "sequence") {
+    let insertionTarget =
+      target ?? (insertion ? { after: insertion } : undefined);
+    if (!insertionTarget && mode === "sequence") {
       const path = sequencePath(
         current.graph,
         trail.at(-1) ?? current.graph.entryBlockId,
@@ -298,12 +295,14 @@ export function useStudioEditor({
         current.graph.blocks.find((b) => b.id === selection.at(-1)) ??
         current.graph.blocks.find((b) => b.id === path.ids.at(-1));
       if (previous && ports(previous).length === 1)
-        placement = {
+        insertionTarget = {
           after: { blockId: previous.id, portId: ports(previous)[0]!.id },
         };
     }
-    const point = placement?.after
-      ? current.layout.nodes.find((n) => n.id === placement.after!.blockId)
+    const point = insertionTarget?.after
+      ? current.layout.nodes.find(
+          (n) => n.id === insertionTarget.after!.blockId,
+        )
       : undefined;
     const center = canvasApi.current?.center() ?? { x: 80, y: 80 };
     let at =
@@ -332,7 +331,7 @@ export function useStudioEditor({
       type: "block.add",
       block,
       position: { id, ...at },
-      ...placement,
+      ...insertionTarget,
     });
     if (
       !result.ok &&
@@ -352,8 +351,7 @@ export function useStudioEditor({
     setInsertion(null);
     setSelection([id]);
     setRight(true);
-    if (small)
-      setMobilePanel(editorPlacement === "sidebar" ? "inspector" : null);
+    if (small) setMobilePanel(placement === "sidebar" ? "inspector" : null);
     if (
       mode === "sequence" &&
       !sequencePath(
@@ -381,6 +379,7 @@ export function useStudioEditor({
   function insert(blockId: string, portId: string) {
     if (!discardForm()) return;
     setInsertion({ blockId, portId });
+    if (placement === "dialog") setRight(false);
     setLeft("library");
     if (small) setMobilePanel("library");
   }
@@ -468,9 +467,15 @@ export function useStudioEditor({
     }
   }
   function revealBlock(id: string) {
-    select([id], true);
+    if (!select([id], true)) return;
     setReveal((previous) => ({ id, serial: (previous?.serial ?? 0) + 1 }));
-    setTrail([id]);
+    if (
+      !sequencePath(
+        document.graph,
+        trail.at(-1) ?? document.graph.entryBlockId,
+      ).ids.includes(id)
+    )
+      setTrail([...trail, id]);
     setQuery("");
   }
   function write(input: WritingInput) {
@@ -490,46 +495,41 @@ export function useStudioEditor({
     setSelection([result.value.graph.blocks.at(-1)!.id]);
     return true;
   }
+  function openLibrary() {
+    if (!discardForm()) return;
+    setInsertion(null);
+    setLeft("library");
+    if (small) setMobilePanel("library");
+  }
+  function toggleInspector() {
+    if (showRight) {
+      closePanel();
+      return;
+    }
+    if (!discardForm()) return;
+    setInspectHere(true);
+    setRight(true);
+    if (small) setMobilePanel("inspector");
+  }
   function openLeft(panel: "library" | "scenes") {
     if (!discardForm()) return;
+    setInsertion(null);
     if (small) setMobilePanel(mobilePanel === panel ? null : panel);
     else setLeft(left === panel ? null : panel);
   }
   function closePanel() {
-    if (discardForm()) {
-      setMobilePanel(null);
-      if (!small || editorPlacement !== "sidebar") setRight(false);
-    }
+    if (!discardForm()) return;
+    setInsertion(null);
+    setMobilePanel(null);
+    setInspectHere(false);
+    setRight(false);
   }
   function keyDown(e: KeyboardEvent<HTMLElement>) {
-    if (small && mobilePanel && e.key === "Tab") {
-      const panel =
-        rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
-      const items = Array.from(
-        panel?.querySelectorAll<HTMLElement>(
-          'button:not(:disabled),a[href],summary,input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
-        ) ?? [],
-      ).filter((element) => element.getClientRects().length > 0);
-      if (items?.length) {
-        const first = items[0]!,
-          last = items[items.length - 1]!;
-        if (e.shiftKey && window.document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && window.document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    }
-    if (e.key === "Escape" && mobilePanel) {
-      e.preventDefault();
-      closePanel();
-      return;
-    }
     if (
+      e.defaultPrevented ||
+      e.nativeEvent.isComposing ||
       (e.target as HTMLElement).closest(
-        "input,textarea,select,[contenteditable=true]",
+        "dialog,input,textarea,select,[contenteditable=true]",
       )
     )
       return;
@@ -560,8 +560,7 @@ export function useStudioEditor({
         : null
       : left,
     showRight =
-      editorPlacement === "sidebar" &&
-      (small ? mobilePanel === "inspector" : right),
+      placement === "sidebar" && (small ? mobilePanel === "inspector" : right),
     modal = small && mobilePanel !== null;
   const searchResults = query
     ? document.graph.blocks
@@ -573,9 +572,10 @@ export function useStudioEditor({
         .slice(0, 40)
     : [];
   const inspectorKey = `${selected?.id ?? "none"}:${formEpoch}`;
-  const inlineEditing = editorPlacement === "inline" && right;
-  const dialogEditing = editorPlacement === "dialog" && right && !!selected;
+  const inlineEditing = placement === "inline" && right;
+  const dialogEditing = placement === "dialog" && right && !!selected;
   const blockEditing = {
+    canNavigate,
     onClose: closePanel,
     activeId: inlineEditing ? (selected?.id ?? null) : null,
     onChange: editBlock,
@@ -606,7 +606,9 @@ export function useStudioEditor({
     problems,
     leftPanel,
     showRight,
-    editorOpen: small && editorPlacement === "sidebar" ? showRight : right,
+    toggleInspector,
+    openLibrary,
+    insertion,
     modal,
     query,
     fitSignal,
@@ -623,7 +625,6 @@ export function useStudioEditor({
     resourcesOpen,
     closeResources,
     resourceCommand,
-    setResourcesOpen,
     openResources,
     message,
     checksOpen,

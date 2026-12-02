@@ -1,79 +1,62 @@
-import { StudioPreferencesMenu } from "./preferences-menu";
 import Link from "next/link";
 import {
   ArrowLeft,
   ChevronRight,
   Layers,
   Boxes,
-  Undo2,
-  Redo2,
   List,
   Network,
-  AlignHorizontalJustifyStart,
-  Scan,
   PanelRight,
+  Play,
 } from "lucide-react";
 import { BrandMark } from "@/ui/brand-mark";
-import { arrangeGraph } from "../model/projection";
+import { playerCopy } from "@/domains/player/ui/copy";
 import { SaveIndicator } from "./session-status";
+import { StudioPreferencesMenu } from "./preferences-menu";
 import type { StudioEditor } from "./use-studio-editor";
-export function StudioToolbar({ editor }: { editor: StudioEditor }) {
-  const {
-    t,
-    modal,
-    recovery,
-    ready,
-    locale,
-    source,
-    canNavigate,
-    view,
-    leftPanel,
-    openLeft,
-    undo,
-    redo,
-    mode,
-    setPreferredView,
-    document,
-    command,
-    setFitSignal,
-    showRight,
-    discardForm,
-    small,
-    setMobilePanel,
-    setRight,
-  } = editor;
+
+export function StudioToolbar({
+  editor,
+  onPreview,
+}: {
+  editor: StudioEditor;
+  onPreview: () => void;
+}) {
+  const { t, locale, source, mode, canNavigate, leftPanel, showRight } = editor;
+  const blocked = !!editor.recovery || !editor.ready;
   return (
     <>
-      <header className="studio-topbar" inert={modal || !!recovery || !ready}>
+      <header className="studio-topbar" inert={blocked}>
         <Link
           className="studio-brand"
           href={`/${locale}/stories`}
+          aria-label={locale === "fr" ? "Mes histoires" : "My stories"}
           onNavigate={(e) => {
             if (!canNavigate()) e.preventDefault();
           }}
-          aria-label={t.back}
         >
           <BrandMark />
           <span>
-            unsent<small>STUDIO</small>
+            unsent<small>Studio</small>
           </span>
         </Link>
         <div className="studio-project-title">
-          <span>{source.context.metadata.title}</span>
+          <Link
+            className="studio-project-back"
+            href={`/${locale}/stories/${source.context.storyId}?view=chapters`}
+            title={t.back}
+            aria-label={t.back}
+            onNavigate={(e) => {
+              if (!canNavigate()) e.preventDefault();
+            }}
+          >
+            <ArrowLeft size={16} />
+            <span>{source.context.metadata.title}</span>
+          </Link>
           <ChevronRight size={14} />
           <h1>{source.scene.title}</h1>
         </div>
-        <SaveIndicator view={view} locale={locale} />
-        <Link
-          className="studio-project-back"
-          href={`/${locale}/stories/${source.context.storyId}?view=chapters`}
-          onNavigate={(e) => {
-            if (!canNavigate()) e.preventDefault();
-          }}
-        >
-          <ArrowLeft size={15} />
-          {t.back}
-        </Link>
+        <SaveIndicator view={editor.view} locale={locale} />
         <a
           className="studio-language"
           href={`/${locale === "fr" ? "en" : "fr"}/stories/${source.context.storyId}/studio/${source.scene.id}`}
@@ -84,106 +67,72 @@ export function StudioToolbar({ editor }: { editor: StudioEditor }) {
         >
           {locale === "fr" ? "EN" : "FR"}
         </a>
+        <StudioPreferencesMenu editor={editor} />
+        <button
+          className="studio-run"
+          onClick={onPreview}
+          aria-label={playerCopy(locale).simulation}
+          title={playerCopy(locale).simulation}
+        >
+          <Play size={15} />
+          <span>{locale === "fr" ? "Tester" : "Test"}</span>
+        </button>
       </header>
       <div
         className="studio-toolbar"
-        inert={modal || !!recovery || !ready}
         role="group"
         aria-label={t.tools}
+        inert={blocked}
       >
-        <div className="studio-toolbar-group">
+        <div className="studio-toolbar-group studio-panel-switch">
           <button
             className="studio-icon"
             title={t.scenes}
             aria-label={t.scenes}
             aria-pressed={leftPanel === "scenes"}
-            onClick={() => openLeft("scenes")}
+            onClick={() => editor.openLeft("scenes")}
           >
-            <Layers size={18} />
+            <Layers size={17} />
+            <span>{t.scenes}</span>
           </button>
           <button
             className="studio-icon"
             title={t.blocks}
             aria-label={t.blocks}
             aria-pressed={leftPanel === "library"}
-            onClick={() => openLeft("library")}
+            onClick={() => editor.openLeft("library")}
           >
-            <Boxes size={18} />
-          </button>
-          <span className="studio-divider" />
-          <button
-            className="studio-icon"
-            title={t.undo}
-            aria-label={t.undo}
-            disabled={!view.canUndo}
-            onClick={undo}
-          >
-            <Undo2 size={17} />
-          </button>
-          <button
-            className="studio-icon"
-            title={t.redo}
-            aria-label={t.redo}
-            disabled={!view.canRedo}
-            onClick={redo}
-          >
-            <Redo2 size={17} />
+            <Boxes size={17} />
+            <span>{t.blocks}</span>
           </button>
         </div>
         <div className="studio-view-switch">
           <button
-            aria-pressed={mode === "sequence"}
-            onClick={() => setPreferredView("sequence")}
-          >
-            <List size={16} />
-            <span>{t.sequence}</span>
-          </button>
-          <button
             aria-pressed={mode === "canvas"}
-            onClick={() => setPreferredView("canvas")}
+            onClick={() => editor.setPreferredView("canvas")}
           >
             <Network size={16} />
             <span>{t.canvas}</span>
           </button>
-        </div>
-        <div className="studio-toolbar-group studio-toolbar-end">
           <button
-            className="studio-icon"
-            title={t.arrange}
-            aria-label={t.arrange}
-            disabled={!document.graph.blocks.length}
-            onClick={() =>
-              command({ type: "layout", nodes: arrangeGraph(document.graph) })
-            }
+            aria-pressed={mode === "sequence"}
+            onClick={() => editor.setPreferredView("sequence")}
           >
-            <AlignHorizontalJustifyStart size={17} />
-          </button>
-          <button
-            className="studio-icon"
-            title={t.fit}
-            aria-label={t.fit}
-            disabled={mode !== "canvas"}
-            onClick={() => setFitSignal((n) => n + 1)}
-          >
-            <Scan size={17} />
-          </button>
-          <StudioPreferencesMenu editor={editor} />
-          <button
-            className="studio-icon"
-            title={showRight ? t.hideProperties : t.showProperties}
-            aria-label={showRight ? t.hideProperties : t.showProperties}
-            aria-pressed={editor.editorOpen}
-            disabled={!editor.selected}
-            onClick={() => {
-              if (!discardForm()) return;
-              if (small && editor.editorPlacement === "sidebar")
-                setMobilePanel(showRight ? null : "inspector");
-              else setRight(!editor.editorOpen);
-            }}
-          >
-            <PanelRight size={18} />
+            <List size={16} />
+            <span>{t.sequence}</span>
           </button>
         </div>
+        <button
+          className="studio-inspector-toggle studio-icon"
+          aria-pressed={showRight}
+          aria-label={showRight ? t.hideProperties : t.showProperties}
+          title={showRight ? t.hideProperties : t.showProperties}
+          disabled={!editor.document.graph.blocks.length}
+          onClick={editor.toggleInspector}
+        >
+          <PanelRight size={17} />
+          <span>{t.properties}</span>
+        </button>
       </div>
     </>
   );

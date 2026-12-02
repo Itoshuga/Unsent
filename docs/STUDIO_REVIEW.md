@@ -1,14 +1,24 @@
 # Refonte de l’édition dans le Studio
 
-Recette du 2 décembre 2026. Ajustement demandé après la phase 5 ; aucune phase de publication n’est commencée.
+## Éditer une scène
 
-## Parcours de création
+Depuis **Mes histoires**, ouvrez le Studio d’une scène. **Canvas** et **Séquence** donnent accès aux mêmes blocs, connexions et modifications. **Tester** lance la simulation de la scène.
 
-La bibliothèque ajoute immédiatement un bloc au double-clic, au clavier ou par glisser-déposer. Sur écran compact, une activation simple ajoute le bloc et ferme le panneau. Le canvas utilise la position du dépôt ; la séquence propose des zones avant et après les blocs. Une insertion linéaire conserve les connexions existantes et déplace le point d’entrée si nécessaire. Les insertions ambiguës créent un bloc indépendant avec une explication.
+### Sur le canvas
 
-Le bloc sélectionné expose ses propriétés directement dans les deux vues. La rédaction rapide reste disponible, repliée pour libérer l’espace. La bibliothèque est filtrable ; les poignées, l’état de configuration, les sorties et les commandes de fermeture sont explicites. Le canvas conserve déplacement, sélection multiple, connexions, recherche, disposition, mini-carte et historique partagé avec la séquence.
+Ouvrez **Blocs**, puis double-cliquez sur un type de bloc, utilisez son bouton **+** ou déposez-le sur la grille. Sélectionnez une carte pour modifier ses propriétés. Son en-tête sert à la déplacer. Pour relier deux blocs, partez de la sortie du premier et rejoignez l’entrée du second. Les outils en bas du canvas permettent de passer de la sélection au déplacement de la vue, de zoomer et de recadrer la scène.
 
-Les propriétés rejoignent immédiatement la session et son autosauvegarde. Il n’y a plus de confirmation « Insérer le bloc » ni « Appliquer » pour chaque changement. Une saisie continue forme une étape d’historique ; changer de champ ouvre une nouvelle étape. Annuler une propriété conserve le bloc sélectionné. Les sélecteurs et champs gardent une identité React stable pendant les changements.
+Le bouton **Propriétés** ouvre aussi un inspecteur indépendant de la préférence d’édition du compte. **Bloc à modifier** permet de passer directement d’un bloc à un autre. L’onglet **Connexions** donne accès aux destinations et à l’insertion entre deux étapes. La bibliothèque indique alors le point d’insertion.
+
+![Modification du message et de son expéditeur sur un écran de portable](reviews/studio-2026-12/canvas-message.png)
+
+### En séquence, sur téléphone
+
+Une scène vide propose **Écrire un message**. Chaque étape du chemin affiche son contenu avec son expéditeur et sa conversation lorsqu’ils sont renseignés. Touchez une étape pour la modifier. **Écrire le message suivant** prolonge le fil. **Insérer après** permet de choisir un autre type de bloc. À un embranchement, choisissez le chemin à suivre.
+
+**Parcourir** donne accès aux autres blocs de la scène, y compris les blocs indépendants. **Organiser** affiche les commandes de sélection et de déplacement des étapes. La rédaction rapide garde le texte en cours pendant la création d’une conversation. La barre du bas regroupe l’ajout, la recherche, l’historique et les autres actions de la scène.
+
+![Édition d’un message en mode Séquence sur téléphone](reviews/studio-2026-12/sequence-message.png)
 
 ## Conversation et expéditeur
 
@@ -18,13 +28,11 @@ Une fois la conversation choisie, la liste des expéditeurs contient ses partici
 
 Ce dialogue permet la création et la consultation des ressources partagées. Leur modification complète, leurs avatars et leur suppression restent dans les onglets Personnages et Conversations du projet.
 
-![Message et configuration dans la séquence](reviews/studio-2026-12/sequence-desktop.png)
-
 ## Préférence du compte
 
 **Compte → Votre espace de création** propose trois emplacements : dans le bloc, panneau latéral droit, fenêtre dédiée. Le menu de préférences du Studio permet également de changer ce réglage. Il est sauvegardé sur le compte, relu après navigation et conserve les autres métadonnées du profil. Les préférences d’apparence existantes restent disponibles.
 
-Sur tablette et mobile, le panneau latéral occupe l’espace de travail lorsqu’il est ouvert. Les fenêtres ont une hauteur limitée avec défilement, fermeture par Échap, gestion du focus et protection pendant une opération en cours. Les champs utilisent une taille de texte adaptée au mobile. Le menu reste sous la barre d’outils ; les libellés de changement de vue s’effacent sur les écrans étroits pour conserver les commandes dans le cadre.
+Sur écran compact, la bibliothèque et l’inspecteur s’ouvrent dans des panneaux défilants. Ils se ferment avec leur bouton de fermeture, Échap ou un appui sur le fond. Le focus revient à la commande d’ouverture. Les libellés **Canvas** et **Séquence** restent visibles sur téléphone.
 
 ![Préférences du compte](reviews/studio-2026-12/account-preferences.png)
 
@@ -40,22 +48,8 @@ Les détails du contrat figurent dans l’[ADR 0009](decisions/0009-direct-block
 
 ## Vérifications
 
-Format, ESLint sans avertissement, typages applicatif et cœur sans DOM, build de production et **153 tests unitaires** passent. Les neuf formulaires modulaires utilisent les commandes réelles dans leurs tests. Les nouveaux cas couvrent blocs inachevés, ports, références, refus du Player, presse-papiers, insertion avant l’entrée, historique groupé et adoption de contexte pendant des changements locaux.
+Les tests unitaires couvrent notamment les formulaires de blocs, les participants d’une conversation, les brouillons, les étapes indépendantes, les longues séquences et la conservation du texte en rédaction rapide. Le typage du moteur sans DOM est vérifié indépendamment de celui de l’application.
 
-Les **14 parcours E2E ciblés** passent sur Chromium, Firefox et Safari mobile, sur le build de production. Ils couvrent l’auteur, les onglets du projet et les conflits existants, ainsi que l’ajout immédiat, la création de conversations, les expéditeurs, les trois emplacements et la préférence du compte après rechargement. Le glisser-déposer natif, les connexions par les ports, les positions relues à distance, l’insertion avant l’entrée et l’historique sont vérifiés sur Chromium et Firefox. Le cas de glisser-déposer desktop est intentionnellement exclu du profil tactile, qui vérifie l’ajout par toucher.
+La recette navigateur utilise des histoires synthétiques sur le build de production. Elle vérifie la création et la relecture d’un message, le choix de son expéditeur, les trois emplacements d’édition, le passage d’un bloc à l’autre dans l’inspecteur, l’insertion depuis une fenêtre, l’annulation et la sauvegarde. Sur ordinateur, elle vérifie aussi le double-clic dans la bibliothèque, le dépôt, les connexions par les ports, la sélection multiple et le déplacement de la vue. Sur téléphone, elle utilise l’ajout au toucher.
 
-Le parcours Chromium interrompt une réponse après l’écriture réelle d’un personnage, réessaie et confirme l’absence de doublon. Il vérifie également le refus d’une commande hors périmètre, d’une origine étrangère et d’une session absente. Les trois suites API/Storage et les trois gardes de fixtures existantes passent. Les comptes synthétiques, leurs sessions et leurs données sont nettoyés après chaque recette ; aucun média du projet n’est utilisé comme fixture.
-
-Contrôle supplémentaire de la séquence et du menu sur sept largeurs : **320, 375, 620, 768, 834, 1101 et 1440 px**. Fenêtre à 320 px, français/anglais et thèmes clair/sombre sont vérifiés. Les captures de ce dossier utilisent uniquement une histoire synthétique.
-
-La prévisualisation isolée sur 3100 est arrêtée après recette. Le serveur utilisateur sur 3000 est préservé ; accueil et connexion répondent HTTP 200 sur localhost et 127.0.0.1. Le socle `6b26cc8` et l’interface `693538e` sont enregistrés localement ; aucun push ni déploiement n’est effectué dans cette intervention.
-
-## Limites de la recette
-
-Le glisser-déposer de la bibliothèque est un geste desktop ; le parcours tactile utilise l’ajout par activation simple. Le canvas conserve ses interactions tactiles de déplacement et zoom. Le mode Séquence reste le parcours privilégié sur téléphone.
-
-Le problème du pilote souris WebKit desktop sur cet hôte macOS, isolé lors de la recette précédente, subsiste dans l’environnement de test. Aucune validation locale de ce profil n’est revendiquée ; les clics ne sont pas forcés. Safari mobile est testé avec des gestes tactiles natifs. Cette recette ne certifie pas les performances sur appareils physiques ni l’ensemble des fonctionnalités prévues à long terme dans la vision du projet.
-
-![Studio en thème sombre](reviews/studio-2026-12/sequence-dark.png)
-
-![Édition sur petit écran](reviews/studio-2026-12/sequence-mobile.png)
+Les contrôles de mise en page couvrent des largeurs de 320 à 1440 px, les deux langues et les thèmes clair et sombre. Le contrôle mobile utilise WebKit avec un profil iPhone émulé.

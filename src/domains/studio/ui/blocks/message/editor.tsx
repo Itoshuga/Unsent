@@ -13,16 +13,21 @@ function Editor(props: BlockEditorProps) {
     t = studioCopy(props.locale);
   return (
     <>
-      <ConversationFields {...props} withSender />
       <Field label={t.text}>
         <textarea
           required
-          rows={7}
+          rows={4}
+          placeholder={say(
+            props.locale,
+            "Écrire le message…",
+            "Write the message…",
+          )}
           maxLength={8000}
           value={text(c.text)}
           onChange={(e) => props.onChange({ ...c, text: e.target.value })}
         />
       </Field>
+      <ConversationFields {...props} withSender />
     </>
   );
 }

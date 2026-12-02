@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { configureBlock } from "../../model/block-editing";
 import { blockContribution } from "./registry";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createDraft } from "@/domains/stories/model/create";
@@ -265,3 +265,74 @@ it.each([
       expect(result?.config).toEqual({ durationMs: 1250, mode: "active" });
   },
 );
+
+it("keeps the sidebar picker focused when changing blocks and routes actions to the selected block", async () => {
+  const user = userEvent.setup();
+  const source = fixture();
+  const graph = {
+    ...source.scene.graph,
+    blocks: [
+      ...source.scene.graph.blocks,
+      {
+        id: "pause",
+        type: "delay",
+        version: 1,
+        config: { durationMs: 2000, mode: "active" },
+      },
+    ],
+  };
+  const change = vi.fn();
+  const command = vi.fn();
+  function Harness() {
+    const [selected, setSelected] = useState("target");
+    return (
+      <Inspector
+        block={graph.blocks.find((block) => block.id === selected)}
+        fieldsKey={selected}
+        document={{ graph, layout: source.layout }}
+        source={source}
+        locale="fr"
+        onSelectBlock={setSelected}
+        onCommand={command}
+        onInsert={vi.fn()}
+        onCancel={vi.fn()}
+        editing={{
+          activeId: null,
+          onChange: change,
+          onFocus: vi.fn(),
+          onClose: vi.fn(),
+          onImagePending: vi.fn(),
+          importingImage: false,
+          uploadImage: vi.fn(),
+          openResources: vi.fn(),
+        }}
+      />
+    );
+  }
+  render(<Harness />);
+  const picker = screen.getByRole("combobox", { name: "Bloc à modifier" });
+  await user.selectOptions(picker, "pause");
+  expect(document.activeElement).toBe(picker);
+  expect(
+    screen.getByRole("spinbutton", { name: "Durée (secondes)" }),
+  ).toHaveProperty("value", "2");
+  await user.click(screen.getByRole("button", { name: "Connexions" }));
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Destination · Suite" }),
+    "target",
+  );
+  expect(command).toHaveBeenCalledWith({
+    type: "connect",
+    source: "pause",
+    port: "next",
+    target: "target",
+  });
+  await user.selectOptions(picker, "target");
+  expect(document.activeElement).toBe(picker);
+  expect(
+    screen.queryByRole("combobox", { name: "Destination · Suite" }),
+  ).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Propriétés" }));
+  await user.clear(screen.getByRole("textbox", { name: "Identifiant de fin" }));
+  expect(change).toHaveBeenCalledWith("target", { endingId: "" });
+});

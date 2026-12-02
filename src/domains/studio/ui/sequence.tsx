@@ -1,26 +1,42 @@
-import { BlockFields, type BlockEditing } from "./block-fields";
-import { BlockDropZone, type InsertionTarget } from "./block-drop-zone";
-import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
-import { Fragment, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
-  ArrowRight,
-  Plus,
+  ArrowDownUp,
+  Check,
   ChevronLeft,
-  Flag,
+  Compass,
   MessageSquare,
-  X,
+  Plus,
 } from "lucide-react";
 import type { Locale } from "@/i18n/locales";
 import type { SceneDocument, StudioScene } from "../model/schema";
 import { ports, type StudioCommand } from "../model/commands";
 import { sequencePath } from "../model/projection";
-import { studioCopy } from "./copy";
-import { blockContribution } from "./blocks/registry";
-import { blockLabel, portLabel } from "./labels";
+import type { BlockEditing } from "./block-fields";
+import type { InsertionTarget } from "./block-drop-zone";
 import { BlockSelect } from "./block-select";
-import { record } from "./blocks/shared";
+import { studioCopy } from "./copy";
+import { sequenceCopy } from "./sequence-copy";
+import { blockLabel } from "./labels";
+import { SequenceStep } from "./sequence-step";
+import { SequenceRoutes } from "./sequence-routes";
+import "./sequence-workspace.css";
+
+const pageSize = 50;
+type Props = {
+  document: SceneDocument;
+  source: StudioScene;
+  locale: Locale;
+  selection: readonly string[];
+  trail: readonly string[];
+  onPath: (path: readonly string[]) => void;
+  onSelect: (ids: string[], edit?: boolean) => void;
+  onCommand: (command: StudioCommand) => void;
+  onInsert: (blockId: string, port: string) => void;
+  onAdd: () => void;
+  editing: BlockEditing;
+  onDrop: (type: string, target?: InsertionTarget) => void;
+};
+
 export function SequenceEditor({
   document,
   source,
@@ -34,306 +50,279 @@ export function SequenceEditor({
   onAdd,
   editing,
   onDrop,
-}: {
-  document: SceneDocument;
-  source: StudioScene;
-  locale: Locale;
-  selection: readonly string[];
-  trail: readonly string[];
-  onPath: (path: readonly string[]) => void;
-  onSelect: (ids: string[]) => void;
-  onCommand: (command: StudioCommand) => void;
-  onInsert: (blockId: string, port: string) => void;
-  onAdd: () => void;
-  editing: BlockEditing;
-  onDrop: (type: string, target?: InsertionTarget) => void;
-}) {
-  const w = studioPreferencesCopy(locale);
-  const t = studioCopy(locale),
-    start = trail.at(-1) ?? document.graph.entryBlockId,
-    path = sequencePath(document.graph, start),
-    nodes = new Map(document.graph.blocks.map((b) => [b.id, b])),
-    [page, setPage] = useState(0),
-    lastPage = Math.max(0, Math.ceil(path.ids.length / 50) - 1),
-    activePage = Math.min(page, lastPage),
-    visible = path.ids.slice(activePage * 50, activePage * 50 + 50),
-    last = nodes.get(path.ids.at(-1) ?? "");
-  function follow(id: string) {
-    onPath([...trail, id]);
-    setPage(0);
+}: Props) {
+  const t = studioCopy(locale);
+  const s = sequenceCopy(locale);
+  const graph = document.graph;
+  const nodes = useMemo(
+    () => new Map(graph.blocks.map((block) => [block.id, block])),
+    [graph.blocks],
+  );
+  const allPorts = useMemo(
+    () => new Map(graph.blocks.map((block) => [block.id, ports(block)])),
+    [graph.blocks],
+  );
+  const activeTrail = trail.filter((id) => nodes.has(id));
+  const start = activeTrail.at(-1) ?? graph.entryBlockId;
+  const path = useMemo(() => sequencePath(graph, start), [graph, start]);
+  const [organizing, setOrganizing] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
+  const selectedId = selection.at(-1);
+  const [requestedPage, setRequestedPage] = useState<{
+    start: string | null;
+    selectedId: string | undefined;
+    page: number;
+  }>();
+  const lastPage = Math.max(0, Math.ceil(path.ids.length / pageSize) - 1);
+  const selectedPage = selectedId
+    ? Math.max(0, Math.floor(path.ids.indexOf(selectedId) / pageSize))
+    : 0;
+  const page =
+    requestedPage?.start === start && requestedPage.selectedId === selectedId
+      ? Math.min(lastPage, requestedPage.page)
+      : selectedPage;
+  const visible = path.ids.slice(page * pageSize, (page + 1) * pageSize);
+  const last = nodes.get(path.ids.at(-1) ?? "");
+  const outputs = last ? (allPorts.get(last.id) ?? []) : [];
+  const viewport = useRef<HTMLDivElement>(null);
+
+  // Reveal a newly inserted or selected step even on a different page. Keep
+  // focus in the current input and do not move the page while typing.
+  useLayoutEffect(() => {
+    const scroller = viewport.current;
+    if (!selectedId || !scroller) return;
+    const step = scroller.querySelector<HTMLElement>(
+      `[data-step-id="${CSS.escape(selectedId)}"]`,
+    );
+    if (!step) return;
+    const top =
+      step.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (top < 0 || top + 70 > scroller.clientHeight)
+      scroller.scrollTop += top - 12;
+  }, [selectedId, page, start]);
+
+  function follow(id: string, newPath = false) {
+    setBrowsing(false);
+    setOrganizing(false);
+    if ((newPath || !path.ids.includes(id)) && start !== id)
+      onPath([...activeTrail, id]);
+    if (newPath && viewport.current) viewport.current.scrollTop = 0;
     onSelect([id]);
   }
-  if (!document.graph.blocks.length)
+  function changePage(next: number) {
+    setRequestedPage({ start, selectedId, page: next });
+    viewport.current?.scrollTo({ top: 0 });
+  }
+  const browseOptions =
+    browsing || !graph.entryBlockId
+      ? graph.blocks.map((b) => ({
+          id: b.id,
+          label: blockLabel(b, source, locale),
+        }))
+      : [];
+  if (!graph.blocks.length)
     return (
       <section
-        className="studio-empty"
+        className="sequence-blank"
         onDragOver={(e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
+          if (e.dataTransfer.types.includes("application/unsent-block"))
+            e.preventDefault();
         }}
         onDrop={(e) => {
-          e.preventDefault();
           const type = e.dataTransfer.getData("application/unsent-block");
-          if (type) onDrop(type);
+          if (type) {
+            e.preventDefault();
+            onDrop(type);
+          }
         }}
       >
-        <span className="studio-empty-mark">
-          <MessageSquare size={34} strokeWidth={1} />
-        </span>
-        <p className="studio-overline">01 / {t.scene}</p>
-        <h2>{t.empty}</h2>
-        <p>{t.emptyHint}</p>
-        <button className="studio-primary" onClick={onAdd}>
-          <Plus size={16} />
-          {t.add}
-        </button>
+        <div className="sequence-blank-card">
+          <span className="sequence-blank-icon">
+            <MessageSquare size={25} aria-hidden="true" />
+          </span>
+          <h2>{s.firstTitle}</h2>
+          <p>{s.firstHint}</p>
+          <button
+            type="button"
+            className="studio-primary"
+            onClick={() => onDrop("message.text")}
+          >
+            <MessageSquare size={16} aria-hidden="true" />
+            {s.writeFirst}
+          </button>
+          <button
+            type="button"
+            className="sequence-quiet-button"
+            onClick={onAdd}
+          >
+            <Plus size={16} />
+            {s.chooseOther}
+          </button>
+        </div>
       </section>
     );
   return (
-    <div className="studio-sequence">
-      <div className="sequence-heading">
-        <div>
-          <p className="studio-overline">{t.path}</p>
-          <h2>{source.scene.title}</h2>
-        </div>
-        {trail.length > 0 && (
+    <div className="studio-sequence sequence-workspace" ref={viewport}>
+      <div className="sequence-manuscript">
+        <header className="sequence-page-heading">
+          <div>
+            <h2>{source.scene.title}</h2>
+            {start && (
+              <p>
+                {path.ids.length} {path.ids.length === 1 ? s.step : s.steps}
+                {graph.blocks.length !== path.ids.length &&
+                  ` · ${s.currentPath}`}
+              </p>
+            )}
+          </div>
+          <div className="sequence-view-actions">
+            <button
+              type="button"
+              className="sequence-quiet-button"
+              aria-expanded={browsing}
+              onClick={() => setBrowsing(!browsing)}
+            >
+              <Compass size={16} />
+              {s.browse}
+            </button>
+            <button
+              type="button"
+              className="sequence-quiet-button"
+              aria-pressed={organizing}
+              onClick={() => setOrganizing(!organizing)}
+            >
+              {organizing ? <Check size={15} /> : <ArrowDownUp size={15} />}{" "}
+              {organizing ? s.done : s.organize}
+            </button>
+          </div>
+        </header>
+        {browsing && (
+          <div className="sequence-browse-panel">
+            <BlockSelect
+              label={t.allBlocks}
+              options={browseOptions}
+              value=""
+              onChange={(id) => {
+                if (id) follow(id);
+              }}
+              locale={locale}
+            />
+          </div>
+        )}
+        {activeTrail.length > 0 && (
           <button
-            className="studio-text-button"
+            type="button"
+            className="sequence-back sequence-quiet-button"
             onClick={() => {
-              onPath(trail.slice(0, -1));
-              setPage(0);
+              onPath(activeTrail.slice(0, -1));
+              viewport.current?.scrollTo({ top: 0 });
             }}
           >
             <ChevronLeft size={16} />
             {t.previousPath}
           </button>
         )}
-      </div>
-      <BlockSelect
-        locale={locale}
-        label={t.allBlocks}
-        value=""
-        options={document.graph.blocks.map((b) => ({
-          id: b.id,
-          label: blockLabel(b, source, locale),
-        }))}
-        onChange={(id) => {
-          if (id) follow(id);
-        }}
-      />
-      {!start && <p className="studio-notice">{t.requiredEntry}</p>}
-      <ol className="sequence-list" start={activePage * 50 + 1}>
-        {visible.map((id, i) => {
-          const block = nodes.get(id)!,
-            contribution = blockContribution(block.type),
-            Icon = contribution?.icon ?? MessageSquare,
-            c = record(block.config),
-            sender = source.context.characters.find((x) => x.id === c.senderId);
-          return (
-            <Fragment key={id}>
-              <li
-                className={`sequence-card tone-${contribution?.tone ?? "sage"}`}
-                data-selected={selection.includes(id)}
-              >
-                <div className="sequence-gutter">
-                  <span>
-                    {String(activePage * 50 + i + 1).padStart(2, "0")}
-                  </span>
-                  <input
-                    type="checkbox"
-                    aria-label={`${t.select} · ${blockLabel(block, source, locale)}`}
-                    checked={selection.includes(id)}
-                    onChange={(e) =>
-                      onSelect(
-                        e.target.checked
-                          ? [...selection, id]
-                          : selection.filter((x) => x !== id),
-                      )
-                    }
-                  />
-                </div>
-                <div className="sequence-card-body">
-                  {i === 0 && (
-                    <BlockDropZone
-                      locale={locale}
-                      target={{ before: { blockId: id } }}
-                      onDrop={onDrop}
-                    />
-                  )}
-
-                  <button
-                    className="sequence-card-select"
-                    aria-pressed={selection.includes(id)}
-                    onClick={() => onSelect([id])}
-                  >
-                    <span className="sequence-card-type">
-                      <Icon size={16} />
-                      {contribution?.title(locale)}
-                      {block.draft && (
-                        <span className="studio-block-state is-incomplete">
-                          {w.unfinished}
-                        </span>
-                      )}
-                      {document.graph.entryBlockId === id && (
-                        <span className="entry-badge">
-                          <Flag size={10} />
-                          {t.entryBadge}
-                        </span>
-                      )}
-                    </span>
-                    {sender && (
-                      <strong className="sequence-sender">
-                        {sender.displayName}
-                      </strong>
-                    )}
-                    <span className="sequence-content">
-                      {contribution?.summary(block.config, source, locale)}
-                    </span>
-                  </button>
-                  {editing.activeId === id && (
-                    <div className="sequence-inline-editor">
-                      <button
-                        className="studio-icon sequence-editor-close"
-                        type="button"
-                        aria-label={t.close}
-                        onClick={editing.onClose}
-                      >
-                        <X size={16} />
-                      </button>
-                      <BlockFields
-                        block={block}
-                        source={source}
-                        locale={locale}
-                        editing={editing}
-                      />
-                    </div>
-                  )}
-                  <div className="sequence-card-tools">
-                    <button
-                      className="studio-text-button"
-                      onClick={() =>
-                        onCommand({
-                          type: "reorder",
-                          blockId: id,
-                          direction: "up",
-                        })
-                      }
-                      disabled={
-                        activePage * 50 + i === 0 ||
-                        ports(block).length !== 1 ||
-                        ports(
-                          nodes.get(path.ids[activePage * 50 + i - 1] ?? "") ??
-                            block,
-                        ).length !== 1
-                      }
-                      aria-label={`${t.up} · ${blockLabel(block, source, locale)}`}
-                    >
-                      <ArrowUp size={14} />
-                    </button>
-                    <button
-                      className="studio-text-button"
-                      onClick={() =>
-                        onCommand({
-                          type: "reorder",
-                          blockId: id,
-                          direction: "down",
-                        })
-                      }
-                      disabled={
-                        activePage * 50 + i >= path.ids.length - 1 ||
-                        ports(block).length !== 1 ||
-                        ports(
-                          nodes.get(path.ids[activePage * 50 + i + 1] ?? "") ??
-                            block,
-                        ).length !== 1
-                      }
-                      aria-label={`${t.down} · ${blockLabel(block, source, locale)}`}
-                    >
-                      <ArrowDown size={14} />
-                    </button>
-                    <span className="sequence-id">{id.slice(0, 8)}</span>
-                    {ports(block).length === 1 && (
-                      <button
-                        className="studio-text-button"
-                        onClick={() => onInsert(id, ports(block)[0]!.id)}
-                      >
-                        <Plus size={14} />
-                        {t.insertAfter}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </li>
-              <li className="sequence-drop-row" aria-hidden="true">
-                <BlockDropZone
-                  locale={locale}
-                  target={
-                    ports(block).length === 1
-                      ? { after: { blockId: id, portId: ports(block)[0]!.id } }
-                      : undefined
-                  }
-                  onDrop={onDrop}
-                />
-              </li>
-            </Fragment>
-          );
-        })}
-      </ol>
-      {lastPage > 0 && (
-        <nav className="sequence-pagination" aria-label={t.path}>
-          <button
-            className="studio-text-button"
-            disabled={activePage === 0}
-            onClick={() => setPage(activePage - 1)}
-          >
-            {t.previousPath}
-          </button>
-          <span>
-            {activePage + 1} / {lastPage + 1}
-          </span>
-          <button
-            className="studio-text-button"
-            disabled={activePage === lastPage}
-            onClick={() => setPage(activePage + 1)}
-          >
-            {t.more}
-          </button>
-        </nav>
-      )}
-      {last && activePage === lastPage && (
-        <section className="sequence-branches">
-          {path.stop === "branch" && <p>{t.branch}</p>}
-          {ports(last).map((port) => {
-            const edge = document.graph.edges.find(
-              (e) => e.fromBlockId === last.id && e.fromPortId === port.id,
-            );
+        {!graph.entryBlockId && (
+          <div className="sequence-browse-panel">
+            <BlockSelect
+              label={s.chooseStart}
+              locale={locale}
+              value=""
+              options={browseOptions}
+              onChange={(id) => {
+                if (id) onCommand({ type: "entry", blockId: id });
+              }}
+            />
+          </div>
+        )}
+        <ol
+          className="sequence-list"
+          start={page * pageSize + 1}
+          aria-label={t.sequence}
+        >
+          {visible.map((id, i) => {
+            const index = page * pageSize + i;
+            const output = allPorts.get(id) ?? [];
+            const portId = output.length === 1 ? output[0]?.id : undefined;
+            const linear = (other: string | undefined) =>
+              !!other &&
+              output.length === 1 &&
+              allPorts.get(other)?.length === 1 &&
+              !source.incomingBlockIds.includes(id) &&
+              !source.incomingBlockIds.includes(other);
             return (
-              <button
-                key={port.id}
-                className="sequence-branch"
-                onClick={() =>
-                  edge ? follow(edge.toBlockId) : onInsert(last.id, port.id)
+              <SequenceStep
+                key={id}
+                block={nodes.get(id)!}
+                source={source}
+                locale={locale}
+                number={index + 1}
+                first={i === 0}
+                entry={graph.entryBlockId === id}
+                selected={selection.includes(id)}
+                organizing={organizing}
+                editing={editing}
+                portId={portId}
+                canMoveUp={linear(path.ids[index - 1])}
+                canMoveDown={linear(path.ids[index + 1])}
+                onEdit={() => onSelect([id])}
+                onToggleSelection={() =>
+                  onSelect(
+                    selection.includes(id)
+                      ? selection.filter((x) => x !== id)
+                      : [...selection, id],
+                    false,
+                  )
                 }
-              >
-                <span>{portLabel(last, port.id, locale)}</span>
-                {edge ? <ArrowRight size={17} /> : <Plus size={17} />}
-              </button>
+                onMove={(direction) =>
+                  onCommand({ type: "reorder", blockId: id, direction })
+                }
+                onInsert={() => {
+                  if (portId) onInsert(id, portId);
+                }}
+                onDrop={onDrop}
+              />
             );
           })}
-          {path.continuation && (
-            <>
-              <p>{path.stop === "cycle" ? t.loop : t.merge}</p>
-              <button
-                className="sequence-branch"
-                onClick={() => follow(path.continuation!)}
-              >
-                {t.more}
-                <ArrowRight size={17} />
-              </button>
-            </>
-          )}
-        </section>
-      )}
+        </ol>
+        {lastPage > 0 && (
+          <nav className="sequence-pagination" aria-label={t.path}>
+            <button
+              className="sequence-quiet-button"
+              disabled={!page}
+              onClick={() => changePage(page - 1)}
+            >
+              {s.previous}
+            </button>
+            <span>
+              {page + 1} / {lastPage + 1}
+            </span>
+            <button
+              className="sequence-quiet-button"
+              disabled={page === lastPage}
+              onClick={() => changePage(page + 1)}
+            >
+              {s.next}
+            </button>
+          </nav>
+        )}
+        {last && page === lastPage && (
+          <SequenceRoutes
+            locale={locale}
+            last={last}
+            path={path}
+            source={source}
+            edges={graph.edges}
+            nodes={nodes}
+            outputs={outputs}
+            follow={follow}
+            onInsert={onInsert}
+            onMessage={(blockId, portId) =>
+              onDrop("message.text", { after: { blockId, portId } })
+            }
+          />
+        )}
+      </div>
     </div>
   );
 }

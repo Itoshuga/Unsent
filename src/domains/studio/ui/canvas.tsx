@@ -12,118 +12,22 @@ import {
   ReactFlowProvider,
   Background,
   MiniMap,
-  Controls,
-  Handle,
-  Position,
-  useUpdateNodeInternals,
+  SelectionMode,
   useReactFlow,
   useNodesInitialized,
   MarkerType,
-  type Node,
-  type NodeProps,
+  type XYPosition,
 } from "@xyflow/react";
-import { MessageSquare, GripVertical, Settings2, X } from "lucide-react";
-import type { DraftBlock as NarrativeBlock } from "@/domains/stories/model/schema";
-import { BlockFields, type BlockEditing } from "./block-fields";
-import { studioPreferencesCopy } from "@/domains/preferences/studio-copy";
+import "./canvas-workspace.css";
+import { CanvasTools, type CanvasTool } from "./canvas-tools";
+import { NarrativeCanvasNode, type NarrativeNode } from "./canvas-node";
+import type { BlockEditing } from "./block-fields";
 import type { Locale } from "@/i18n/locales";
 import type { SceneDocument, StudioScene } from "../model/schema";
 import { ports, type StudioCommand } from "../model/commands";
 import { arrangeGraph } from "../model/projection";
 import { studioCopy } from "./copy";
-import { blockContribution } from "./blocks/registry";
-import { blockLabel, portLabel } from "./labels";
-type NarrativeNode = Node<
-  {
-    block: NarrativeBlock;
-    source: StudioScene;
-    locale: Locale;
-    entry: boolean;
-    editing: BlockEditing;
-    onEdit: () => void;
-  },
-  "narrative"
->;
-function NarrativeCanvasNode({ id, data, selected }: NodeProps<NarrativeNode>) {
-  const contribution = blockContribution(data.block.type),
-    Icon = contribution?.icon ?? MessageSquare,
-    output = ports(data.block),
-    update = useUpdateNodeInternals(),
-    portKey = output.map((p) => p.id).join(","),
-    t = studioCopy(data.locale),
-    w = studioPreferencesCopy(data.locale),
-    expanded = data.editing.activeId === id;
-  useEffect(() => {
-    update(id);
-  }, [id, portKey, expanded, update]);
-  return (
-    <div
-      className={`narrative-node tone-${contribution?.tone ?? "sage"}`}
-      data-selected={selected}
-      data-editing={expanded}
-    >
-      <Handle
-        type="target"
-        position={Position.Left}
-        id="input"
-        aria-label={t.target}
-      />
-      <div className="narrative-node-heading studio-node-drag">
-        <GripVertical size={13} className="studio-node-grip" />
-        <Icon size={17} />
-        <strong>{contribution?.title(data.locale) ?? data.block.type}</strong>
-        {data.entry && <span className="entry-dot" title={t.entryBadge} />}
-      </div>
-      <div className="studio-node-meta">
-        <span
-          className={
-            data.block.draft
-              ? "studio-block-state is-incomplete"
-              : "studio-block-state"
-          }
-        >
-          {data.block.draft ? w.unfinished : w.complete}
-        </span>
-        <button
-          type="button"
-          className="studio-node-edit nodrag"
-          aria-label={expanded ? t.close : w.edit}
-          onClick={expanded ? data.editing.onClose : data.onEdit}
-        >
-          {expanded ? <X size={14} /> : <Settings2 size={14} />}
-        </button>
-      </div>
-      {!expanded && (
-        <p>
-          {contribution?.summary(data.block.config, data.source, data.locale) ||
-            w.unfinished}
-        </p>
-      )}
-      {expanded && (
-        <BlockFields
-          block={data.block}
-          source={data.source}
-          locale={data.locale}
-          editing={data.editing}
-        />
-      )}
-      <div className="narrative-node-ports">
-        {output.map((port) => (
-          <div key={port.id} className="narrative-node-port">
-            <span>{portLabel(data.block, port.id, data.locale)}</span>
-            <Handle
-              type="source"
-              position={Position.Right}
-              id={port.id}
-              style={{ top: "50%" }}
-              aria-label={`${t.output} · ${portLabel(data.block, port.id, data.locale)}`}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { blockLabel } from "./labels";
 const nodeTypes = { narrative: NarrativeCanvasNode };
 interface Props {
   document: SceneDocument;
@@ -153,11 +57,13 @@ function FlowCanvas({
 }: Props) {
   const t = studioCopy(locale),
     flow = useReactFlow<NarrativeNode>(),
-    [transient, setTransient] = useState<{
-      document: SceneDocument;
-      positions: ReadonlyMap<string, { x: number; y: number }>;
-      measured: ReadonlyMap<string, NonNullable<NarrativeNode["measured"]>>;
-    }>({ document, positions: new Map(), measured: new Map() });
+    [tool, setTool] = useState<CanvasTool>("select"),
+    [dragPositions, setDragPositions] = useState<
+      ReadonlyMap<string, XYPosition>
+    >(new Map()),
+    [measured, setMeasured] = useState<
+      ReadonlyMap<string, NonNullable<NarrativeNode["measured"]>>
+    >(new Map());
   const container = useRef<HTMLDivElement>(null);
   useImperativeHandle(
     api,
@@ -180,54 +86,46 @@ function FlowCanvas({
       void flow.fitView({ padding: "12%", maxZoom: 1, duration: 0 });
     }
   }, [initialized, flow]);
-  if (transient.document !== document)
-    setTransient({
-      document,
-      positions: new Map(),
-      measured: transient.measured,
-    });
-  const fallback = useMemo(
-    () => new Map(arrangeGraph(document.graph).map((p) => [p.id, p])),
-    [document.graph],
-  );
   const positions = useMemo(
     () => new Map(document.layout.nodes.map((p) => [p.id, p])),
     [document.layout.nodes],
   );
-  const nodeData = useMemo(
-    () =>
-      new Map(
-        document.graph.blocks.map((block) => [
-          block.id,
-          {
-            block,
-            source,
-            locale,
-            entry: document.graph.entryBlockId === block.id,
-            editing,
-            onEdit: () => onSelect([block.id], true),
-          },
-        ]),
-      ),
-    [document.graph, source, locale, editing, onSelect],
-  );
-  const selectionSet = new Set(selection);
-  const nodes: NarrativeNode[] = document.graph.blocks.map((block) => ({
-    id: block.id,
-    type: "narrative",
-    position: (transient.document === document
-      ? transient.positions.get(block.id)
-      : undefined) ??
-      positions.get(block.id) ??
-      fallback.get(block.id) ?? { x: 0, y: 0 },
-    selected: selectionSet.has(block.id),
-    dragHandle: ".studio-node-drag",
-    ...(transient.measured.has(block.id)
-      ? { measured: transient.measured.get(block.id)! }
-      : {}),
-    data: nodeData.get(block.id)!,
-    ariaLabel: blockLabel(block, source, locale),
-  }));
+  const nodes = useMemo<NarrativeNode[]>(() => {
+    const selectionSet = new Set(selection);
+    const blocks = document.graph.blocks;
+    const fallback = blocks.some((block) => !positions.has(block.id))
+      ? new Map(arrangeGraph(document.graph).map((point) => [point.id, point]))
+      : new Map<string, XYPosition>();
+    return blocks.map((block) => ({
+      id: block.id,
+      type: "narrative",
+      position: dragPositions.get(block.id) ??
+        positions.get(block.id) ??
+        fallback.get(block.id) ?? { x: 0, y: 0 },
+      selected: selectionSet.has(block.id),
+      dragHandle: ".studio-node-drag",
+      ...(measured.get(block.id) ? { measured: measured.get(block.id)! } : {}),
+      data: {
+        block,
+        source,
+        locale,
+        entry: document.graph.entryBlockId === block.id,
+        editing,
+        onEdit: () => onSelect([block.id], true),
+      },
+      ariaLabel: blockLabel(block, source, locale),
+    }));
+  }, [
+    document.graph,
+    selection,
+    positions,
+    dragPositions,
+    measured,
+    source,
+    locale,
+    editing,
+    onSelect,
+  ]);
   const edges = useMemo(
     () =>
       document.graph.edges.map((e) => ({
@@ -246,31 +144,100 @@ function FlowCanvas({
   useEffect(() => {
     if (fitSignal) void flow.fitView({ padding: "12%", duration: 0 });
   }, [fitSignal, flow]);
+  const lastReveal = useRef<number | null>(null);
   useEffect(() => {
-    if (reveal)
+    if (!flow.viewportInitialized) return;
+    const activeId = editing.activeId;
+    const requested = reveal && reveal.serial !== lastReveal.current;
+    if (requested) lastReveal.current = reveal.serial;
+    if (requested && !activeId) {
       void flow.fitView({
         nodes: [{ id: reveal.id }],
-        padding: "45%",
-        maxZoom: 1.15,
+        padding: "16%",
+        maxZoom: 1,
         duration: 0,
       });
-  }, [reveal, flow]);
+    }
+    if (!activeId) return;
+    const frame = requestAnimationFrame(() => {
+      const pane = container.current?.getBoundingClientRect();
+      const card = container.current?.querySelector<HTMLElement>(
+        `.react-flow__node[data-id="${CSS.escape(activeId)}"] .narrative-node`,
+      );
+      const node = flow.getInternalNode(activeId);
+      if (!pane || !node) return;
+      if (!card) {
+        // A selected offscreen node may not yet be mounted in a large graph.
+        const { x, y } = node.internals.positionAbsolute;
+        void flow.setCenter(x + 170, y + 100, { zoom: 1 });
+        return;
+      }
+      const margin = 14;
+      const availableWidth = Math.max(1, pane.width - margin * 2);
+      const availableHeight = Math.max(1, pane.height - margin - 60);
+      const viewport = flow.getViewport();
+      const zoom = Math.max(
+        0.075,
+        Math.min(
+          Math.max(0.9, viewport.zoom),
+          availableWidth / card.offsetWidth,
+          availableHeight / card.offsetHeight,
+        ),
+      );
+      const { x, y } = node.internals.positionAbsolute;
+      // Move only as far as necessary, leaving the pan and zoom controls clear.
+      const left = Math.max(
+        margin,
+        Math.min(
+          x * zoom + viewport.x,
+          margin + availableWidth - card.offsetWidth * zoom,
+        ),
+      );
+      const top = Math.max(
+        margin,
+        Math.min(
+          y * zoom + viewport.y,
+          margin + availableHeight - card.offsetHeight * zoom,
+        ),
+      );
+      void flow.setViewport({ x: left - x * zoom, y: top - y * zoom, zoom });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [reveal, editing.activeId, initialized, flow]);
   return (
     <div
       className="studio-flow"
       ref={container}
+      data-tool={tool}
+      onKeyDownCapture={(event) => {
+        const node = event.target as HTMLElement;
+        if (
+          tool !== "select" ||
+          event.key !== "Enter" ||
+          !node.classList.contains("react-flow__node") ||
+          !node.dataset.id
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        onSelect([node.dataset.id], true);
+      }}
       onDragOver={(e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "copy";
+        if (e.dataTransfer.types.includes("application/unsent-block")) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+        }
       }}
       onDrop={(e) => {
-        e.preventDefault();
         const type = e.dataTransfer.getData("application/unsent-block");
-        if (type)
+        if (type) {
+          e.preventDefault();
+          setTool("select");
           onCreate(
             type,
             flow.screenToFlowPosition({ x: e.clientX, y: e.clientY }),
           );
+        }
       }}
     >
       <ReactFlow<NarrativeNode>
@@ -283,31 +250,55 @@ function FlowCanvas({
         maxZoom={4}
         deleteKeyCode={null}
         forceColorMode="dark"
-        selectionOnDrag={false}
-        panOnDrag
+        selectionOnDrag={tool === "select"}
+        selectionKeyCode={null}
+        selectionMode={SelectionMode.Partial}
+        multiSelectionKeyCode={["Shift", "Meta", "Control"]}
+        nodesDraggable={tool === "select"}
+        elementsSelectable={tool === "select"}
+        nodesConnectable={tool === "select"}
+        selectNodesOnDrag={false}
+        zoomOnDoubleClick={false}
+        panOnDrag={tool === "pan" ? true : [1, 2]}
         panOnScroll
         zoomOnPinch
         connectOnClick
-        nodesFocusable
-        edgesFocusable
+        nodesFocusable={tool === "select"}
+        edgesFocusable={false}
         autoPanOnNodeFocus
         onlyRenderVisibleElements={document.graph.blocks.length > 300}
         onNodesChange={(changes) => {
-          const next = changes.applyTo(nodes);
-          const ids = next.filter((n) => n.selected).map((n) => n.id);
-          if (ids.join("|") !== selection.join("|")) onSelect(ids, false);
-          setTransient({
-            document,
-            positions: new Map(next.map((n) => [n.id, n.position])),
-            measured: new Map(
-              next.flatMap((n) =>
-                n.measured ? [[n.id, n.measured] as const] : [],
-              ),
-            ),
-          });
-          const stopped = changes
-            .getByType("position")
-            .filter((c) => c.position && c.dragging === false);
+          const selectionChanges = changes.getByType("select");
+          if (selectionChanges.length) {
+            const ids = new Set(selection);
+            for (const change of selectionChanges) {
+              if (change.selected) ids.add(change.id);
+              else ids.delete(change.id);
+            }
+            onSelect([...ids], false);
+          }
+          const dimensions = changes.getByType("dimensions");
+          if (dimensions.length)
+            setMeasured((previous) => {
+              const next = new Map(previous);
+              for (const change of dimensions)
+                if (change.dimensions) next.set(change.id, change.dimensions);
+              return next;
+            });
+          const moves = changes.getByType("position");
+          if (moves.length)
+            setDragPositions((previous) => {
+              const next = new Map(previous);
+              for (const change of moves) {
+                if (change.dragging && change.position)
+                  next.set(change.id, change.position);
+                else next.delete(change.id);
+              }
+              return next;
+            });
+          const stopped = moves.filter(
+            (c) => c.position && c.dragging === false,
+          );
           if (stopped.length)
             onCommand({
               type: "layout",
@@ -317,14 +308,6 @@ function FlowCanvas({
                 y: c.position!.y,
               })),
             });
-        }}
-        onNodeClick={(event, node) => {
-          if (
-            !(event.target as HTMLElement).closest(
-              ".studio-block-editor,button",
-            )
-          )
-            onSelect([node.id], true);
         }}
         onConnect={(c) => {
           if (c.source && c.target && c.sourceHandle)
@@ -365,7 +348,12 @@ function FlowCanvas({
           nodeColor="#6e8f74"
           style={{ width: 140, height: 85 }}
         />
-        <Controls showInteractive={false} />
+        <CanvasTools
+          locale={locale}
+          tool={tool}
+          onTool={setTool}
+          hasBlocks={nodes.length > 0}
+        />
       </ReactFlow>
     </div>
   );

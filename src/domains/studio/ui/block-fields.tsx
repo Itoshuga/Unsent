@@ -1,4 +1,7 @@
 import { useMemo } from "react";
+import { UsersRound } from "lucide-react";
+import { say } from "./copy";
+import { availableVariables } from "./blocks/operands";
 import Link from "next/link";
 import type { JsonValue } from "@/core/shared/json";
 import type { DraftBlock } from "@/domains/stories/model/schema";
@@ -16,6 +19,7 @@ export interface BlockEditing {
   uploadImage: ImageUploadHandler;
   importingImage: boolean;
   openResources: () => void;
+  canNavigate?: () => boolean;
 }
 export function BlockFields({
   block,
@@ -38,31 +42,25 @@ export function BlockFields({
   const Editor = contribution.Editor;
   const communication =
     block.type.startsWith("message.") || block.type === "choice";
+  const missingPlayerConversation =
+    block.type === "choice" &&
+    !source.context.conversations.some((c) =>
+      c.participantIds.includes(source.context.settings.playerCharacterId),
+    );
   return (
     <form
       className="studio-block-editor studio-properties nodrag nopan nowheel"
       onSubmit={(event) => event.preventDefault()}
       onFocusCapture={editing.onFocus}
     >
-      {communication && (
-        <div className="studio-block-resource-hint">
-          {!source.context.conversations.length && (
-            <p>{t.missingConversation}</p>
-          )}
-          <button
-            type="button"
-            className="studio-text-button"
-            onClick={editing.openResources}
-          >
-            {t.manageConversations}
-          </button>
-        </div>
-      )}
-      {block.type === "variable.set" && !source.context.variables.length && (
+      {block.type === "variable.set" && !availableVariables(source).length && (
         <p className="studio-block-resource-hint">
           {t.missingVariable}{" "}
           <Link
             href={`/${locale}/stories/${source.context.storyId}?view=variables`}
+            onNavigate={(event) => {
+              if (editing.canNavigate?.() === false) event.preventDefault();
+            }}
           >
             {t.manageVariables}
           </Link>
@@ -81,9 +79,31 @@ export function BlockFields({
           onImagePending={editing.onImagePending}
         />
       </fieldset>
-      <p className="studio-hint studio-block-save-hint">
-        {block.draft ? t.configHint : t.hint}
-      </p>
+      {communication && (
+        <div className="studio-block-resource-hint">
+          {missingPlayerConversation ? (
+            <p>
+              {say(
+                locale,
+                "Le joueur doit participer à la conversation pour pouvoir y répondre.",
+                "Choose a conversation that includes the player so they can reply.",
+              )}
+            </p>
+          ) : (
+            !source.context.conversations.length && (
+              <p>{t.missingConversation}</p>
+            )
+          )}
+          <button
+            type="button"
+            className="studio-text-button"
+            onClick={editing.openResources}
+          >
+            <UsersRound size={15} aria-hidden="true" />
+            {t.manageConversations}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

@@ -1,0 +1,237 @@
+.studio-flow .react-flow {
+  --xy-edge-stroke: color-mix(
+    in srgb,
+    var(--studio-muted) 76%,
+    var(--studio-canvas)
+  );
+  --xy-edge-stroke-width: 1.65;
+  --xy-background-pattern-dots-color: color-mix(
+    in srgb,
+    var(--studio-muted) 52%,
+    var(--studio-canvas)
+  );
+  --xy-selection-background-color: color-mix(
+    in srgb,
+    var(--studio-accent) 12%,
+    transparent
+  );
+  --xy-selection-border: 1px solid var(--studio-accent);
+}
+
+.studio-flow .narrative-node {
+  width: 276px;
+  min-height: 0;
+  overflow: visible;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  box-shadow:
+    0 2px 6px #0000000c,
+    0 6px 18px #00000008;
+  cursor: pointer;
+}
+.studio-flow .narrative-node[data-selected="true"] {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 1px;
+}
+.studio-flow .narrative-node[data-editing="true"] {
+  width: 358px;
+  cursor: default;
+}
+.studio-flow .narrative-node-heading {
+  gap: 9px;
+  padding: 10px 11px 10px 13px;
+  min-height: 48px;
+  user-select: none;
+  color: var(--studio-text);
+}
+.studio-flow .narrative-node-heading strong {
+  font-size: 13px;
+  line-height: 1.35;
+  flex: 1;
+  font-weight: 650;
+}
+.canvas-block-symbol {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--studio-panel));
+  color: var(--tone);
+}
+.studio-flow .studio-node-grip {
+  color: var(--studio-muted);
+}
+.studio-flow .studio-node-edit {
+  width: 30px;
+  height: 30px;
+  color: var(--studio-muted);
+  background: var(--studio-bg);
+  border: 1px solid var(--studio-line);
+  border-radius: 7px;
+}
+.studio-flow .studio-node-edit:hover {
+  background: var(--studio-raised);
+  color: var(--studio-text);
+}
+.canvas-node-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+.canvas-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--studio-accent);
+}
+.canvas-node-summary {
+  padding: 0 14px 12px;
+}
+.canvas-node-summary strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--tone);
+}
+.canvas-node-summary p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.studio-flow .narrative-node-ports {
+  border-radius: 0 0 12px 12px;
+  margin: 0;
+  padding: 2px 0;
+  background: color-mix(in srgb, var(--studio-bg) 55%, var(--studio-panel));
+}
+.studio-flow .narrative-node-port {
+  position: relative;
+  inset: auto;
+  font-size: 11px;
+  line-height: 26px;
+  height: 26px;
+  padding: 0 15px;
+}
+.studio-flow .react-flow__handle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+}
+.studio-flow .react-flow__handle::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--studio-panel);
+  border: 2px solid var(--tone, var(--studio-accent));
+  border-radius: 50%;
+  pointer-events: none;
+}
+.studio-flow .react-flow__handle.source {
+  right: 0;
+  top: 50%;
+}
+.studio-flow .react-flow__handle.target {
+  left: 0;
+  top: 25px;
+}
+.studio-flow .react-flow__handle.source::before {
+  background: var(--tone);
+}
+.studio-flow .react-flow__handle:is(:hover, .valid)::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 24%, transparent);
+}
+.canvas-node-fields {
+  border-top: 1px solid var(--studio-line);
+  cursor: default;
+}
+.studio-flow .canvas-node-fields .studio-block-editor {
+  padding: 14px;
+  max-height: min(390px, 42dvh);
+  overflow: auto;
+}
+.studio-flow
+  .canvas-node-fields
+  :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.studio-flow[data-tool="pan"] :is(.react-flow__node, .react-flow__node *) {
+  pointer-events: none !important;
+}
+.studio-flow[data-tool="pan"] .react-flow__pane {
+  cursor: grab;
+}
+.studio-flow[data-tool="pan"] .react-flow__pane:active {
+  cursor: grabbing;
+}
+.studio-flow[data-tool="select"] .react-flow__pane {
+  cursor: crosshair;
+}
+
+.studio-flow .canvas-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--studio-line);
+  border-radius: 11px;
+  background: var(--studio-panel);
+  box-shadow: 0 3px 14px #00000012;
+}
+.canvas-tools-group {
+  display: flex;
+  align-items: center;
+}
+.canvas-tools-group + .canvas-tools-group {
+  padding-left: 4px;
+  border-left: 1px solid var(--studio-line);
+}
+.canvas-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--studio-muted);
+}
+.canvas-tools button:is(:hover, [aria-pressed="true"]) {
+  background: var(--studio-raised);
+  color: var(--studio-text);
+}
+.canvas-tools .canvas-zoom-level {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 650;
+}
+.studio-flow .react-flow__minimap {
+  border-radius: 10px;
+  box-shadow: 0 2px 12px #00000012;
+}
+@media (max-width: 600px) {
+  .studio-flow .canvas-tools {
+    margin: 8px;
+  }
+  .studio-flow .narrative-node[data-editing="true"] {
+    width: min(330px, calc(100vw - 42px));
+  }
+  .studio-flow .canvas-node-fields .studio-block-editor {
+    max-height: 42dvh;
+  }
+}

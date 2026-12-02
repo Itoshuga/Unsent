@@ -239,6 +239,22 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
         .locator(".sequence-inline-editor")
         .getByRole("button", { name: "Fermer", exact: true }),
     );
+    // Open the side inspector independently of the account's inline preference.
+    await activate(
+      page.getByRole("button", { name: "Ouvrir l’inspecteur", exact: true }),
+    );
+    const sidebar = page.locator(".studio-right");
+    await sidebar.getByLabel("Bloc à modifier").selectOption(message.id);
+    await expect(sidebar.getByLabel("Expéditeur", { exact: true })).toHaveValue(
+      message.config.senderId,
+    );
+    await activate(
+      sidebar.getByRole("button", { name: "Connexions", exact: true }),
+    );
+    await expect(sidebar.locator(".studio-connected")).toContainText("Attente");
+    await activate(
+      sidebar.getByRole("button", { name: "Fermer", exact: true }),
+    );
     await activate(page.locator(".studio-preferences-menu summary"));
     await page
       .getByLabel("Configurer les blocs", { exact: true })
@@ -286,7 +302,27 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
     await page.screenshot({
       path: test.info().outputPath("studio-dialog.png"),
     });
+    // Insert between connected steps directly from a modal inspector.
+    await activate(
+      window.getByRole("button", { name: "Connexions", exact: true }),
+    );
+    await activate(
+      window.getByRole("button", { name: "Insérer après", exact: true }),
+    );
+    await expect(window).not.toBeVisible();
+    await expect(page.locator(".studio-insert-target")).toContainText(
+      "Message texte",
+    );
+    await add("Attente");
+    await expect(
+      window.getByLabel("Durée (secondes)", { exact: true }),
+    ).toBeVisible();
+    await online();
     await activate(window.getByRole("button", { name: "Fermer", exact: true }));
+    await activate(
+      page.getByRole("button", { name: "Annuler l’action", exact: true }),
+    );
+    await online();
     await page.goto("/fr/account");
     const account = page.locator("#studio-preferences");
     await expect(
@@ -463,6 +499,53 @@ test("drops blocks onto the canvas and before a sequence entry, preserves their 
         fromPortId: "next",
       }),
     ]);
+    const firstNode = page.locator(`.react-flow__node[data-id="${block.id}"]`);
+    const secondNode = page.locator(
+      `.react-flow__node[data-id="${second.id}"]`,
+    );
+    await firstNode
+      .locator(".studio-node-drag")
+      .click({ modifiers: ["Shift"] });
+    await expect(canvas.locator(".react-flow__node.selected")).toHaveCount(2);
+    await firstNode
+      .locator(".studio-node-drag")
+      .click({ modifiers: ["Shift"] });
+    await expect(canvas.locator(".react-flow__node.selected")).toHaveCount(1);
+    await expect(secondNode).toHaveClass(/selected/);
+
+    const dock = canvas.locator(".canvas-tools");
+    const zoom = dock.getByRole("button", { name: "Rétablir le zoom à 100 %" });
+    await zoom.click();
+    await expect(zoom).toHaveText("100 %");
+    await dock.getByRole("button", { name: "Agrandir", exact: true }).click();
+    await expect(zoom).toHaveText("120 %");
+    await dock
+      .getByRole("button", { name: "Déplacer le canvas", exact: true })
+      .click();
+    const viewport = canvas.locator(".react-flow__viewport");
+    const transform = await viewport.evaluate(
+      (el) => getComputedStyle(el).transform,
+    );
+    const canvasBounds = await canvas.boundingBox();
+    if (!canvasBounds) throw Error("Canvas is not visible");
+    const panX = canvasBounds.x + canvasBounds.width / 2;
+    const panY = canvasBounds.y + 22;
+    await page.mouse.move(panX, panY);
+    await page.mouse.down();
+    await page.mouse.move(panX + 54, panY + 36, { steps: 6 });
+    await page.mouse.up();
+    await expect
+      .poll(() => viewport.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe(transform);
+    await dock
+      .getByRole("button", { name: "Sélectionner les blocs", exact: true })
+      .click();
+    await dock.getByRole("button", { name: "Recentrer", exact: true }).click();
+    await secondNode.focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      secondNode.getByLabel("Durée (secondes)", { exact: true }),
+    ).toBeVisible();
     await page.screenshot({
       path: test.info().outputPath("studio-inline-canvas.png"),
       fullPage: true,
