@@ -1,71 +1,40 @@
 import { expect, test } from "@playwright/test";
 import { activate } from "./activate";
 
-test("plays the introduction once, supports pause and replay, and reveals usable actions on its final frame", async ({
+test("shows the content immediately over a looping background video without playback controls", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/fr");
   const hero = page.locator(".home-hero"),
     video = hero.locator("video");
-  await expect(hero).toHaveAttribute("data-phase", "playing");
-  await expect(page.getByRole("heading", { level: 1 })).not.toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tout commence par un message.",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(hero.locator(".hero-actions a")).toHaveCount(2);
+  await expect(hero.getByRole("button")).toHaveCount(0);
   expect(
     await video.evaluate((v: HTMLVideoElement) => ({
       muted: v.muted,
       loop: v.loop,
+      controls: v.controls,
     })),
-  ).toEqual({ muted: true, loop: false });
+  ).toEqual({ muted: true, loop: true, controls: false });
+  await expect(video).toHaveAttribute("data-playing", "true");
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0.1);
-  await activate(
-    page.getByRole("button", { name: "Mettre la vidéo en pause" }),
-  );
-  await expect(hero).toHaveAttribute("data-phase", "paused");
-  const pausedTime = await video.evaluate(
-    (v: HTMLVideoElement) => v.currentTime,
-  );
-  await page.waitForTimeout(300);
-  expect(
-    await video.evaluate((v: HTMLVideoElement) => v.currentTime),
-  ).toBeCloseTo(pausedTime, 1);
-  await activate(page.getByRole("button", { name: "Reprendre la vidéo" }));
-  await expect(hero).toHaveAttribute("data-phase", "playing");
-  // Seek through the native media API; the browser must emit its real ended event.
   await video.evaluate((v: HTMLVideoElement) => {
     v.currentTime = v.duration - 0.3;
   });
-  await expect(hero).toHaveAttribute("data-phase", "complete");
-  const finalTime = await video.evaluate(
-    (v: HTMLVideoElement) => v.currentTime,
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeLessThan(3);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await activate(
+    page.getByRole("link", { name: "Entrer dans l’histoire", exact: true }),
   );
-  expect(
-    await video.evaluate(
-      (v: HTMLVideoElement) =>
-        v.ended && v.paused && v.duration - v.currentTime < 0.1,
-    ),
-  ).toBe(true);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Tout commence par un message.",
-  );
-  await expect(hero.locator(".hero-actions a")).toHaveCount(2);
-  await page.waitForTimeout(500);
-  expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBe(
-    finalTime,
-  );
-  await activate(page.getByRole("button", { name: "Revoir l’introduction" }));
-  await expect(hero).toHaveAttribute("data-phase", "playing");
-  expect(
-    await video.evaluate((v: HTMLVideoElement) => v.currentTime),
-  ).toBeLessThan(3);
-  await activate(page.getByRole("button", { name: "Passer l’introduction" }));
-  const primary = page.getByRole("link", {
-    name: "Entrer dans l’histoire",
-    exact: true,
-  });
-  await expect(primary).toBeFocused();
-  await activate(primary);
   await expect(page).toHaveURL(/\/fr\/sign-up$/);
 });
 
@@ -79,10 +48,6 @@ test("respects reduced motion without downloading video and keeps compact naviga
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/fr");
-  await expect(page.locator(".home-hero")).toHaveAttribute(
-    "data-phase",
-    "complete",
-  );
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".home-hero video")).not.toHaveAttribute("src");
   expect(mediaRequests).toEqual([]);
@@ -105,7 +70,10 @@ test("respects reduced motion without downloading video and keeps compact naviga
   await page.keyboard.press("Escape");
   await expect(menu).not.toHaveAttribute("open");
   await expect(menu.locator("summary")).toBeFocused();
-  await activate(page.getByRole("link", { name: "EN", exact: true }));
+  await activate(page.locator(".language-switcher summary"));
+  await activate(page.getByRole("link", { name: "English", exact: true }));
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveURL(/\/en#studio$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "It all starts with a message.",
   );
@@ -120,10 +88,7 @@ test("keeps the home actions available when autoplay is denied", async ({
       Promise.reject(new DOMException("Autoplay denied", "NotAllowedError"));
   });
   await page.goto("/fr");
-  await expect(page.locator(".home-hero")).toHaveAttribute(
-    "data-phase",
-    "complete",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await activate(
     page.getByRole("link", { name: "Découvrir le projet", exact: true }),
   );
@@ -137,10 +102,7 @@ test("falls back to the final still when the video cannot load", async ({
 }) => {
   await page.route("**/media/*.mp4", (route) => route.abort());
   await page.goto("/fr");
-  await expect(page.locator(".home-hero")).toHaveAttribute(
-    "data-phase",
-    "complete",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Entrer dans l’histoire", exact: true }),
   ).toBeVisible();
@@ -168,7 +130,12 @@ test("offers the same content and native navigation without JavaScript", async (
     await page.goto("/fr");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".home-hero .hero-actions a")).toHaveCount(2);
-    await expect(page.locator(".hero-media-controls")).not.toBeVisible();
+    await expect(page.locator(".home-hero button")).toHaveCount(0);
+    await page.locator(".language-switcher summary").tap();
+    await page.getByRole("link", { name: "English", exact: true }).tap();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.locator(".language-switcher summary").tap();
+    await page.getByRole("link", { name: "Français", exact: true }).tap();
     await page.locator(".site-menu summary").tap();
     await page
       .locator(".site-menu")

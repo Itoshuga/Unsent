@@ -24,7 +24,8 @@ test("translates navigation, protects account access and adapts to narrow screen
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await activate(page.getByRole("link", { name: "EN", exact: true }));
+  await activate(page.locator(".language-switcher summary"));
+  await activate(page.getByRole("link", { name: "English", exact: true }));
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "It all starts with a message.",
@@ -113,14 +114,31 @@ test("saves device preferences durably and rolls back an interrupted IndexedDB t
     page.getByRole("checkbox", { name: "Réduire les animations" }),
   ).toBeChecked();
   await page.goto("/fr");
-  await expect(page.locator(".home-hero")).toHaveAttribute(
-    "data-phase",
-    "complete",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".home-hero video")).not.toHaveAttribute("src");
   await expect(
     page.getByRole("link", { name: "Entrer dans l’histoire", exact: true }),
   ).toBeVisible();
+  const toggle = page.locator(".header-theme-toggle");
+  await expect(toggle).toHaveAccessibleName(/Thème: Sombre/);
+  for (const [theme, name] of [
+    ["system", "Suivre l’appareil"],
+    ["light", "Clair"],
+    ["dark", "Sombre"],
+  ] as const) {
+    await activate(toggle);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(toggle).toHaveAccessibleName(new RegExp(`Thème: ${name}`));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  }
+  await page.goto("/fr/preferences");
+  await expect(
+    page.getByRole("radio", { name: "Sombre", exact: true }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "Réduire les animations" }),
+  ).toBeChecked();
 });
 
 test("keeps concurrent preference edits from silently overwriting one another", async ({

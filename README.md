@@ -30,4 +30,4 @@ Le [bilan de phase 4](docs/PHASE_4_REVIEW.md) présente le Studio responsive : h
 
 Le [bilan de phase 5](docs/PHASE_5_REVIEW.md) présente le téléphone, les choix, les images privées, les réglages et la reprise sur cet appareil. Depuis un projet : **Tester dans le Player**. Dans le Studio : **Simulation**, puis choix du point de départ. Le backend reste Supabase en ligne ; IndexedDB conserve uniquement les copies et sessions locales prévues par l’architecture. La publication et la reprise interappareils ne sont pas encore disponibles.
 
-Le [bilan de la refonte de l’accueil](docs/HOME_REVIEW.md) présente la vidéo à lecture unique, le nouvel en-tête et les sections de découverte, avec captures ordinateur/mobile et recette. Les actions restent adaptées à la session. Cette finition précède la phase 6.
+Le [bilan de la refonte de l’accueil](docs/HOME_REVIEW.md) présente la vidéo de fond en boucle avec texte et overlay immédiats, le sélecteur FR/EN et le bouton cyclique clair/sombre/système de l’en-tête. Les actions restent adaptées à la session. Cette finition précède la phase 6.

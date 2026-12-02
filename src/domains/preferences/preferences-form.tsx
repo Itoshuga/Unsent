@@ -6,14 +6,10 @@ import type { Locale } from "@/i18n/locales";
 import { createPreferencesRepository } from "@/infrastructure/indexed-db/preferences-repository";
 import { Button } from "@/ui/button";
 import { defaultPreferences, type Preferences } from "./model/preferences";
-
-function applyPreferences(value: Preferences) {
-  document.documentElement.dataset.theme = value.theme;
-  document.documentElement.dataset.reduceMotion = String(value.reduceMotion);
-  const suffix = `; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-  document.cookie = `unsent-theme=${value.theme}${suffix}`;
-  document.cookie = `unsent-motion=${value.reduceMotion ? "reduced" : "standard"}${suffix}`;
-}
+import {
+  applyPreferences,
+  readBrowserPreferences,
+} from "./browser-preferences";
 
 export function PreferencesForm({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
@@ -31,7 +27,7 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
       .load()
       .then((record) => {
         if (!active) return;
-        const saved = record?.value ?? defaultPreferences;
+        const saved = record?.value ?? readBrowserPreferences();
         setValue(saved);
         setRevision(record?.revision ?? 0);
         applyPreferences(saved);

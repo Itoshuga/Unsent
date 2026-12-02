@@ -18,10 +18,6 @@ const fr = {
   preferences: "Personnaliser mon espace",
   heroRegion: "Unsent, le jeu narratif à travers un téléphone",
   heroNote: "Un jeu à vivre. Un monde à écrire.",
-  pauseVideo: "Mettre la vidéo en pause",
-  resumeVideo: "Reprendre la vidéo",
-  replayVideo: "Revoir l’introduction",
-  skipVideo: "Passer l’introduction",
   concept: "Un téléphone. Mille vies possibles.",
   conceptEyebrow: "De l’autre côté de l’écran",
   conceptIntro:
@@ -99,10 +95,6 @@ const en: HomeCopy = {
   preferences: "Personalise my space",
   heroRegion: "Unsent, a narrative game through a phone",
   heroNote: "A game to experience. A world to write.",
-  pauseVideo: "Pause background video",
-  resumeVideo: "Resume background video",
-  replayVideo: "Replay the introduction",
-  skipVideo: "Skip introduction",
   concept: "One phone. A thousand possible lives.",
   conceptEyebrow: "On the other side of the screen",
   conceptIntro:

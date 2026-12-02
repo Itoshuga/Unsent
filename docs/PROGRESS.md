@@ -12,7 +12,11 @@ Depuis **Mes histoires → projet → Présentation**, **Tester dans le Player**
 
 ## Refonte de l’accueil après la phase 5
 
-À la demande du propriétaire, l’accueil et son en-tête sont repensés avant toute nouvelle phase. La vidéo fournie est optimisée pour ordinateur/mobile et jouée une seule fois ; l’image finale accueille ensuite le texte centré et deux actions adaptées à la session. Pause, reprise, passage et relecture sont disponibles. Mouvements réduits, économie de données, erreur média, autoplay refusé et absence de JavaScript conservent un accueil utilisable.
+À la demande du propriétaire, l’accueil et son en-tête sont repensés avant toute nouvelle phase. Après un premier fonctionnement en introduction, le hero affiche désormais immédiatement le texte et les deux actions sur un overlay permanent ; la vidéo optimisée pour ordinateur/mobile tourne en boucle derrière. Les commandes de lecture, passage et relecture sont supprimées. Mouvements réduits, économie de données, erreur média, autoplay refusé et absence de JavaScript conservent un accueil utilisable.
+
+L’en-tête propose un sélecteur de langue FR/EN et une seule icône cyclique clair → sombre → système. Le thème est sauvegardé dans les préférences IndexedDB et le cookie existants, sans effacer le réglage de mouvements réduits. Le sélecteur de langue conserve le chemin, les paramètres et l’ancre lors de son activation avec JavaScript ; les liens natifs restent utilisables sans JavaScript.
+
+Cet ajustement passe format/lint/typages, les 135 tests unitaires, le build et 30 E2E ciblés Chromium/Firefox/Safari mobile sur la version de production. Le header et son menu restent dans le cadre aux neuf largeurs vérifiées de 320 à 1440 px en FR/EN. Captures et détails dans le bilan ; aucune nouvelle dépendance ni évolution du backend.
 
 Les sections expliquent simplement le jeu, le Studio et le parcours de création, avec des illustrations originales. FR/EN, clair/sombre et navigation compacte sont vérifiés. **Aucune phase 6 n’est commencée.** Le [bilan de la refonte](HOME_REVIEW.md) rassemble décisions, captures et recette ; le logo et les médias fournis sont inventoriés dans [LICENSES.md](LICENSES.md).
 

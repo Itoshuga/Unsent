@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SlidersHorizontal } from "lucide-react";
+import { cookies } from "next/headers";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
@@ -8,10 +8,13 @@ import { SiteMenu } from "./site-menu";
 import { getCurrentUser } from "@/domains/identity/current-user";
 import { storyCopy } from "@/domains/stories/ui/copy";
 import { homeCopy } from "@/domains/home/copy";
+import { ThemeToggle } from "@/domains/preferences/theme-toggle";
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = getDictionary(locale),
     home = homeCopy(locale),
     user = await getCurrentUser();
+  const theme = (await cookies()).get("unsent-theme")?.value;
+  const initialTheme = theme === "light" || theme === "dark" ? theme : "system";
   const links = [
     { href: `/${locale}#univers`, label: home.conceptLink },
     { href: `/${locale}#studio`, label: home.studioLink },
@@ -37,13 +40,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         </nav>
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.common.language} />
-          <Link
-            href={`/${locale}/preferences`}
-            className="header-preferences"
-            aria-label={t.common.preferences}
-          >
-            <SlidersHorizontal size={18} aria-hidden="true" />
-          </Link>
+          <ThemeToggle locale={locale} initialTheme={initialTheme} />
           <Link
             className="header-account"
             href={`/${locale}/${user ? "account" : "sign-in"}`}

@@ -2,7 +2,23 @@
 
 Mission transversale demandée par le propriétaire après la phase 5. **La phase 6 n’est pas commencée.** Le périmètre couvre uniquement l’accueil et son en-tête partagé ; aucune migration, fonction de publication ou modification de configuration Supabase.
 
-## Résultat
+## Ajustement du hero et de l’en-tête
+
+À la demande du propriétaire, le texte et les deux actions du hero sont maintenant visibles dès le rendu HTML, sur un overlay permanent. La vidéo silencieuse tourne en boucle en arrière-plan ; les commandes pause, reprise, passage et relecture sont supprimées. L’image fixe reste le repli sans JavaScript, en cas de refus de lecture ou d’erreur média. Mouvements réduits et économie de données évitent le téléchargement vidéo ; le changement de préférence de mouvements est pris en compte pendant la visite. La vidéo se met en pause dans un onglet masqué et reprend lorsqu’il redevient visible.
+
+Le sélecteur FR/EN utilise un menu natif `details/summary`, avec les noms des langues, la langue active et une fermeture par Échap ou clic extérieur. Les liens rechargent le document pour mettre à jour sa langue ; avec JavaScript, ils conservent aussi les paramètres et l’ancre. Le bouton de réglages de l’en-tête est remplacé par une icône soleil/lune/écran qui parcourt clair → sombre → système, avec un libellé accessible indiquant le thème actuel et le suivant. L’enregistrement réutilise IndexedDB, le contrôle de révision et les cookies existants ; le réglage de mouvements réduits est préservé. Le formulaire des préférences et le bouton partagent l’application des réglages au document.
+
+Recette de l’ajustement : format, lint, typages application/cœur, 135 tests unitaires et build de production réussis. Les dix parcours accueil/préférences passent sur Chromium, Firefox et Safari mobile, soit **30 E2E**, en développement puis sur le build de production. Ils vérifient notamment la boucle vidéo, les replis, les liens sans JavaScript, le changement de langue et le cycle des trois thèmes avec rechargement, sans perte du réglage de mouvements réduits. Aucun nouveau compte de test ni changement du backend n’est nécessaire.
+
+Le cadrage du header et du menu de langues est contrôlé en FR/EN à 320, 375, 480, 500, 600, 768, 834, 1101 et 1440 px : aucun débordement horizontal, chevauchement de commandes ou menu hors écran. Le changement de langue conserve aussi les paramètres et l’ancre sur une page interne. Aucune erreur JavaScript observée pendant ce contrôle. La prévisualisation temporaire sur 3100 est arrêtée ; le serveur de développement sur 3000 est préservé. Les problèmes locaux de permissions Turbopack et d’origine de la première recette ont été résolus sans changement de la configuration permanente.
+
+- [Hero immédiat sur ordinateur](reviews/home-2026-12/home-immediate-desktop.png)
+- [Hero immédiat sur mobile](reviews/home-2026-12/home-immediate-mobile.png)
+- [Sélecteur de langue sur mobile](reviews/home-2026-12/language-selector-mobile.png)
+
+Les sections suivantes conservent les preuves historiques de la refonte initiale, dont les anciennes commandes vidéo et captures.
+
+## Résultat initial
 
 Le hero utilise la vidéo fournie en plein cadre, sans son et sans boucle. À la fin des 19,32 secondes, l’image extraite à 19,24 secondes demeure en fond ; le titre et exactement deux actions apparaissent au centre. Le lecteur vidéo est alors arrêté. Des commandes permettent de mettre en pause, reprendre, passer ou revoir l’introduction. « Passer » place le focus sur l’action principale.
 
@@ -12,7 +28,7 @@ L’en-tête superposé au film conserve le logo fourni et sépare présentation
 
 Les sections expliquent le téléphone narratif, l’expérience de jeu, la création et les étapes de rédaction. Les illustrations du téléphone et des ramifications sont des compositions originales, identifiées comme exemples. Le texte distingue le Studio et la lecture privée disponibles de la publication et de la communauté à venir. Les versions FR et EN sont complètes.
 
-## Média et accessibilité
+## Média et accessibilité de la refonte initiale
 
 Une seule version vidéo est sélectionnée au démarrage : 1080p sur grand écran, 720p sous 768 px. Les fichiers font environ 2,5 Mo et 1,3 Mo ; l’image finale pèse environ 30 Ko. Aucune nouvelle dépendance n’est ajoutée. Les paramètres et empreintes des trois dérivés figurent dans [LICENSES.md](LICENSES.md).
 
@@ -20,7 +36,7 @@ Le système de mouvements réduits et le réglage interne évitent le téléchar
 
 Le film est décoratif et n’apporte aucune information indispensable. Il n’est pas lu par les technologies d’assistance. Le texte et les liens restent hors de la navigation clavier pendant leur masquage via `visibility`. La vidéo s’arrête lorsque l’onglet devient invisible ; la reprise demande une action explicite. Les écouteurs, la tentative de lecture et les chargements sont nettoyés en quittant l’accueil. Les comportements reposent sur les événements natifs [ended](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/ended_event) et les règles de [lecture automatique](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/autoplay).
 
-## Recette
+## Recette initiale
 
 Le build de production a été créé et servi dans une copie temporaire sur 3100. Le serveur du propriétaire sur 3000 est préservé. Son cache Next.js plaçait l’indicateur de développement en haut à droite, au-dessus du menu mobile. Son réglage natif est repositionné en bas à gauche et le clic du menu est vérifié après rechargement ; ce réglage reste local au cache de développement. Aucun port de recette n’est ajouté aux origines permanentes ni aux redirections Supabase.
 
