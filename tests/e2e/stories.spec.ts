@@ -198,7 +198,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await expect(
       page.getByRole("heading", { name: "Confiance", exact: true }),
     ).toBeVisible();
-    const studioURL = await assertStudio(page, context, storyURL);
+    const studioURL = await assertStudio(page, context);
     await activate(page.locator(".studio-project-back"));
     await activate(
       page.getByRole("link", { name: "Présentation", exact: true }),

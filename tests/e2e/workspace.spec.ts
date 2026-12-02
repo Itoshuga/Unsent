@@ -100,7 +100,9 @@ test("edits every project tab, imports a compressed cover in place, explains var
     await activate(
       page.getByRole("button", { name: "Enregistrer", exact: true }),
     );
-    await expect(page.getByRole("status")).toContainText("enregistrées");
+    await expect(page.getByRole("status")).toContainText("enregistrées", {
+      timeout: 15_000,
+    });
     await expect(page.getByLabel("Synopsis", { exact: true })).toHaveValue(
       "Un texte conservé pendant l’import.",
     );

@@ -1,16 +1,18 @@
 import { activate, check } from "./activate";
 import { expect, test, type Page, type BrowserContext } from "@playwright/test";
-export async function assertStudio(
-  page: Page,
-  context: BrowserContext,
-  storyURL: string,
-) {
+export async function assertStudio(page: Page, context: BrowserContext) {
   page.setDefaultTimeout(15_000);
   const errors: string[] = [];
   const capture = (error: Error) => errors.push(error.message);
   page.on("pageerror", capture);
   page.on("dialog", (dialog) => dialog.accept());
-  await page.goto(storyURL + "?view=chapters");
+  // Follow the project navigation so pending RSC prefetches are not cancelled
+  // by a test-only document replacement (WebKit: playwright/issues/42823).
+  await activate(
+    page
+      .locator(".project-navigation")
+      .getByRole("link", { name: /^Chapitres et scènes/ }),
+  );
   await activate(
     page
       .getByRole("link", { name: "Ouvrir dans le Studio", exact: true })
