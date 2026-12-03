@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { createPreferencesRepository } from "@/infrastructure/indexed-db/preferences-repository";
@@ -9,7 +10,11 @@ import { defaultPreferences, type Preferences } from "./model/preferences";
 import {
   applyPreferences,
   readBrowserPreferences,
+  headerThemeChange,
+  type HeaderThemeChange,
 } from "./browser-preferences";
+
+const themeIcons = { light: Sun, dark: Moon, system: Monitor };
 
 export function PreferencesForm({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
@@ -41,6 +46,25 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
     };
   }, []);
 
+  useEffect(() => {
+    function syncHeaderTheme(event: Event) {
+      const {
+        theme,
+        previousRevision,
+        revision: nextRevision,
+      } = (event as CustomEvent<HeaderThemeChange>).detail;
+      if (previousRevision !== revision) {
+        setStatus("conflict");
+        return;
+      }
+      setValue((draft) => ({ ...draft, theme }));
+      setRevision(nextRevision);
+      setStatus("idle");
+    }
+    window.addEventListener(headerThemeChange, syncHeaderTheme);
+    return () => window.removeEventListener(headerThemeChange, syncHeaderTheme);
+  }, [revision]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -63,7 +87,7 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
   return (
     <form
       onSubmit={save}
-      className="form-stack"
+      className="device-settings"
       aria-busy={(!ready && status !== "unavailable") || saving}
     >
       {!ready && status !== "unavailable" && (
@@ -71,36 +95,57 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
       )}
       <fieldset disabled={!ready || saving}>
         <legend>{t.preferences.appearance}</legend>
-        {(["system", "light", "dark"] as const).map((theme) => (
-          <label className="option" key={theme}>
-            <input
-              type="radio"
-              name="theme"
-              value={theme}
-              checked={value.theme === theme}
-              onChange={() => setValue({ ...value, theme })}
-            />
-            {t.preferences[theme]}
-          </label>
-        ))}
+        <div className="theme-options">
+          {(["light", "dark", "system"] as const).map((theme) => {
+            const Icon = themeIcons[theme];
+            return (
+              <label className="theme-option" key={theme}>
+                <span
+                  className={`theme-preview theme-preview-${theme}`}
+                  aria-hidden="true"
+                >
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="theme-option-caption">
+                  <Icon size={16} aria-hidden="true" />
+                  {t.preferences[theme]}
+                </span>
+                <input
+                  type="radio"
+                  name="theme"
+                  value={theme}
+                  checked={value.theme === theme}
+                  onChange={() => {
+                    setValue({ ...value, theme });
+                    if (status === "saved") setStatus("idle");
+                  }}
+                />
+              </label>
+            );
+          })}
+        </div>
       </fieldset>
-      <div>
-        <label className="option">
-          <input
-            type="checkbox"
-            checked={value.reduceMotion}
-            disabled={!ready || saving}
-            onChange={(event) =>
-              setValue({ ...value, reduceMotion: event.target.checked })
-            }
-            aria-describedby="motion-hint"
-          />
-          {t.preferences.motion}
-        </label>
-        <p className="field-hint" id="motion-hint">
-          {t.preferences.motionHelp}
-        </p>
-      </div>
+      <label className="motion-setting">
+        <span>
+          <strong id="personal-motion-label">{t.preferences.motion}</strong>
+          <span className="field-hint" id="motion-hint">
+            {t.preferences.motionHelp}
+          </span>
+        </span>
+        <input
+          aria-labelledby="personal-motion-label"
+          type="checkbox"
+          checked={value.reduceMotion}
+          disabled={!ready || saving}
+          onChange={(event) => {
+            setValue({ ...value, reduceMotion: event.target.checked });
+            if (status === "saved") setStatus("idle");
+          }}
+          aria-describedby="motion-hint"
+        />
+      </label>
       {status === "saved" && (
         <p role="status" className="notice">
           {t.preferences.saved}

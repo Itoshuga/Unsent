@@ -170,6 +170,25 @@ test("keeps concurrent preference edits from silently overwriting one another", 
   ).toBeChecked();
 });
 
+test("keeps pending motion edits when the header changes the theme", async ({
+  page,
+}) => {
+  await page.goto("/fr/preferences");
+  const motion = page.getByRole("checkbox", { name: "Réduire les animations" });
+  await check(motion);
+  await activate(page.locator(".header-theme-toggle"));
+  await expect(
+    page.getByRole("radio", { name: "Clair", exact: true }),
+  ).toBeChecked();
+  await expect(motion).toBeChecked();
+  await activate(
+    page.getByRole("button", { name: "Enregistrer", exact: true }),
+  );
+  await expect(page.getByRole("status")).toContainText("enregistrées");
+  await page.reload();
+  await expect(motion).toBeChecked();
+});
+
 test("reports unavailable local storage without claiming to have saved", async ({
   page,
 }) => {

@@ -27,6 +27,10 @@ Calcul sRGB recalculé après intégration du logo et ajustement des surfaces, s
 
 Le pied de page commun aux pages de présentation, de compte, de communauté et de gestion des histoires propose deux groupes de liens et un retour en haut de page. Les destinations suivent la langue et la session. Sur mobile, les deux groupes passent sous la signature Unsent. Le Studio et les lecteurs de brouillons et de versions publiées conservent leur interface plein écran.
 
+Dans l’en-tête, le menu personnel porte le pseudonyme communautaire du membre ou, à défaut, le nom d’affichage de son compte. Il donne accès au compte, aux histoires et aux paramètres. Le compte regroupe l’identité et la déconnexion. Les paramètres distinguent le thème et le mouvement, propres à l’appareil, de l’emplacement de l’éditeur de blocs, enregistré avec le compte.
+
+[Mon compte](reviews/account-2026-12/compte.png) · [Paramètres](reviews/account-2026-12/parametres.png) · [Menu du compte sur mobile](reviews/account-2026-12/menu-mobile.png)
+
 [Footer sur ordinateur](reviews/footer-2026-12/desktop.png) · [Footer sur mobile](reviews/footer-2026-12/mobile.png)
 
 Les pages de connexion et d’inscription regroupent le titre, les champs et l’action principale dans une colonne de lecture. Le lien de récupération accompagne le libellé du mot de passe. À partir de 832 px, une image fixe du film d’accueil occupe la seconde colonne. Sur petit écran, la place revient au formulaire. Après une demande d’inscription ou de récupération, la confirmation affiche l’adresse saisie et la marche à suivre.

@@ -59,7 +59,7 @@ export function StudioPreferencesMenu({ editor }: { editor: StudioEditor }) {
           {t.resources}
         </button>
         <Link
-          href={`/${editor.locale}/account#studio-preferences`}
+          href={`/${editor.locale}/preferences#studio-preferences`}
           onNavigate={(e) => {
             if (!editor.canNavigate()) e.preventDefault();
           }}

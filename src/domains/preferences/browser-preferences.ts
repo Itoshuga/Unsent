@@ -1,5 +1,12 @@
 import { defaultPreferences, type Preferences } from "./model/preferences";
 
+export const headerThemeChange = "unsent:header-theme";
+export type HeaderThemeChange = {
+  theme: Preferences["theme"];
+  previousRevision: number;
+  revision: number;
+};
+
 export function readBrowserPreferences(): Preferences {
   const { theme, reduceMotion } = document.documentElement.dataset;
   return {

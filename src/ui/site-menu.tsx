@@ -16,6 +16,7 @@ export function SiteMenu({
   }, [path]);
   return (
     <details
+      name="site-navigation"
       ref={details}
       className="site-menu"
       onClick={(e) => {

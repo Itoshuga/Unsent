@@ -1,13 +1,3 @@
-.account-studio-preferences {
-  margin: 36px 0;
-  scroll-margin-top: 24px;
-}
-.account-studio-preferences > p {
-  color: var(--muted);
-  line-height: 1.7;
-  max-width: 720px;
-  margin-bottom: 24px;
-}
 .studio-preferences-form {
   display: grid;
   gap: 20px;

@@ -4,15 +4,17 @@ import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { LanguageSwitcher } from "./language-switcher";
 import { BrandMark } from "./brand-mark";
+import { AccountMenu } from "./account-menu";
 import { SiteMenu } from "./site-menu";
 import { getCurrentUser } from "@/domains/identity/current-user";
-import { storyCopy } from "@/domains/stories/ui/copy";
+import { getAccountProfile } from "@/domains/profiles/current-profile";
 import { homeCopy } from "@/domains/home/copy";
 import { ThemeToggle } from "@/domains/preferences/theme-toggle";
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = getDictionary(locale),
     home = homeCopy(locale),
     user = await getCurrentUser();
+  const profile = user ? await getAccountProfile(user.id) : null;
   const theme = (await cookies()).get("unsent-theme")?.value;
   const initialTheme = theme === "light" || theme === "dark" ? theme : "system";
   const links = user
@@ -61,12 +63,20 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         <div className="header-actions">
           <LanguageSwitcher locale={locale} label={t.common.language} />
           <ThemeToggle locale={locale} initialTheme={initialTheme} />
-          <Link
-            className="header-account"
-            href={`/${locale}/${user ? "account" : "sign-in"}`}
-          >
-            {user ? home.enter : home.signIn}
-          </Link>
+          {user ? (
+            <AccountMenu
+              locale={locale}
+              name={
+                profile?.handle
+                  ? `@${profile.handle}`
+                  : (profile?.displayName ?? t.common.account)
+              }
+            />
+          ) : (
+            <Link className="header-account" href={`/${locale}/sign-in`}>
+              {home.signIn}
+            </Link>
+          )}
           <SiteMenu label={home.menuTitle}>
             <nav aria-label={home.navigation}>
               {links.map((l) => (
@@ -75,18 +85,15 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
                 </Link>
               ))}
               {user && (
-                <Link href={`/${locale}/stories`}>
-                  {storyCopy(locale).title}
-                </Link>
-              )}
-              {user && (
                 <Link href={`/${locale}/progression`}>
                   {locale === "fr" ? "Mes parties" : "My games"}
                 </Link>
               )}
-              <Link href={`/${locale}/preferences`}>
-                {t.common.preferences}
-              </Link>
+              {!user && (
+                <Link href={`/${locale}/preferences`}>
+                  {t.common.preferences}
+                </Link>
+              )}
             </nav>
           </SiteMenu>
         </div>
