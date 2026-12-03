@@ -417,6 +417,14 @@ test("enrolls a closed community, publishes a creator identity, discovers a real
         await expect(
           other.getByText("Tu es encore là ?", { exact: true }),
         ).toBeVisible();
+        await expect(
+          other.getByRole("button", { name: "Je suis là.", exact: true }),
+        ).toBeVisible();
+        // Leave the Player only after its last outbox batch is acknowledged;
+        // a slow write must not race fixture deletion during teardown.
+        await expect(other.locator('[data-sync-status="synced"]')).toBeVisible({
+          timeout: 15_000,
+        });
         await expect
           .poll(
             async () =>

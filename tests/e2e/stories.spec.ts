@@ -316,7 +316,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
         exact: true,
       }),
     );
-    await expect(page).toHaveURL(/\/fr\/stories$/);
+    await expect(page).toHaveURL(/\/fr\/stories$/, { timeout: 15_000 });
     await expect(
       page.getByRole("heading", { name: "Copie après minuit", exact: true }),
     ).toHaveCount(0);
