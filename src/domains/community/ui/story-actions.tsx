@@ -15,7 +15,7 @@ export function StoryActions({
   locale: Locale;
 }) {
   const t = communityCopy(locale),
-    { send, busy } = useCommunityMutation(locale),
+    { send, busy, ready } = useCommunityMutation(locale),
     [rating, setRating] = useState(detail.rating?.toString() ?? ""),
     favorite = detail.shelf?.favorite ?? false,
     later = detail.shelf?.read_later ?? false;
@@ -25,7 +25,7 @@ export function StoryActions({
         <button
           className="button button-quiet"
           type="button"
-          disabled={busy}
+          disabled={!ready || busy}
           aria-pressed={favorite}
           onClick={() =>
             void send({
@@ -46,7 +46,7 @@ export function StoryActions({
         <button
           className="button button-quiet"
           type="button"
-          disabled={busy}
+          disabled={!ready || busy}
           aria-pressed={later}
           onClick={() =>
             void send({
@@ -81,7 +81,7 @@ export function StoryActions({
             });
           }}
         >
-          <fieldset disabled={busy}>
+          <fieldset disabled={!ready || busy}>
             <label>
               {t.myRating}
               <select
@@ -114,7 +114,7 @@ export function LibraryActions({
   row: LibraryRow;
   locale: Locale;
 }) {
-  const { send, busy } = useCommunityMutation(locale),
+  const { send, busy, ready } = useCommunityMutation(locale),
     t = communityCopy(locale);
   return (
     <div className="community-library-remove">
@@ -122,7 +122,7 @@ export function LibraryActions({
         <button
           type="button"
           className="community-text-button"
-          disabled={busy}
+          disabled={!ready || busy}
           onClick={() =>
             void send({
               kind: "shelf",
@@ -139,7 +139,7 @@ export function LibraryActions({
         <button
           type="button"
           className="community-text-button"
-          disabled={busy}
+          disabled={!ready || busy}
           onClick={() =>
             void send({
               kind: "shelf",

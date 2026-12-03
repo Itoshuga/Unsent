@@ -1,11 +1,5 @@
 "use client";
-import {
-  useActionState,
-  useId,
-  useState,
-  startTransition,
-  useSyncExternalStore,
-} from "react";
+import { useActionState, useId, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { storyCopy } from "./copy";
 import type { Locale } from "@/i18n/locales";
@@ -15,6 +9,7 @@ import { workspaceCopy } from "./workspace-copy";
 import { MutationField } from "./mutation-field";
 import { useInlineImageUploads } from "./use-inline-image-uploads";
 import { ImageUploadFault } from "./private-image-upload";
+import { useHydrated } from "@/ui/use-hydrated";
 export interface MutationState {
   error?: StoryError;
   destination?: string;
@@ -48,9 +43,6 @@ export type MutationAction = (
   previous: MutationState,
   form: FormData,
 ) => Promise<MutationState>;
-const subscribeHydration = () => () => {};
-const clientHydration = () => true;
-const serverHydration = () => false;
 export function MutationForm({
   locale,
   fields,
@@ -74,11 +66,7 @@ export function MutationForm({
     w = workspaceCopy(locale);
   const t = storyCopy(locale),
     prefix = useId();
-  const hydrated = useSyncExternalStore(
-    subscribeHydration,
-    clientHydration,
-    serverHydration,
-  );
+  const hydrated = useHydrated();
   const [values, setValues] = useState<
     Record<string, string | readonly string[]>
   >(() =>

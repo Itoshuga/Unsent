@@ -17,7 +17,7 @@ export function ListingForm({
   const releases = data.releases.filter((r) => r.story_id === storyId),
     listing = data.listings.find((l) => l.story_id === storyId),
     t = communityCopy(locale),
-    { send, busy } = useCommunityMutation(locale);
+    { send, busy, ready: interactive } = useCommunityMutation(locale);
   const [revision, setRevision] = useState(listing?.revision ?? 0),
     [releaseId, setReleaseId] = useState(
       listing?.release_id ??
@@ -54,7 +54,7 @@ export function ListingForm({
         if (result?.revision) setRevision(result.revision);
       }}
     >
-      <fieldset disabled={busy}>
+      <fieldset disabled={!interactive || busy}>
         <label>
           {t.version}
           <select

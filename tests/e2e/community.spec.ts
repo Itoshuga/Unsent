@@ -5,6 +5,7 @@ import {
   devices,
   type BrowserContext,
   type Page,
+  type Route,
 } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
@@ -215,7 +216,32 @@ test("enrolls a closed community, publishes a creator identity, discovers a real
           .parse(await published.json()).releaseId;
         const title = draft.metadata.title,
           handle = `noa_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
-        await page.goto("/fr/community/settings");
+        // A server-rendered controlled field must wait for its handlers. Hold
+        // scripts to exercise a cold, slow load instead of relying on fast CI.
+        let releaseScripts!: () => void;
+        const scriptsReady = new Promise<void>((resolve) => {
+          releaseScripts = resolve;
+        });
+        const holdScripts = async (route: Route) => {
+          await scriptsReady;
+          await route.continue();
+        };
+        await page.route("**/_next/static/chunks/*.js", holdScripts);
+        try {
+          await page.goto("/fr/community/settings", { waitUntil: "commit" });
+          await expect(
+            page.getByLabel("Pseudonyme unique", { exact: true }),
+          ).toBeDisabled();
+          await expect(
+            page.getByRole("button", { name: "Enregistrer mon profil" }),
+          ).toBeDisabled();
+        } finally {
+          releaseScripts();
+        }
+        await expect(
+          page.getByLabel("Pseudonyme unique", { exact: true }),
+        ).toBeEnabled();
+        await page.unroute("**/_next/static/chunks/*.js", holdScripts);
         await page
           .getByLabel("Pseudonyme unique", { exact: true })
           .fill(handle);
@@ -230,6 +256,9 @@ test("enrolls a closed community, publishes a creator identity, discovers a real
             "Rendre mon profil visible aux membres de la recette",
           ),
         );
+        await expect(
+          page.getByLabel("Pseudonyme unique", { exact: true }),
+        ).toHaveValue(handle);
         let lost = false;
         await page.route("**/community/api", async (route) => {
           if (
@@ -248,6 +277,7 @@ test("enrolls a closed community, publishes a creator identity, discovers a real
             exact: true,
           }),
         );
+        await expect.poll(() => lost).toBe(true);
         await expect(
           page.locator(".community-shell").getByRole("alert"),
         ).toContainText("Votre saisie est conservée");

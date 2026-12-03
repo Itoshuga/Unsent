@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import type { Locale } from "@/i18n/locales";
+import { useHydrated } from "@/ui/use-hydrated";
 import type { CommunityIntent } from "../model/contracts";
 import { communityCopy } from "./copy";
 const responseSchema = z.object({
@@ -41,6 +42,7 @@ export function CommunityFeedback({ children }: { children: React.ReactNode }) {
 }
 export function useCommunityMutation(locale: Locale) {
   const router = useRouter(),
+    ready = useHydrated(),
     notify = useContext(Feedback),
     t = communityCopy(locale),
     [sending, setSending] = useState(false),
@@ -57,7 +59,7 @@ export function useCommunityMutation(locale: Locale) {
     community_closed: t.closed,
   };
   async function send(input: CommunityIntent) {
-    if (sending || pending) return null;
+    if (!ready || sending || pending) return null;
     setSending(true);
     notify(t.saving, false);
     const payload = JSON.stringify(input);
@@ -93,5 +95,5 @@ export function useCommunityMutation(locale: Locale) {
       setSending(false);
     }
   }
-  return { send, busy: sending || pending };
+  return { send, busy: sending || pending, ready };
 }

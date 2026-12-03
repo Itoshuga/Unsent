@@ -13,7 +13,7 @@ export function CommunityProfileForm({
   locale: Locale;
 }) {
   const t = communityCopy(locale),
-    { send, busy } = useCommunityMutation(locale),
+    { send, busy, ready } = useCommunityMutation(locale),
     [revision, setRevision] = useState(profile?.revision ?? 0),
     [handle, setHandle] = useState(profile?.handle ?? ""),
     [name, setName] = useState(profile?.display_name ?? ""),
@@ -37,7 +37,7 @@ export function CommunityProfileForm({
           if (result?.revision) setRevision(result.revision);
         }}
       >
-        <fieldset disabled={busy}>
+        <fieldset disabled={!ready || busy}>
           <label>
             {t.handle}
             <input
