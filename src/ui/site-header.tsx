@@ -15,11 +15,26 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
     user = await getCurrentUser();
   const theme = (await cookies()).get("unsent-theme")?.value;
   const initialTheme = theme === "light" || theme === "dark" ? theme : "system";
-  const links = [
-    { href: `/${locale}#univers`, label: home.conceptLink },
-    { href: `/${locale}#studio`, label: home.studioLink },
-    { href: `/${locale}#projet`, label: home.projectLink },
-  ];
+  const links = user
+    ? [
+        {
+          href: `/${locale}/community`,
+          label: locale === "fr" ? "Découvrir" : "Discover",
+        },
+        {
+          href: `/${locale}/community/library`,
+          label: locale === "fr" ? "Bibliothèque" : "Library",
+        },
+        {
+          href: `/${locale}/stories`,
+          label: locale === "fr" ? "Créer" : "Create",
+        },
+      ]
+    : [
+        { href: `/${locale}#univers`, label: home.conceptLink },
+        { href: `/${locale}#studio`, label: home.studioLink },
+        { href: `/${locale}#projet`, label: home.projectLink },
+      ];
   return (
     <header className="site-header">
       <div className="site-header-inner">

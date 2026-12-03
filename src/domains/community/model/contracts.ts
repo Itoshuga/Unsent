@@ -124,7 +124,7 @@ export const manageSchema = z.object({
   listings: z.array(
     z.object({
       story_id: z.uuid(),
-      metadata: metadataSchema,
+      metadata: z.object({ title: metadataSchema.shape.title }),
       release_id: z.uuid(),
       revision,
       enabled: z.boolean(),
@@ -139,7 +139,7 @@ export const manageSchema = z.object({
         story_id: z.uuid(),
         number: z.number().int(),
         visibility: z.enum(["private", "unlisted", "withdrawn", "blocked"]),
-        metadata: metadataSchema,
+        metadata: z.object({ title: metadataSchema.shape.title }),
         chapter_count: z.number().int(),
       }),
     )
