@@ -214,6 +214,7 @@ export function Player({
         <header className="phone-header">
           <button
             aria-label={phone.conversationId ? t.back : t.home}
+            disabled={busy || !!error}
             onClick={() =>
               void session.phone({
                 ...phone,
