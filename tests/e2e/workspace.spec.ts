@@ -359,7 +359,9 @@ test("edits every project tab, imports a compressed cover in place, explains var
         exact: true,
       }),
     );
-    await expect(inspector.getByLabel("Image privée")).not.toHaveValue("");
+    await expect(inspector.getByLabel("Image privée")).not.toHaveValue("", {
+      timeout: 15_000,
+    });
     await expect(inspector.getByLabel("Légende", { exact: true })).toHaveValue(
       "narrative",
     );

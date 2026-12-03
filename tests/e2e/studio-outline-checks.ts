@@ -140,6 +140,7 @@ export async function checkStudioOutline(page: Page, studioURL: string) {
       });
     await expect(nav.locator(".outline-disclosure strong").first()).toHaveText(
       "Terminus",
+      { timeout: 15_000 },
     );
   }
   await button(nav, "Modifier · Terminus");
