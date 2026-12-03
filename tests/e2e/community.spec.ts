@@ -52,6 +52,7 @@ async function capture(page: Page, name: string) {
         await page.screenshot({
           path: test.info().outputPath(`${name}-${width}.png`),
           fullPage: true,
+          animations: "disabled",
         });
       }
     }
@@ -60,6 +61,7 @@ async function capture(page: Page, name: string) {
     await page.screenshot({
       path: test.info().outputPath(`${name}-dark.png`),
       fullPage: true,
+      animations: "disabled",
     });
     if (name === "catalogue") {
       const original = page.url(),
@@ -67,11 +69,14 @@ async function capture(page: Page, name: string) {
       english.pathname = english.pathname.replace(/^\/fr\//, "/en/");
       await page.goto(english.href);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page.locator(".community-story-grid")).toBeVisible();
       await page.screenshot({
         path: test.info().outputPath("catalogue-en-dark.png"),
         fullPage: true,
+        animations: "disabled",
       });
       await page.goto(original);
+      await expect(page.locator(".community-story-grid")).toBeVisible();
     }
     await page.emulateMedia({
       colorScheme: "light",
@@ -83,6 +88,7 @@ async function capture(page: Page, name: string) {
   await page.screenshot({
     path: test.info().outputPath(`${name}.png`),
     fullPage: true,
+    animations: "disabled",
   });
 }
 test.beforeEach(() => assertHostedApplication());

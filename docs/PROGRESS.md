@@ -1,12 +1,14 @@
 # État du projet
 
-Dernière mise à jour : 2 décembre 2026.
+Dernière mise à jour : 3 décembre 2026.
 
 ## Phase actuelle
 
 **Phase 7 — Communauté, en cours.** La demande du 3 décembre autorise cette phase ; aucune ouverture publique ni phase 8 n’est engagée. La communauté utilise une inscription explicite en base, avec un profil volontaire et une présentation de version distincte du partage par lien. Le compte désigné par le propriétaire est autorisé séparément ; aucune adresse de compte n’est conservée dans le dépôt.
 
-L’[ADR 0011](decisions/0011-closed-community-and-discovery.md) décrit les profils, les projections privées, les curseurs, les favoris/notes et la bibliothèque sans divulgation de progression. Deux migrations additives sont appliquées ; les cinq suites API/Storage passent, dont les contrôles d’accès de la communauté. Les interfaces et leur recette navigateur sont en développement. Le Studio reste isolé dans son propre travail ; cette phase utilise une copie Git dédiée.
+Le [bilan de phase 7](PHASE_7_REVIEW.md) et le [guide communautaire](COMMUNITY.md) décrivent catalogue/recherche/filtres, fiches, profils volontaires, présentations de releases, favoris/notes et bibliothèque paginée. Quatre migrations additives sont appliquées au backend hébergé ; 25 tables publiques sont sous RLS. Les deux RPC communautaires et leur projection sont réservées au serveur. Aucun message ou choix privé d’un lecteur n’est utilisé pour les compteurs ou l’éligibilité des notes.
+
+Les contrôles locaux passent : format/lint/typages/build, 178 tests unitaires, trois gardes, six cas API/Storage et 18 parcours ciblés Chromium/Firefox/Safari mobile. Le code intègre la refonte Auth commitée par l’autre agent. Les interfaces sont revues sur sept largeurs, en FR/EN et clair/sombre. La [CI du code intégré](https://github.com/Itoshuga/Unsent/actions/runs/47081797156) termine sa matrice complète de 92 cas ; aucun résultat final n’est encore annoncé. Les jalons sont poussés sur main. Le Studio et les autres modifications parallèles sont préservés.
 
 ## Phase 6 livrée
 

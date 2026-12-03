@@ -38,7 +38,7 @@ npm run db:test
 npm run test:hosted
 ```
 
-`check` ne contacte pas Supabase : format, lint, typage strict, cœur sans DOM/Node, tests unitaires et gardes offline, build. `db:test` exécute uniquement les trois suites API/Storage contre le projet hébergé. `test:hosted` ajoute les parcours Playwright. Le runner lit l’environnement en mémoire et ne réécrit pas `.env.local`.
+`check` ne contacte pas Supabase : format, lint, typage strict, cœur sans DOM/Node, tests unitaires et gardes offline, build. `db:test` exécute les cinq fichiers API/Storage contre le projet hébergé, soit six cas avec la communauté. `test:hosted` ajoute les parcours Playwright. Le runner lit l’environnement en mémoire et ne réécrit pas `.env.local`.
 
 Avec un serveur de développement existant, utiliser sa même configuration hébergée. Pour une copie de recette sur un autre port : `npm run test:hosted -- --base-url http://localhost:3001`. La copie doit être construite/lancée avec APP_URL/APP_ALLOWED_ORIGINS correspondant à ce port. Une URL frontend loopback n’implique jamais un backend Supabase local.
 
@@ -54,7 +54,7 @@ Ne pas augmenter les quotas Auth pour faire passer les tests. Le runner utilise 
 
 ## Migrations et configuration
 
-Les quatre migrations profils/brouillons/images/Studio sont appliquées. Vérifier avant une évolution :
+Les onze migrations profils/brouillons/images/Studio, publication/progression et communauté sont appliquées. Vérifier avant une évolution :
 
 ```sh
 npm run db:remote:plan
@@ -76,6 +76,12 @@ Depuis un projet, ouvrir le Studio de sa scène. L’inspecteur applique une con
 Les gardes, tests de commandes/file d’envoi et typage restent offline dans `npm run check`. Les assertions de persistance du Studio font partie de `npm run db:test`. Le parcours `tests/e2e/stories.spec.ts` couvre aussi les deux vues, reprise, conflit/export et navigation projet/Studio : `npm run test:e2e -- -- tests/e2e/stories.spec.ts --project=chromium`.
 
 Un build de recette isolé peut utiliser un port temporaire différent du serveur utilisateur. Ne pas ajouter ce port aux origines permanentes ni aux retours e-mail du projet ; les tests ne nécessitent aucun envoi SMTP. Garder les secrets de cette copie hors Git et les effacer après la recette.
+
+## Communauté fermée
+
+Le [guide communautaire](COMMUNITY.md) décrit admission, profils volontaires, présentation de release, recherche, bibliothèque et données. L’accès exige une inscription explicite dans `community_members` en plus de la connexion. Les fixtures de tests s’autorisent uniquement sous leurs UUID synthétiques ; aucune migration n’inscrit les comptes réels. Le partage par lien de phase 6 reste distinct de l’accès au catalogue.
+
+La recette locale de phase 7 utilise une copie Git et le port 3400. Les captures responsive s’activent avec `UNSENT_VISUAL_REVIEW=1` sur le parcours communautaire existant ; cela ne supprime aucune assertion fonctionnelle. Chromium, Firefox et WebKit mobile sont vérifiés localement ; WebKit desktop complète la matrice en CI Linux. Les quatre profils partagent un worker hébergé pour respecter les quotas et terminer le nettoyage.
 
 ## Player et simulation
 
