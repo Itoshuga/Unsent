@@ -8,7 +8,7 @@ Dernière mise à jour : 3 décembre 2026.
 
 Le [bilan de phase 7](PHASE_7_REVIEW.md) et le [guide communautaire](COMMUNITY.md) décrivent catalogue/recherche/filtres, fiches, profils volontaires, présentations de releases, favoris/notes et bibliothèque paginée. Quatre migrations additives sont appliquées au backend hébergé ; 25 tables publiques sont sous RLS. Les deux RPC communautaires et leur projection sont réservées au serveur. Aucun message ou choix privé d’un lecteur n’est utilisé pour les compteurs ou l’éligibilité des notes.
 
-Les contrôles locaux passent : format/lint/typages/build, 178 tests unitaires, trois gardes, six cas API/Storage et les parcours ciblés Chromium/Firefox/Safari mobile. Le code intègre la refonte Auth et le footer commités par l’autre agent. Les interfaces sont revues sur sept largeurs, en FR/EN et clair/sombre. La [CI du correctif communautaire `5c6605c`](https://github.com/Itoshuga/Unsent/actions/runs/47090006708) est **verte : 95 E2E réussis, un cas desktop non applicable au profil tactile exclu**. Le formulaire attend ses handlers avant de devenir éditable ; son scénario retient réellement les scripts pour reproduire un chargement lent. Les jalons sont poussés sur main et les modifications parallèles sont préservées.
+Les contrôles locaux passent : format/lint/typages/build, 178 tests unitaires, trois gardes, six cas API/Storage et les parcours ciblés Chromium/Firefox/Safari mobile. Le code intègre la refonte Auth, le footer et le menu personnel commités par l’autre agent. Les six parcours compte/communauté repassent localement après cette dernière intégration. Les interfaces sont revues sur sept largeurs, en FR/EN et clair/sombre. La [CI du correctif communautaire `5c6605c`](https://github.com/Itoshuga/Unsent/actions/runs/47090006708) est **verte : 95 E2E réussis, un cas desktop non applicable au profil tactile exclu**. Le formulaire attend ses handlers avant de devenir éditable ; son scénario retient réellement les scripts pour reproduire un chargement lent. Les jalons sont poussés sur main et les modifications parallèles sont préservées.
 
 Le contrôle après CI confirme zéro compte de recette communautaire restant, l’inscription réelle conservée et aucune migration restante. Le serveur utilisateur 3000 est préservé sur ses deux hôtes ; la recette 3400 est arrêtée et sa copie d’environnement supprimée. Les deux attentes de ressources du Studio sont ensuite alignées sur quinze secondes, sans changement fonctionnel ; quatre parcours ciblés Chromium/Safari mobile passent. **Arrêt avant phase 8**, à choisir après retour sur cette livraison.
 
@@ -96,11 +96,11 @@ La CI réserve les identifiants privilégiés au job de confiance sur main ; les
 
 ## Backend hébergé et sécurité
 
-Backend exclusif : **iwuzsagrzmyxnpcsapzt**. Sept migrations appliquées : les quatre fondations identités/brouillons/images/Studio, puis `20261202125009_published_releases_and_progression.sql`, `20261202130327_release_access_and_deletion_guards.sql` et `20261202130535_narrow_server_actor_checks.sql`. Types régénérés depuis le schéma hébergé ; plan distant sans migration en attente. Les **19 tables publiques ont la RLS activée**. Le bucket `story-images` reste privé.
+Backend exclusif : **iwuzsagrzmyxnpcsapzt**. Onze migrations appliquées : les sept fondations identités/brouillons/images/Studio/publication/progression, puis les quatre migrations communautaires détaillées dans le [bilan de phase 7](PHASE_7_REVIEW.md). Types issus du schéma hébergé ; plan distant sans migration en attente. Les **25 tables publiques ont la RLS activée**. Le bucket `story-images` reste privé.
 
 L’[ADR 0007](decisions/0007-studio-editing-and-scene-persistence.md) décrit le contrat Studio. Les écritures d’auteur utilisent le JWT utilisateur, des transactions et la révision commune du brouillon. Une position seule n’écrit pas le JSON narratif. Le traitement des images reste strictement serveur ; `.env.local` est ignoré et protégé en 0600. Aucune clé privilégiée ne part au navigateur.
 
-L’audit hébergé ne remonte aucune nouvelle issue de schéma/RLS. Seul l’avertissement Auth existant concernant la protection contre les mots de passe divulgués subsiste, fonctionnalité réservée au forfait Pro et supérieur. Aucun changement de forfait, quotas, SMTP ou confirmation des e-mails.
+L’audit hébergé ne remonte aucune nouvelle issue de schéma/RLS. Seul l’avertissement Auth existant concernant la protection contre les mots de passe divulgués subsiste. Aucun changement de forfait, quotas, SMTP ou confirmation des e-mails.
 
 Le propriétaire configurera le SMTP plus tard. Le fournisseur standard limite toujours les destinataires à l’équipe ; sa délivrabilité n’est pas déclarée validée par les tests de tokens administratifs. Les corrections d’origines et la stratégie de recette hébergée figurent dans l’[ADR 0006](decisions/0006-hosted-only-backend-and-request-origins.md).
 
@@ -112,4 +112,4 @@ Les budgets de performance sur appareils réels, la réconciliation périodique 
 
 ## Point d’arrêt
 
-Livrer le bilan et attendre la validation du propriétaire. **Phase 7 — Communauté : non commencée.** La [roadmap](ROADMAP.md) définit le périmètre de la prochaine phase.
+**Phase 7 livrée pour validation ; arrêt avant phase 8 — Enrichissement narratif.** Le [bilan de phase 7](PHASE_7_REVIEW.md) et la [roadmap](ROADMAP.md) définissent ce qui est livré et le périmètre à choisir ensuite. Aucun nouveau bloc ou application n’est commencé automatiquement.
