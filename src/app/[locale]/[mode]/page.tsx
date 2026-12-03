@@ -1,17 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDictionary } from "@/i18n/dictionaries";
-import { isLocale } from "@/i18n/locales";
+import { isLocale, type Locale } from "@/i18n/locales";
 import { getPublicSupabaseConfig } from "@/config/public-env";
 import { createServerSupabase } from "@/infrastructure/supabase/server";
-import { isAuthMode } from "@/domains/identity/model/auth";
+import { isAuthMode, type AuthMode } from "@/domains/identity/model/auth";
 import { AuthForm } from "@/domains/identity/auth-form";
+import { BrandMark } from "@/ui/brand-mark";
+import "@/domains/identity/auth.css";
+
+type RouteParams = Promise<{ locale: string; mode: string }>;
+
+function pageCopy(locale: Locale, mode: AuthMode) {
+  const { auth } = getDictionary(locale);
+  const screens = {
+    "sign-in": { title: auth.signIn, intro: auth.signInIntro },
+    "sign-up": { title: auth.signUp, intro: auth.signUpIntro },
+    "forgot-password": { title: auth.forgot, intro: auth.forgotIntro },
+    "reset-password": { title: auth.reset, intro: auth.resetIntro },
+  };
+  return screens[mode];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: RouteParams;
+}): Promise<Metadata> {
+  const { locale, mode } = await params;
+  if (!isLocale(locale) || !isAuthMode(mode)) return {};
+  return { title: pageCopy(locale, mode).title };
+}
 
 export default async function AuthPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string; mode: string }>;
+  params: RouteParams;
   searchParams: Promise<{ notice?: string }>;
 }) {
   const { locale, mode } = await params;
@@ -21,31 +47,15 @@ export default async function AuthPage({
   const user = client ? (await client.auth.getUser()).data.user : null;
   if (user && (mode === "sign-in" || mode === "sign-up"))
     redirect(`/${locale}/account`);
-  const title =
-    mode === "sign-up"
-      ? t.auth.signUp
-      : mode === "sign-in"
-        ? t.auth.signIn
-        : mode === "forgot-password"
-          ? t.auth.forgot
-          : t.auth.reset;
-  const intro =
-    mode === "sign-up"
-      ? t.auth.signUpIntro
-      : mode === "sign-in"
-        ? t.auth.signInIntro
-        : mode === "forgot-password"
-          ? t.auth.forgotIntro
-          : t.auth.resetIntro;
+  const { title, intro } = pageCopy(locale, mode);
   const { notice } = await searchParams;
   return (
-    <main id="content" className="shell auth-layout">
-      <section className="page-heading">
-        <p className="eyebrow">{t.common.private}</p>
-        <h1>{title}</h1>
-        <p className="muted">{intro}</p>
-      </section>
-      <section className="form-panel" aria-label={title}>
+    <main id="content" className="auth-page">
+      <div className="auth-panel">
+        <header className="auth-heading">
+          <h1>{title}</h1>
+          <p>{intro}</p>
+        </header>
         {notice === "passwordUpdated" && (
           <p role="status" className="notice">
             {t.auth.passwordUpdated}
@@ -70,20 +80,24 @@ export default async function AuthPage({
           <>
             <p className="notice">{t.auth.recoveryRequired}</p>
             <Link
-              className="button button-primary"
+              className="button button-primary auth-submit"
               href={`/${locale}/forgot-password`}
             >
-              {t.auth.forgotLink}
+              {t.auth.requestNewLink}
             </Link>
           </>
         ) : (
           <AuthForm
+            key={mode}
             mode={mode}
             locale={locale}
             available={getPublicSupabaseConfig() !== null}
           />
         )}
-      </section>
+      </div>
+      <div className="auth-art" aria-hidden="true">
+        <BrandMark className="auth-art-mark" />
+      </div>
     </main>
   );
 }

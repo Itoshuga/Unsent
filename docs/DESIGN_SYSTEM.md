@@ -25,6 +25,10 @@ Calcul sRGB recalculé après intégration du logo et ajustement des surfaces, s
 
 ## Typographie, échelle et surfaces
 
+Les pages de connexion et d’inscription regroupent le titre, les champs et l’action principale dans une colonne de lecture. Le lien de récupération accompagne le libellé du mot de passe. À partir de 832 px, une image fixe du film d’accueil occupe la seconde colonne. Sur petit écran, la place revient au formulaire. Après une demande d’inscription ou de récupération, la confirmation affiche l’adresse saisie et la marche à suivre.
+
+[Connexion sur ordinateur](reviews/auth-2026-12/connexion-desktop.png) · [Inscription sur mobile](reviews/auth-2026-12/inscription-mobile.png)
+
 Police système sans sérif (`system-ui`) au socle pour qualité native, temps de chargement et absence d’actif externe ; une police de marque pourra être choisie avec licence. Texte narratif et saisie mobile à 16 px minimum par défaut, interligne 1,5 ; métadonnées 14 px, UI dense 14–16 px, titres 20/28/36 px. Les très petits libellés ne portent aucune information indispensable. Toutes les tailles autorisent zoom et agrandissement.
 
 Espacements sur base de 4 px : 4/8/12/16/24/32/48. Cibles tactiles visées de 44×44 px ; contrôles desktop plus compacts uniquement si usage précis et alternative tactile. Formulaires toujours avec étiquette visible ; placeholder non substitutif.

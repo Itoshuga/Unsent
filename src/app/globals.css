@@ -186,13 +186,6 @@ input {
   font-size: 0.875rem;
   color: var(--muted);
 }
-.auth-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
-  gap: 5rem;
-  padding-block: 4rem 5rem;
-}
 .page-heading h1 {
   font-size: clamp(2.4rem, 4vw, 3.5rem);
   line-height: 1.12;
@@ -253,17 +246,6 @@ legend {
 .notice-error {
   border-color: var(--danger);
   color: var(--danger);
-}
-.form-alternative {
-  padding-top: 1.5rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid var(--separator);
-  font-size: 0.9375rem;
-  color: var(--muted);
-}
-.form-alternative a {
-  color: var(--text);
-  font-weight: 550;
 }
 .account-layout {
   padding-block: 4rem;
@@ -328,11 +310,6 @@ legend {
 @media (max-width: 48rem) {
   .shell {
     width: min(100% - 2rem, 76rem);
-  }
-  .auth-layout {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-block: 2.5rem;
   }
   .form-panel {
     padding: 1.5rem;
