@@ -25,6 +25,10 @@ Calcul sRGB recalculé après intégration du logo et ajustement des surfaces, s
 
 ## Typographie, échelle et surfaces
 
+Le pied de page commun aux pages de présentation, de compte, de communauté et de gestion des histoires propose deux groupes de liens et un retour en haut de page. Les destinations suivent la langue et la session. Sur mobile, les deux groupes passent sous la signature Unsent. Le Studio et les lecteurs de brouillons et de versions publiées conservent leur interface plein écran.
+
+[Footer sur ordinateur](reviews/footer-2026-12/desktop.png) · [Footer sur mobile](reviews/footer-2026-12/mobile.png)
+
 Les pages de connexion et d’inscription regroupent le titre, les champs et l’action principale dans une colonne de lecture. Le lien de récupération accompagne le libellé du mot de passe. À partir de 832 px, une image fixe du film d’accueil occupe la seconde colonne. Sur petit écran, la place revient au formulaire. Après une demande d’inscription ou de récupération, la confirmation affiche l’adresse saisie et la marche à suivre.
 
 [Connexion sur ordinateur](reviews/auth-2026-12/connexion-desktop.png) · [Inscription sur mobile](reviews/auth-2026-12/inscription-mobile.png)

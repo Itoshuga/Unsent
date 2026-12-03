@@ -845,15 +845,6 @@
   color: #b1bfaf;
   margin-top: 20px;
 }
-.site-frame.is-home .page-footer {
-  width: 100%;
-  max-width: none;
-  padding: 26px max(24px, calc((100vw - 1248px) / 2));
-  background: #17271f;
-  color: #aebdad;
-  border-top: 1px solid #ffffff18;
-  font-size: 12px;
-}
 @media (max-width: 1100px) {
   .site-header-inner {
     grid-template-columns: 1fr auto;

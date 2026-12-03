@@ -48,6 +48,7 @@ export async function assertPlayer(
     };
   });
   await page.goto(storyURL + "/player");
+  await expect(page.locator(".site-footer")).toHaveCount(0);
   await expect(page.locator(".site-header")).toHaveCount(0);
   await activate(page.getByRole("button", { name: "Commencer", exact: true }));
   await expect(page.locator(".phone-shell")).toBeVisible();

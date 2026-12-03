@@ -213,6 +213,7 @@ test("publishes a pinned version, restores another device, preserves divergent o
           await route.continue();
         });
         await first.goto(releasePath);
+        await expect(first.locator(".site-footer")).toHaveCount(0);
         await first
           .getByRole("button", {
             name: "Commencer une nouvelle partie",

@@ -74,7 +74,6 @@ const fr = {
   projectAction: "Créer mon compte",
   projectActionConnected: "Créer une nouvelle histoire",
   projectNote: "Sur navigateur. Sans installation.",
-  footer: "Des mots. Des silences. Des conséquences.",
 };
 export type HomeCopy = { [K in keyof typeof fr]: string };
 const en: HomeCopy = {
@@ -151,7 +150,6 @@ const en: HomeCopy = {
   projectAction: "Create my account",
   projectActionConnected: "Create a new story",
   projectNote: "In your browser. No installation.",
-  footer: "Words. Silences. Consequences.",
 };
 export const homeCopy = (locale: Locale): HomeCopy =>
   locale === "fr" ? fr : en;

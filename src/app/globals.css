@@ -177,15 +177,6 @@ input {
   max-width: 30rem;
   margin-top: 1.5rem;
 }
-.page-footer {
-  border-top: 1px solid var(--separator);
-  padding-block: 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
 .page-heading h1 {
   font-size: clamp(2.4rem, 4vw, 3.5rem);
   line-height: 1.12;
@@ -316,9 +307,6 @@ legend {
   }
   .account-grid {
     grid-template-columns: 1fr;
-  }
-  .page-footer {
-    flex-wrap: wrap;
   }
   .actions .button {
     width: 100%;
