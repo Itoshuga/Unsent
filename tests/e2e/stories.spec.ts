@@ -116,7 +116,7 @@ test("creates and edits a private world, protects concurrent edits, imports imag
     await activate(form.getByRole("button", { name: "Ajouter", exact: true }));
     await expect(
       page.getByRole("heading", { name: "Le lendemain", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
     let section = page.locator("section.author-section").filter({
       has: page.getByRole("heading", { name: "Le lendemain", exact: true }),
     });

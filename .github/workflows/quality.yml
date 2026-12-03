@@ -38,7 +38,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Full browser matrix plus hosted fixture cleanup must finish together.
+    timeout-minutes: 40
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://iwuzsagrzmyxnpcsapzt.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_TEST_PUBLISHABLE_KEY }}

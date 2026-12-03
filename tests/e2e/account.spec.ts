@@ -110,6 +110,8 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     );
     await expect(page).toHaveURL(/\/fr\/account$/);
     await activate(page.getByRole("button", { name: "Se déconnecter" }));
+    // Finish the sign-out before creating another session on the other host.
+    await expect(page).toHaveURL(/\/fr\/sign-in$/);
     const alternate = new URL(origin);
     if (
       alternate.hostname === "localhost" ||
