@@ -14,6 +14,205 @@ export type Database = {
   };
   public: {
     Tables: {
+      community_commands: {
+        Row: {
+          command_id: string;
+          created_at: string;
+          request_hash: string;
+          response: NonNullable<Json>;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          command_id: string;
+          created_at?: string;
+          request_hash: string;
+          response: NonNullable<Json>;
+          user_id: string;
+        };
+        Update: {
+          command_id?: string;
+          created_at?: string;
+          request_hash?: string;
+          response?: NonNullable<Json>;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      community_listings: {
+        Row: {
+          chapter_count: number;
+          completion: string;
+          created_at: string;
+          duration_minutes: number | null;
+          enabled: boolean;
+          featured: boolean;
+          metadata: NonNullable<Json>;
+          owner_id: string;
+          release_created_at: string;
+          release_id: string;
+          revision: number;
+          search_doc: unknown;
+          story_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_count: number;
+          completion: string;
+          created_at?: string;
+          duration_minutes?: number | null;
+          enabled?: boolean;
+          featured?: boolean;
+          metadata: NonNullable<Json>;
+          owner_id: string;
+          release_created_at: string;
+          release_id: string;
+          revision: number;
+          search_doc?: never;
+          story_id: string;
+        };
+        Update: {
+          chapter_count?: number;
+          completion?: string;
+          created_at?: string;
+          duration_minutes?: number | null;
+          enabled?: boolean;
+          featured?: boolean;
+          metadata?: NonNullable<Json>;
+          owner_id?: string;
+          release_created_at?: string;
+          release_id?: string;
+          revision?: number;
+          search_doc?: never;
+          story_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "community_listings_release_id_fkey";
+            columns: ["release_id"];
+            isOneToOne: false;
+            referencedRelation: "story_releases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "community_listings_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: true;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      community_members: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      community_profiles: {
+        Row: {
+          biography: string;
+          display_name: string;
+          enabled: boolean;
+          handle: string;
+          revision: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          biography?: string;
+          display_name: string;
+          enabled?: boolean;
+          handle: string;
+          revision: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          biography?: string;
+          display_name?: string;
+          enabled?: boolean;
+          handle?: string;
+          revision?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      community_ratings: {
+        Row: {
+          story_id: string;
+          updated_at: string;
+          user_id: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          story_id: string;
+          updated_at?: string;
+          user_id: string;
+          value: number;
+        };
+        Update: {
+          story_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "community_ratings_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      community_shelves: {
+        Row: {
+          favorite: boolean;
+          read_later: boolean;
+          story_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          favorite?: boolean;
+          read_later?: boolean;
+          story_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          favorite?: boolean;
+          read_later?: boolean;
+          story_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "community_shelves_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: false;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       draft_chapters: {
         Row: {
           chapter_id: string;
@@ -680,7 +879,47 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      community_catalog: {
+        Row: {
+          chapter_count: number | null;
+          completion: string | null;
+          created_at: string | null;
+          display_name: string | null;
+          duration_minutes: number | null;
+          enabled: boolean | null;
+          favorite_count: number | null;
+          featured: boolean | null;
+          handle: string | null;
+          metadata: Json | null;
+          owner_id: string | null;
+          player_count: number | null;
+          rating: number | null;
+          rating_count: number | null;
+          release_created_at: string | null;
+          release_id: string | null;
+          release_number: number | null;
+          revision: number | null;
+          search_doc: unknown;
+          story_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "community_listings_release_id_fkey";
+            columns: ["release_id"];
+            isOneToOne: false;
+            referencedRelation: "story_releases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "community_listings_story_id_fkey";
+            columns: ["story_id"];
+            isOneToOne: true;
+            referencedRelation: "stories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       begin_story_image: {
@@ -787,6 +1026,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      read_community: {
+        Args: { p_actor: string; p_request: Json };
+        Returns: Json;
+      };
       save_story_draft: {
         Args: {
           p_command_id: string;
@@ -820,6 +1063,10 @@ export type Database = {
           p_source: string;
           p_story_id: string;
         };
+        Returns: Json;
+      };
+      write_community: {
+        Args: { p_actor: string; p_request: Json };
         Returns: Json;
       };
     };

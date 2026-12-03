@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : roadmap de référence. Phases 0 à 4 validées par les demandes de poursuite ; phase 5 livrée pour validation, phase 6 non commencée. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
+Statut : roadmap de référence. Phases 0 à 6 validées par les demandes de poursuite ; phase 7 en cours depuis le 3 décembre 2026. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
