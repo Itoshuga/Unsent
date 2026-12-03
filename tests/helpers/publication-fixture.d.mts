@@ -5,6 +5,7 @@ import type { PlayerSource } from "../../src/domains/player/model/source";
 import type { hostedProject } from "./hosted-project.mjs";
 export function publicationFixture(
   client: SupabaseClient<Database>,
+  title?: string,
 ): Promise<MutableDraft>;
 export function sourceForFixture(draft: MutableDraft): PlayerSource;
 export function removePublicationFixtures(

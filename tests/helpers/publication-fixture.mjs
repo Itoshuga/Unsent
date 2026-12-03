@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { initialPatch } from "./draft-fixture.mjs";
-export async function publicationFixture(client) {
+export async function publicationFixture(
+  client,
+  title = "Une dernière connexion",
+) {
   const id = randomUUID(),
-    patch = initialPatch("Une dernière connexion");
+    patch = initialPatch(title);
   patch.metadata.synopsis =
     "Deux réponses, deux chemins. Fiction originale de recette.";
   patch.metadata.ageRating = "all";

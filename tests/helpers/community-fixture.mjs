@@ -12,9 +12,13 @@ export async function enrollFixture(stack, id) {
     (await stack.admin.from("community_members").insert({ user_id: id })).error,
   );
 }
-export async function communityRelease(stack, client, owner) {
-  const draft = await publicationFixture(client),
-    id = randomUUID();
+export async function communityRelease(stack, client, owner, options = {}) {
+  const draft = await publicationFixture(
+    client,
+    options.title ?? `Minuit ${randomUUID().slice(0, 8)}`,
+  );
+
+  const id = randomUUID();
   const result = await stack.admin.rpc("commit_story_release", {
     p_actor: owner,
     p_release_id: id,

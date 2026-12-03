@@ -10,7 +10,7 @@ L’auteur choisit explicitement une release partageable par lien pour présente
 
 PostgreSQL fournit la recherche plein texte (`simple`, mots complets, opérateurs web), un index GIN et des filtres issus des données publiées. Les tris utilisent les dates réelles, les joueurs uniques/favoris ou les évaluations, sans recommandations personnelles simulées. Les résultats utilisent une pagination par curseur avec ordre secondaire stable ; les compteurs restent évolutifs entre pages.
 
-Favoris, liste à lire et évaluations sont uniques par compte/histoire et survivent aux nouvelles versions. Une note de 1 à 5 nécessite une partie ayant réellement commencé ; l’auteur ne note pas sa propre histoire. Les agrégats n’exposent pas l’identité des évaluateurs. Les commentaires et les recommandations avancées restent hors de cette phase.
+Favoris, liste à lire et évaluations sont uniques par compte/histoire et survivent aux nouvelles versions. Une note de 1 à 5 nécessite une partie publiée créée par le Player, y compris pour un récit sans message. Ni les compteurs ni l’éligibilité ne consultent les messages ou les choix ; l’auteur ne note pas sa propre histoire. Les agrégats n’exposent pas l’identité des évaluateurs. Les commentaires et les recommandations avancées restent hors de cette phase.
 
 La bibliothèque réunit les préférences et la dernière partie publiée par histoire, avec filtres, reprise et indication de nouvelle version. Elle ne calcule aucun pourcentage linéaire sur un récit ramifié. Les anciennes parties restent liées à leur release ; la continuation continue d’utiliser le contrat de phase 6.
 

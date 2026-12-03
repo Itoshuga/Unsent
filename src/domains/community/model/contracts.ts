@@ -124,6 +124,7 @@ export const manageSchema = z.object({
   listings: z.array(
     z.object({
       story_id: z.uuid(),
+      metadata: metadataSchema,
       release_id: z.uuid(),
       revision,
       enabled: z.boolean(),
