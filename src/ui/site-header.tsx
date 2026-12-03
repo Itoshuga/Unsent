@@ -36,7 +36,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         { href: `/${locale}#projet`, label: home.projectLink },
       ];
   return (
-    <header className="site-header">
+    <header className="site-header" id="page-top" tabIndex={-1}>
       <div className="site-header-inner">
         <Link
           href={`/${locale}`}

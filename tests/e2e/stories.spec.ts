@@ -48,7 +48,15 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       page.getByRole("link", { name: "Mon espace", exact: true }),
     ).toBeVisible();
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/fr/stories");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Inscription" })).toHaveCount(
+      0,
+    );
+    await activate(footer.getByRole("link", { name: "Mes histoires" }));
+    await expect(page).toHaveURL(/\/fr\/stories$/);
+    await expect(
+      footer.getByRole("link", { name: "Mes parties" }),
+    ).toHaveAttribute("href", "/fr/progression");
     await expect(
       page.getByRole("heading", {
         name: "Votre première histoire attend ses premiers mots.",

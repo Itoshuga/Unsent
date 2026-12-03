@@ -3,8 +3,8 @@ import { cookies, headers } from "next/headers";
 import { getDictionary } from "@/i18n/dictionaries";
 import { isLocale, defaultLocale } from "@/i18n/locales";
 import { SiteHeader } from "@/ui/site-header";
+import { SiteFooter } from "@/ui/site-footer";
 import { AppChrome } from "@/ui/app-chrome";
-import { homeCopy } from "@/domains/home/copy";
 import "./globals.css";
 import "@/domains/home/home.css";
 import "@/domains/player/ui/player.css";
@@ -41,12 +41,7 @@ export default async function RootLayout({
         </a>
         <AppChrome
           header={<SiteHeader locale={locale} />}
-          footer={
-            <footer className="page-footer shell">
-              <span>Unsent · {t.common.workingTitle}</span>
-              <span>{homeCopy(locale).footer}</span>
-            </footer>
-          }
+          footer={<SiteFooter locale={locale} />}
         >
           {children}
         </AppChrome>

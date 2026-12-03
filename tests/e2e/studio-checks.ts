@@ -20,6 +20,7 @@ export async function assertStudio(page: Page, context: BrowserContext) {
   );
   await expect(page).toHaveURL(/\/studio\//);
   const studioURL = page.url();
+  await expect(page.locator(".site-footer")).toHaveCount(0);
   await expect(page.locator(".site-header")).toHaveCount(0);
   await expect(page.locator("body")).toHaveClass("studio-body");
   await expect(
@@ -290,6 +291,7 @@ export async function assertStudio(page: Page, context: BrowserContext) {
   ).toHaveCount(0);
   await other.close();
   await activate(page.locator(".studio-project-back"));
+  await expect(page.locator(".site-footer")).toBeVisible();
   await expect(page.locator(".site-header")).toBeVisible();
   await expect(page.locator("body")).not.toHaveClass("studio-body");
   await activate(

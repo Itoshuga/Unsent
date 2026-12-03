@@ -16,9 +16,16 @@ const fr = {
     saving: "Enregistrement…",
     back: "Retour à l’accueil",
     retry: "Réessayer",
-    workingTitle: "Nom de travail",
     private: "Votre espace personnel",
     signOut: "Se déconnecter",
+  },
+  footer: {
+    navigation: "Liens de pied de page",
+    explore: "Explorer",
+    games: "Mes parties",
+    description:
+      "Des fictions interactives à lire et à écrire à travers un téléphone.",
+    top: "Haut de page",
   },
   auth: {
     signIn: "Connexion",
@@ -140,9 +147,15 @@ const en: Dictionary = {
     saving: "Saving…",
     back: "Back to home",
     retry: "Try again",
-    workingTitle: "Working title",
     private: "Your personal space",
     signOut: "Sign out",
+  },
+  footer: {
+    navigation: "Footer links",
+    explore: "Explore",
+    games: "My games",
+    description: "Read and write interactive fiction told through a phone.",
+    top: "Back to top",
   },
   auth: {
     signIn: "Sign in",
