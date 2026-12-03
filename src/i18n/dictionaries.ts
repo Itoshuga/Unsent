@@ -21,12 +21,14 @@ const fr = {
     signOut: "Se déconnecter",
   },
   auth: {
-    signIn: "Retrouvons le fil.",
-    signUp: "Une nouvelle histoire.",
-    forgot: "On reprend contact.",
-    reset: "Un nouveau départ.",
-    signInIntro: "Connectez-vous à votre espace personnel.",
-    signUpIntro: "Créez votre compte pour préparer votre espace.",
+    signIn: "Connexion",
+    signUp: "Inscription",
+    forgot: "Mot de passe oublié",
+    reset: "Nouveau mot de passe",
+    signInIntro:
+      "Retrouvez vos histoires et reprenez le fil de vos conversations.",
+    signUpIntro:
+      "Créez votre compte pour lire des histoires et écrire les vôtres.",
     forgotIntro:
       "Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
     resetIntro: "Choisissez un mot de passe unique pour protéger votre compte.",
@@ -34,7 +36,13 @@ const fr = {
     password: "Mot de passe",
     newPassword: "Nouveau mot de passe",
     name: "Nom d’affichage",
-    passwordHint: "Au moins 12 caractères. Utilisez un mot de passe unique.",
+    passwordHint: "12 caractères minimum.",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    backToSignIn: "Retour à la connexion",
+    checkInbox: "Consultez votre messagerie",
+    useAnotherEmail: "Utiliser une autre adresse e-mail",
+    requestNewLink: "Demander un nouveau lien",
     submitSignIn: "Se connecter",
     submitSignUp: "Créer mon compte",
     submitForgot: "Recevoir le lien",
@@ -50,7 +58,7 @@ const fr = {
     unavailable:
       "Les comptes ne sont pas disponibles pour le moment. Réessayez un peu plus tard.",
     checkEmail:
-      "Vérifiez votre boîte e-mail pour confirmer votre inscription. Ouvrez le lien dans ce navigateur.",
+      "Pour confirmer votre inscription, ouvrez le lien reçu par e-mail dans ce navigateur.",
     resetSent:
       "Si cette adresse possède un compte, un lien de récupération a été envoyé. Ouvrez-le dans ce navigateur.",
     passwordUpdated:
@@ -137,19 +145,25 @@ const en: Dictionary = {
     signOut: "Sign out",
   },
   auth: {
-    signIn: "Pick up the thread.",
-    signUp: "A new story.",
-    forgot: "Let’s reconnect.",
-    reset: "A fresh start.",
-    signInIntro: "Sign in to your personal space.",
-    signUpIntro: "Create an account to prepare your space.",
+    signIn: "Sign in",
+    signUp: "Create an account",
+    forgot: "Forgot your password?",
+    reset: "Reset your password",
+    signInIntro: "Return to your stories and pick up where you left off.",
+    signUpIntro: "Create an account to read stories and write your own.",
     forgotIntro: "We’ll send you a link to choose a new password.",
     resetIntro: "Choose a unique password to protect your account.",
     email: "Email address",
     password: "Password",
     newPassword: "New password",
     name: "Display name",
-    passwordHint: "At least 12 characters. Use a unique password.",
+    passwordHint: "At least 12 characters.",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    backToSignIn: "Back to sign in",
+    checkInbox: "Check your inbox",
+    useAnotherEmail: "Use a different email address",
+    requestNewLink: "Request a new link",
     submitSignIn: "Sign in",
     submitSignUp: "Create my account",
     submitForgot: "Send recovery link",
@@ -165,7 +179,7 @@ const en: Dictionary = {
     unavailable:
       "Accounts are not available right now. Please try again later.",
     checkEmail:
-      "Check your email to confirm your registration. Open the link in this browser.",
+      "To confirm your account, open the link from your email in this browser.",
     resetSent:
       "If this address has an account, a recovery link has been sent. Open it in this browser.",
     passwordUpdated: "Your password has been updated. You can sign in again.",
