@@ -330,6 +330,12 @@ test("creates blocks immediately, creates conversations in place, keeps sender s
     );
     await online();
     await page.goto("/fr/account");
+    await activate(
+      page
+        .getByRole("main")
+        .getByRole("link", { name: "Préférences du Studio" }),
+    );
+    await expect(page).toHaveURL(/\/fr\/preferences#studio-preferences$/);
     const account = page.locator("#studio-preferences");
     await expect(
       account.getByLabel("Fenêtre dédiée", { exact: false }),

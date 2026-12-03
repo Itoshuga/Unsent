@@ -91,21 +91,19 @@ const fr = {
     },
   },
   account: {
-    title: "Votre point de départ.",
-    intro:
-      "Votre compte est prêt. Vous retrouverez ici votre espace à mesure qu’il prendra forme.",
-    profile: "Votre profil",
-    nameHelp: "Le nom que vous utiliserez dans votre espace.",
+    navigation: "Menu du compte",
+    shortcuts: "Accès rapides",
+    editHandle: "Modifier le pseudonyme",
+    nameHelp:
+      "Ce nom apparaît dans le menu du compte en l’absence de pseudonyme communautaire.",
     saved: "Votre nom a été enregistré.",
     email: "Adresse du compte",
-    next: "Vos histoires commencent ici.",
-    nextText:
-      "Préparez vos histoires, leurs personnages, leurs chapitres et leurs conversations dans vos brouillons privés.",
     stories: "Mes histoires",
   },
   preferences: {
-    title: "À votre rythme.",
-    intro: "Des préférences conservées dans ce navigateur, sur cet appareil.",
+    title: "Paramètres",
+    device: "Sur cet appareil",
+    intro: "Le thème et les animations sont enregistrés dans ce navigateur.",
     appearance: "Apparence",
     theme: "Thème",
     switchTheme: "Passer au thème",
@@ -215,21 +213,19 @@ const en: Dictionary = {
     },
   },
   account: {
-    title: "Your starting point.",
-    intro:
-      "Your account is ready. Your space will take shape here as development continues.",
-    profile: "Your profile",
-    nameHelp: "The name you’ll use in your space.",
+    navigation: "Account menu",
+    shortcuts: "Quick links",
+    editHandle: "Edit username",
+    nameHelp:
+      "This name appears in the account menu until you choose a community username.",
     saved: "Your name has been saved.",
     email: "Account email",
-    next: "Your stories begin here.",
-    nextText:
-      "Prepare stories, characters, chapters and conversations in your private drafts.",
     stories: "My stories",
   },
   preferences: {
-    title: "At your own pace.",
-    intro: "Preferences stored in this browser, on this device.",
+    title: "Settings",
+    device: "On this device",
+    intro: "Your theme and motion preferences are saved in this browser.",
     appearance: "Appearance",
     theme: "Theme",
     switchTheme: "Switch to",

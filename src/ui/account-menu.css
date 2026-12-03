@@ -1,0 +1,104 @@
+.account-menu {
+  position: relative;
+  height: 44px;
+  min-width: 0;
+  max-width: 12.5rem;
+}
+.account-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 580;
+  cursor: pointer;
+  list-style: none;
+}
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+.account-menu summary:hover,
+.account-menu[open] summary {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.account-menu summary svg {
+  flex: none;
+}
+.account-menu summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-menu[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.account-menu-panel {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 0.45rem) 0 auto auto;
+  width: 13rem;
+  padding: 0.35rem;
+  border: 1px solid var(--separator);
+  border-radius: 0.85rem;
+  box-shadow: 0 10px 32px #07130d24;
+  background: var(--surface);
+  color: var(--text);
+}
+.account-menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding-inline: 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.account-menu-full-name {
+  display: none;
+}
+.account-menu-panel a svg {
+  color: var(--muted);
+}
+.account-menu-panel a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.account-menu-panel a:is(:hover, :focus-visible, [aria-current]) svg {
+  color: inherit;
+}
+.site-frame .site-header .account-menu-panel a:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 600px) {
+  .account-menu-full-name {
+    display: block;
+    padding: 0.5rem 0.7rem 0.75rem;
+    margin-bottom: 0.2rem;
+    border-bottom: 1px solid var(--separator);
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .account-menu {
+    max-width: clamp(5.75rem, calc(100vw - 227px), 10rem);
+  }
+  .account-menu summary {
+    gap: 0.3rem;
+    padding-inline: 0.5rem;
+  }
+  .account-menu-person {
+    display: none;
+  }
+}
+@media (max-width: 479px) {
+  .site-frame:has(.account-menu) .site-header .wordmark > span {
+    display: none;
+  }
+}

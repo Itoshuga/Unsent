@@ -24,6 +24,7 @@ export function LanguageSwitcher({
   }, []);
   return (
     <details
+      name="site-navigation"
       ref={details}
       className="language-switcher"
       onKeyDown={(event) => {

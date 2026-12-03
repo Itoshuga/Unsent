@@ -8,6 +8,8 @@ import { createPreferencesRepository } from "@/infrastructure/indexed-db/prefere
 import {
   applyPreferences,
   readBrowserPreferences,
+  headerThemeChange,
+  type HeaderThemeChange,
 } from "./browser-preferences";
 import type { Preferences } from "./model/preferences";
 
@@ -57,7 +59,18 @@ export function ThemeToggle({
         record?.revision ?? 0,
       );
       if (result.status === "conflict") setError("conflict");
-      else applyPreferences(result.record.value);
+      else {
+        applyPreferences(result.record.value);
+        window.dispatchEvent(
+          new CustomEvent<HeaderThemeChange>(headerThemeChange, {
+            detail: {
+              theme: result.record.value.theme,
+              previousRevision: record?.revision ?? 0,
+              revision: result.record.revision,
+            },
+          }),
+        );
+      }
     } catch {
       setError("unavailable");
     } finally {

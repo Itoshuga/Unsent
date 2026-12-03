@@ -300,6 +300,9 @@ test("enrolls a closed community, publishes a creator identity, discovers a real
               .single()
           ).data!.revision,
         ).toBe(1);
+        await expect(page.locator(".account-menu summary")).toHaveText(
+          `@${handle}`,
+        );
         const listing = page.locator(".community-listing-form");
         await listing
           .getByLabel("Durée estimée en minutes (facultatif)")

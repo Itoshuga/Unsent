@@ -238,31 +238,10 @@ legend {
   border-color: var(--danger);
   color: var(--danger);
 }
-.account-layout {
-  padding-block: 4rem;
-  max-width: 58rem;
-}
-.account-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 2rem;
-  margin-top: 3rem;
-}
-.section-title {
-  font-size: 1.25rem;
-  font-weight: 550;
-  letter-spacing: -0.025em;
-  margin: 0 0 1.25rem;
-}
 .settings {
   max-width: 40rem;
   margin-inline: auto;
   padding-block: 4rem;
-}
-.settings fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
 }
 .option {
   display: flex;
@@ -275,12 +254,6 @@ legend {
   width: 1.15rem;
   height: 1.15rem;
   accent-color: var(--accent);
-}
-.settings legend {
-  margin-bottom: 0.75rem;
-}
-.settings .form-panel {
-  margin-top: 2rem;
 }
 [data-reduce-motion="true"] *,
 [data-reduce-motion="true"] *::before,
@@ -304,9 +277,6 @@ legend {
   }
   .form-panel {
     padding: 1.5rem;
-  }
-  .account-grid {
-    grid-template-columns: 1fr;
   }
   .actions .button {
     width: 100%;

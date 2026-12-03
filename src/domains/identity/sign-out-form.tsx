@@ -1,6 +1,7 @@
 "use client";
 import type { Locale } from "@/i18n/locales";
 import { Button } from "@/ui/button";
+import { LogOut } from "lucide-react";
 import { studioRecovery } from "@/infrastructure/indexed-db/studio-recovery";
 import { playerRepository } from "@/infrastructure/indexed-db/player-repository";
 import { signOut } from "./actions";
@@ -15,7 +16,7 @@ export function SignOutForm({
 }) {
   return (
     <form
-      className="mt-8"
+      className="account-signout"
       action={async () => {
         if (typeof BroadcastChannel !== "undefined") {
           const channel = new BroadcastChannel("unsent-session");
@@ -28,6 +29,7 @@ export function SignOutForm({
       }}
     >
       <Button variant="quiet" type="submit">
+        <LogOut aria-hidden="true" size={18} />
         {label}
       </Button>
     </form>

@@ -44,9 +44,9 @@ test("creates and edits a private world, protects concurrent edits, imports imag
       page.getByRole("link", { name: "Entrer dans l’histoire" }),
     ).toHaveCount(0);
     await page.reload();
-    await expect(
-      page.getByRole("link", { name: "Mon espace", exact: true }),
-    ).toBeVisible();
+    await expect(page.locator(".account-menu summary")).toHaveText(
+      "Auteur test",
+    );
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Inscription" })).toHaveCount(

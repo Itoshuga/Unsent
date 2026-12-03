@@ -62,6 +62,61 @@ test("confirms a hosted account, preserves a private session and recovers its pa
     await expect(page.getByRole("status")).toContainText(
       "nom a été enregistré",
     );
+    const menu = page.locator(".account-menu");
+    const trigger = menu.locator("summary");
+    await expect(trigger).toHaveText("Lectrice du matin");
+    await trigger.scrollIntoViewIfNeeded();
+    const closedPosition = await trigger.boundingBox();
+    await activate(trigger);
+    expect(await trigger.boundingBox()).toEqual(closedPosition);
+    if (test.info().project.use.isMobile) {
+      await expect(menu.locator(".account-menu-full-name")).toBeVisible();
+      await expect(menu.locator(".account-menu-full-name")).toHaveText(
+        "Lectrice du matin",
+      );
+    }
+    await expect(menu.getByRole("link")).toHaveText([
+      "Mon compte",
+      "Mes histoires",
+      "Paramètres",
+    ]);
+    await expect(
+      menu.getByRole("link", { name: "Mon compte" }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open");
+    await expect(trigger).toBeFocused();
+    await activate(trigger);
+    await activate(page.locator(".account-profile .field-hint"));
+    await expect(menu).not.toHaveAttribute("open");
+    await activate(trigger);
+    await activate(menu.getByRole("link", { name: "Paramètres" }));
+    await expect(page).toHaveURL(/\/fr\/preferences$/);
+    await expect(
+      page.getByRole("heading", { name: "Préférences du Studio" }),
+    ).toBeVisible();
+    await expect(menu).not.toHaveAttribute("open");
+    await expect(
+      page.getByRole("radio", { name: "Clair", exact: true }),
+    ).toBeEnabled();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: test.info().outputPath("preferences.png") });
+    await activate(trigger);
+    await page.screenshot({ path: test.info().outputPath("account-menu.png") });
+    await activate(menu.getByRole("link", { name: "Mes histoires" }));
+    await expect(page).toHaveURL(/\/fr\/stories$/);
+    await activate(trigger);
+    await activate(menu.getByRole("link", { name: "Mon compte" }));
+    await expect(page).toHaveURL(/\/fr\/account$/);
+    await page.screenshot({
+      path: test.info().outputPath("account.png"),
+      mask: [page.locator(".account-identity bdi")],
+      maskColor: "#899589",
+    });
     await page.reload();
     await expect(page.getByLabel("Nom d’affichage")).toHaveValue(
       "Lectrice du matin",
@@ -78,7 +133,8 @@ test("confirms a hosted account, preserves a private session and recovers its pa
       page.getByRole("link", { name: "Se connecter", exact: true }),
     ).toHaveCount(0);
     await page.reload();
-    await activate(page.getByRole("link", { name: "Mon espace", exact: true }));
+    await activate(trigger);
+    await activate(menu.getByRole("link", { name: "Mon compte" }));
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await activate(page.getByRole("button", { name: "Se déconnecter" }));
     await expect(page).toHaveURL(/\/fr\/sign-in$/);

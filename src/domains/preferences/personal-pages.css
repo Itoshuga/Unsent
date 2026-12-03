@@ -1,0 +1,311 @@
+.personal-page {
+  width: min(calc(100% - 5rem), 64rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 6rem);
+}
+.personal-heading {
+  margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
+  border-bottom: 1px solid var(--separator);
+  padding-bottom: 1.5rem;
+}
+.personal-heading h1 {
+  margin: 0;
+  font-size: clamp(2.3rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  font-weight: 570;
+  letter-spacing: -0.055em;
+}
+.personal-columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+.personal-panel {
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 1rem;
+  min-width: 0;
+}
+.personal-panel-body,
+.account-identity {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.account-identity {
+  display: flex;
+  gap: 1.05rem;
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border-bottom: 1px solid var(--separator);
+  border-radius: 1rem 1rem 0 0;
+  overflow-wrap: anywhere;
+}
+.account-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+.account-identity h2 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.account-identity p,
+.settings-intro p {
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+.account-identity p {
+  font-size: 0.9375rem;
+}
+.account-profile .field input {
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+.personal-page .notice {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.personal-page > .notice {
+  margin-bottom: 1rem;
+}
+.personal-panel .button {
+  justify-self: start;
+  border-radius: 0.6rem;
+}
+.account-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  border-top: 1px solid var(--separator);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.account-handle span {
+  color: var(--accent);
+  margin-inline-start: auto;
+  text-decoration: underline;
+}
+.account-side h2,
+.settings-intro h2 {
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+.account-side h2 {
+  margin: 0.25rem 0 0.75rem;
+}
+.account-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.5rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--separator);
+  text-decoration: none;
+  font-weight: 550;
+}
+.account-shortcut svg {
+  flex: none;
+  color: var(--muted);
+}
+.account-shortcut svg:last-child {
+  margin-inline-start: auto;
+}
+.account-shortcut:hover,
+.account-shortcut:hover svg {
+  color: var(--accent);
+}
+.account-signout {
+  margin-top: 1.25rem;
+}
+.account-signout .button {
+  padding-inline: 0.2rem;
+}
+.settings-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  scroll-margin-top: 1.5rem;
+}
+.settings-section + .settings-section {
+  margin-top: 2rem;
+}
+.settings-intro > svg {
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+.settings-intro p {
+  font-size: 0.9375rem;
+}
+.device-settings {
+  display: grid;
+  gap: 1.45rem;
+}
+.device-settings fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.device-settings legend {
+  margin-bottom: 0.8rem;
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.theme-option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.65rem;
+  padding: 0.55rem;
+  cursor: pointer;
+}
+.theme-option:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.theme-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.theme-option input {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+}
+.theme-option-caption {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-weight: 550;
+}
+.theme-option-caption svg {
+  flex: none;
+}
+.theme-preview {
+  display: grid;
+  align-content: end;
+  gap: 0.3rem;
+  min-height: 3.5rem;
+  padding: 0.55rem;
+  border-radius: 0.35rem;
+  background: var(--preview-bg);
+  color: var(--preview-ink);
+  --preview-bg: #e6ecdf;
+  --preview-ink: #608053;
+}
+.theme-preview-dark {
+  --preview-bg: #23322a;
+  --preview-ink: #bad1ae;
+}
+.theme-preview-system {
+  --preview-bg: linear-gradient(90deg, #e6ecdf 50%, #23322a 50%);
+}
+.theme-preview i {
+  width: 48%;
+  height: 3px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.theme-preview i:first-child {
+  width: 28%;
+  height: 5px;
+}
+.theme-preview i:last-child {
+  width: 37%;
+  opacity: 0.65;
+}
+.motion-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.2rem;
+  border-block: 1px solid var(--separator);
+}
+.motion-setting strong,
+.motion-setting .field-hint {
+  display: block;
+}
+.motion-setting strong {
+  font-weight: 550;
+}
+.motion-setting {
+  cursor: pointer;
+}
+.motion-setting input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.device-settings fieldset:disabled label {
+  cursor: wait;
+}
+
+@media (max-width: 47.99rem) {
+  .personal-page {
+    width: min(calc(100% - 2.5rem), 38rem);
+  }
+  .personal-columns,
+  .settings-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .settings-intro > svg {
+    float: inline-start;
+    margin: 0.23rem 0.55rem 0 0;
+    width: 1.15rem;
+  }
+  .settings-intro p {
+    clear: both;
+  }
+  .account-side {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 26rem) {
+  .theme-options {
+    gap: 0.35rem;
+  }
+  .theme-option {
+    padding: 0.35rem;
+  }
+  .theme-option input {
+    top: 0.55rem;
+    right: 0.55rem;
+  }
+  .theme-option-caption svg {
+    display: none;
+  }
+  .personal-page {
+    width: calc(100% - 2rem);
+  }
+  .account-avatar {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+}
