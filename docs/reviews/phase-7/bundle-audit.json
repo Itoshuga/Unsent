@@ -1,27 +1,27 @@
 {
   "clientBundles": 37,
   "configuredServerSecretsFound": 0,
-  "allRoutesGzipKiB": 492.6,
+  "allRoutesGzipKiB": 492.8,
   "routes": {
     "/[locale]/community/page": {
       "chunks": 14,
-      "gzipKiB": 224.9
+      "gzipKiB": 225.1
     },
     "/[locale]/community/library/page": {
       "chunks": 14,
-      "gzipKiB": 225.9
+      "gzipKiB": 226.1
     },
     "/[locale]/community/settings/page": {
       "chunks": 14,
-      "gzipKiB": 221
+      "gzipKiB": 221.2
     },
     "/[locale]/community/stories/[storyId]/page": {
       "chunks": 14,
-      "gzipKiB": 225.9
+      "gzipKiB": 226.1
     },
     "/[locale]/community/creators/[handle]/page": {
       "chunks": 14,
-      "gzipKiB": 224.9
+      "gzipKiB": 225.1
     }
   }
 }

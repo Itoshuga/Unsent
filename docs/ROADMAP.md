@@ -1,6 +1,6 @@
 # Roadmap et critères de passage
 
-Statut : roadmap de référence. Phases 0 à 6 validées par les demandes de poursuite ; phase 7 en cours depuis le 3 décembre 2026. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
+Statut : roadmap de référence. Phases 0 à 6 validées par les demandes de poursuite ; phase 7 livrée pour validation le 3 décembre 2026. L’ordre reprend les phases 0 à 10 d’`AGENTS.md`. **Aucune phase ne commence automatiquement après livraison de la précédente.** Les estimations initiales ci-dessous sont du cadrage, pas un relevé de temps passé ni une promesse de date.
 
 ## Hypothèses et estimation
 
@@ -69,3 +69,7 @@ Canvas par scène, bibliothèque des huit blocs, inspecteur, connexions, séquen
 ## Phase 5
 
 Téléphone privé, Messages/Contacts/Notifications/Réglages, message image, choix, animations accessibles, copie de contenu, transactions locales et aperçu/simulation communs. [Bilan et limites](PHASE_5_REVIEW.md). La prochaine phase est la persistance distante et la publication ; elle ne commence pas automatiquement. Vocaux et vidéo nécessitent encore leur chaîne d’import, formats/transcriptions et recette : aucun faux lecteur n’est exposé.
+
+## Phase 7 livrée
+
+Catalogue et recherche PostgreSQL, filtres, fiches, profils volontaires, présentations de releases, favoris/notes et bibliothèque paginée sont intégrés en recette fermée. [Bilan](PHASE_7_REVIEW.md) et [guide](COMMUNITY.md). La CI du code communautaire passe 95 E2E sur les quatre profils de référence ; les parcours essentiels sont aussi vérifiés localement. L’ouverture publique attend la modération et l’autorisation de phase 10. Arrêt avant phase 8 ; aucun lot de nouveaux blocs ou d’applications n’est démarré automatiquement.

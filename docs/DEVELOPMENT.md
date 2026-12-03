@@ -16,7 +16,7 @@ Sur un `.env.local` existant, ajouter `--replace` après revue. Le fichier est i
 
 - `NEXT_PUBLIC_SUPABASE_URL` : URL du projet désigné ; les autres backends sont refusés.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` : clé publique du même projet.
-- `SUPABASE_SECRET_KEY` : strictement serveur pour le traitement/nettoyage d’images ; jamais NEXT_PUBLIC.
+- `SUPABASE_SECRET_KEY` : strictement serveur pour les images, la publication, la progression distante et les projections communautaires ; jamais NEXT_PUBLIC.
 - `APP_URL=http://localhost:3000` : origine canonique du frontend.
 - `APP_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000` : origines précises autorisées.
 
